@@ -1,0 +1,391 @@
+import time
+import logging
+import cv2
+from pathlib import Path
+from typing import Optional, List, Dict
+from app.services.detector import YOLODetector
+from app.services.face_recognizer import FaceRecognizer
+from app.services.detection_models import FrameDetections
+from app.services.pose_estimator import PoseEstimator
+from app.services.sleep_detector import SleepRuleEngine
+from app.core.config import settings
+
+logger = logging.getLogger("app.video_processor")
+
+class VideoProcessor:
+    """
+    A reusable class to process video files frame-by-frame using OpenCV.
+    Provides options to render annotations (Frame number and FPS), display live playback,
+    and save the output stream back to a video file.
+    Optionally accepts detector and face_recognizer instances to run inference on frames.
+    """
+    def __init__(
+        self,
+        video_path: str,
+        output_path: str = None,
+        display: bool = True,
+        detector: Optional[YOLODetector] = None,
+        face_recognizer: Optional[FaceRecognizer] = None
+    ):
+        self.video_path = Path(video_path)
+        self.output_path = Path(output_path) if output_path else None
+        self.display = display
+        self.detector = detector
+        self.face_recognizer = face_recognizer
+        self.cap = None
+        self.out = None
+        
+        # Cache for face recognition matches to prevent screen flickering
+        self.last_face_results: List[Dict] = []
+        
+        # Track identities and recognition frame logs
+        self.track_identities = {}
+        self.track_last_recognition_frame = {}
+
+        # Pose and Sleep Detection Engines
+        self.pose_estimator = PoseEstimator()
+        self.sleep_detector = SleepRuleEngine(
+            overlap_threshold=settings.SLEEP_OVERLAP_THRESHOLD,
+            posture_angle_threshold=settings.SLEEP_POSTURE_ANGLE_THRESHOLD,
+            movement_threshold=settings.SLEEP_MOVEMENT_THRESHOLD,
+            sleep_duration_seconds=settings.SLEEP_DURATION_MINUTES * 60.0,
+            debounce_seconds=settings.SLEEP_DEBOUNCE_SECONDS
+        )
+        self.track_sleep_states: Dict[int, str] = {}
+
+    def process(self) -> None:
+        """
+        Executes the frame-by-frame processing pipeline.
+        """
+        if not self.video_path.exists():
+            logger.error(f"Video file not found: {self.video_path}")
+            raise FileNotFoundError(f"Video file not found: {self.video_path}")
+
+        self.cap = cv2.VideoCapture(str(self.video_path))
+        if not self.cap.isOpened():
+            logger.error(f"Failed to open video file: {self.video_path}")
+            raise RuntimeError(f"Failed to open video file: {self.video_path}")
+
+        # Extract video dimensions, FPS, and frame count
+        fps_source = self.cap.get(cv2.CAP_PROP_FPS)
+        frame_width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        frame_height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        total_frames = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        
+        logger.info(f"Successfully loaded video: {self.video_path}")
+        logger.info(f"Resolution: {frame_width}x{frame_height} | Source FPS: {fps_source:.2f} | Total Frames: {total_frames}")
+
+        # Setup VideoWriter if output file is specified
+        if self.output_path:
+            self.output_path.parent.mkdir(parents=True, exist_ok=True)
+            # Use MP4V codec for MP4 outputs
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            self.out = cv2.VideoWriter(
+                str(self.output_path),
+                fourcc,
+                fps_source if fps_source > 0 else 30.0,
+                (frame_width, frame_height)
+            )
+            logger.info(f"Saving output video to: {self.output_path}")
+
+        frame_count = 0
+        start_time = time.time()
+
+        try:
+            while True:
+                ret, frame = self.cap.read()
+                if not ret:
+                    logger.info("End of video reached or frame reading finished.")
+                    break
+
+                frame_count += 1
+
+                # Calculate execution FPS
+                elapsed_time = time.time() - start_time
+                current_fps = frame_count / elapsed_time if elapsed_time > 0 else 0.0
+
+                # Run object detection if detector is provided
+                if self.detector:
+                    detections_result = self.detector.detect(frame, frame_count)
+                    
+                    # Run Pose Estimation and Sleep Detection Rule Engine
+                    for det in detections_result.detections:
+                        if det.class_name == "person" and det.track_id is not None:
+                            # 1. Resolve overlap with bed
+                            try:
+                                person_idx = detections_result.detections.index(det)
+                            except ValueError:
+                                person_idx = -1
+                                
+                            overlap_ratio = 0.0
+                            if person_idx != -1:
+                                for overlap in detections_result.overlaps:
+                                    if overlap.person_idx == person_idx:
+                                        overlap_ratio = max(overlap_ratio, overlap.overlap_ratio)
+
+                            # 2. Crop person bounding box
+                            box = det.box
+                            x1, y1, x2, y2 = map(int, [box.xmin, box.ymin, box.xmax, box.ymax])
+                            x1, y1 = max(0, x1), max(0, y1)
+                            x2, y2 = min(frame.shape[1], x2), min(frame.shape[0], y2)
+                            crop_width = x2 - x1
+                            crop_height = y2 - y1
+                            person_crop = frame[y1:y2, x1:x2]
+
+                            # 3. Extract landmarks using Pose Estimator
+                            pose_landmarks = None
+                            if person_crop.size > 0:
+                                pose_landmarks = self.pose_estimator.estimate(person_crop)
+
+                            # 4. Update Sleep Detector
+                            person_name = self.track_identities.get(det.track_id, "Unknown")
+                            state, event = self.sleep_detector.update(
+                                track_id=det.track_id,
+                                person_id=person_name,
+                                overlap_ratio=overlap_ratio,
+                                pose_landmarks=pose_landmarks,
+                                crop_width=crop_width,
+                                crop_height=crop_height,
+                                current_time=time.time()
+                            )
+                            # Cache state for drawing
+                            self.track_sleep_states[det.track_id] = state
+
+                    self._draw_detections(frame, detections_result)
+
+                # Run face recognition periodically for tracked persons to optimize CPU load
+                if self.face_recognizer and self.detector:
+                    current_face_results = []
+                    for det in detections_result.detections:
+                        if det.class_name == "person" and det.track_id is not None:
+                            track_id = det.track_id
+                            
+                            # Check if it is a new track or the interval has elapsed
+                            is_new_track = track_id not in self.track_identities
+                            interval_elapsed = (
+                                frame_count - self.track_last_recognition_frame.get(track_id, 0)
+                                >= settings.FACE_RECOGNITION_INTERVAL
+                            )
+                            
+                            if is_new_track or interval_elapsed:
+                                # Run recognition inside the person bounding box crop
+                                box = det.box
+                                x1, y1, x2, y2 = map(int, [box.xmin, box.ymin, box.xmax, box.ymax])
+                                # Boundaries checking
+                                x1, y1 = max(0, x1), max(0, y1)
+                                x2, y2 = min(frame.shape[1], x2), min(frame.shape[0], y2)
+                                
+                                person_crop = frame[y1:y2, x1:x2]
+                                name = "Unknown"
+                                score = 0.0
+                                
+                                if person_crop.size > 0:
+                                    faces = self.face_recognizer.detect_faces(person_crop)
+                                    if faces:
+                                        # Match using the largest face in crop
+                                        largest_face = max(faces, key=lambda f: (f["bbox"][2] - f["bbox"][0]) * (f["bbox"][3] - f["bbox"][1]))
+                                        name, score = self.face_recognizer.recognize_face(largest_face["embedding"])
+                                        
+                                        # Save face coordinates relative to full frame for drawing
+                                        fx1 = largest_face["bbox"][0] + x1
+                                        fy1 = largest_face["bbox"][1] + y1
+                                        fx2 = largest_face["bbox"][2] + x1
+                                        fy2 = largest_face["bbox"][3] + y1
+                                        
+                                        current_face_results.append({
+                                            "bbox": [fx1, fy1, fx2, fy2],
+                                            "name": name,
+                                            "score": score
+                                        })
+                                
+                                # Update states
+                                self.track_identities[track_id] = name
+                                self.track_last_recognition_frame[track_id] = frame_count
+
+                    if current_face_results:
+                        self.last_face_results = current_face_results
+
+                # Render persistent face boxes
+                if self.face_recognizer and self.last_face_results:
+                    self._draw_faces(frame, self.last_face_results)
+
+                # Overlay Frame details on frame
+                # Draw a dark background box for readability
+                cv2.rectangle(frame, (10, 10), (320, 80), (0, 0, 0), -1)
+                
+                # Draw Frame counter text
+                cv2.putText(
+                    frame,
+                    f"Frame: {frame_count} / {total_frames if total_frames > 0 else 'N/A'}",
+                    (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 255, 0),
+                    2
+                )
+                
+                # Draw current processing FPS text
+                cv2.putText(
+                    frame,
+                    f"FPS: {current_fps:.2f} (Src: {fps_source:.1f})",
+                    (20, 70),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 255, 0),
+                    2
+                )
+
+                # Write frame to file
+                if self.out:
+                    self.out.write(frame)
+
+                # Handle GUI Display rendering
+                if self.display:
+                    try:
+                        cv2.imshow("SleepGuardian AI - Video Processing", frame)
+                        # Exit loop if 'q' key is pressed
+                        if cv2.waitKey(1) & 0xFF == ord('q'):
+                            logger.info("Processing aborted by user.")
+                            break
+                    except cv2.error as e:
+                        logger.warning(
+                            f"Display rendering is not supported in this environment: {e}. "
+                            "Switching display to disabled mode."
+                        )
+                        self.display = False
+
+        except Exception as e:
+            logger.error(f"Error occurred during video frame loop: {e}")
+            raise e
+        finally:
+            self.cleanup()
+
+    def _draw_detections(self, frame, detections_result: FrameDetections) -> None:
+        """
+        Draws bounding boxes and overlap metrics on the frame.
+        """
+        # BGR Colors: Person (Green), Bed (Blue), Chair (Cyan/Yellow)
+        colors = {
+            "person": (0, 255, 0),
+            "bed": (255, 0, 0),      # Blue in BGR
+            "chair": (0, 255, 255)   # Yellow/Cyan in BGR
+        }
+
+        # Draw detected objects first
+        for det in detections_result.detections:
+            color = colors.get(det.class_name, (255, 255, 255))
+            box = det.box
+            
+            # Draw bounding box
+            cv2.rectangle(
+                frame,
+                (int(box.xmin), int(box.ymin)),
+                (int(box.xmax), int(box.ymax)),
+                color,
+                2
+            )
+            
+            # Draw label background
+            if det.class_name == "person" and det.track_id is not None:
+                name = self.track_identities.get(det.track_id, "Unknown")
+                sleep_state = self.track_sleep_states.get(det.track_id, "AWAKE")
+                label = f"Track {det.track_id} [{sleep_state}] -> {name}"
+            else:
+                label = f"{det.class_name} {det.confidence:.2f}"
+                
+            (text_w, text_h), baseline = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+            cv2.rectangle(
+                frame,
+                (int(box.xmin), int(box.ymin) - text_h - 10),
+                (int(box.xmin) + text_w, int(box.ymin)),
+                color,
+                -1
+            )
+            
+            # Draw label text
+            cv2.putText(
+                frame,
+                label,
+                (int(box.xmin), int(box.ymin) - 5),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 255, 255) if color != (255, 255, 255) else (0, 0, 0),
+                1,
+                cv2.LINE_AA
+            )
+
+        # Draw overlap ratios
+        for overlap in detections_result.overlaps:
+            warning = overlap.overlap_ratio > 0.10
+            color = (0, 0, 255) if warning else (255, 255, 255)  # Red for warning, otherwise White
+            
+            text = f"Overlap (Person & Bed): {overlap.overlap_ratio * 100:.1f}%"
+            cv2.putText(
+                frame,
+                text,
+                (30, frame.shape[0] - 30),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                color,
+                2,
+                cv2.LINE_AA
+            )
+
+    def _draw_faces(self, frame, face_results: List[Dict]) -> None:
+        """
+        Draws bounding boxes and identification labels for detected faces.
+        """
+        for face in face_results:
+            bbox = face["bbox"]
+            name = face["name"]
+            score = face["score"]
+
+            # Purple color for faces: (255, 0, 255) in BGR
+            color = (255, 0, 255)
+
+            # Round coordinates to integers
+            x1, y1, x2, y2 = map(int, bbox)
+            
+            # Draw face bounding box
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+
+            # Draw label background
+            label = f"{name} ({score:.2f})"
+            (text_w, text_h), baseline = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+            cv2.rectangle(
+                frame,
+                (x1, y1 - text_h - 10),
+                (x1 + text_w, y1),
+                color,
+                -1
+            )
+            
+            # Draw label text
+            cv2.putText(
+                frame,
+                label,
+                (x1, y1 - 5),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 255, 255),
+                1,
+                cv2.LINE_AA
+            )
+
+    def cleanup(self) -> None:
+        """
+        Safely releases all OpenCV stream readers, writers, and displays.
+        """
+        logger.info("Releasing video processor resource handlers...")
+        if self.cap and self.cap.isOpened():
+            self.cap.release()
+            logger.info("OpenCV VideoCapture released.")
+        if self.out:
+            self.out.release()
+            logger.info("OpenCV VideoWriter released.")
+        if self.display:
+            try:
+                cv2.destroyAllWindows()
+                logger.info("OpenCV UI windows destroyed.")
+            except cv2.error:
+                pass

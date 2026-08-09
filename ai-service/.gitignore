@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Model Weights
+*.pt
+*.onnx
+
+# Data & Database backups
+data/embeddings.pkl
+data/*.pkl
+
+# Videos
+videos/*.mp4
+!videos/.gitkeep
+
+# Environment configurations
+.env
+
+# IDE / Editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini

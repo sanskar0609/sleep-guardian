@@ -1,0 +1,244 @@
+from collections import deque
+import math
+import time
+import logging
+from typing import Dict, List, Optional, Tuple
+from pydantic import BaseModel
+
+logger = logging.getLogger("app.sleep_detector")
+
+class SleepState:
+    AWAKE = "AWAKE"
+    POSSIBLY_SLEEPING = "POSSIBLY_SLEEPING"
+    SLEEPING = "SLEEPING"
+
+class SleepRuleEngine:
+    """
+    A unit-testable state machine and rule engine to evaluate sleep states
+    based on person-bed overlap, posture, and rolling movement metrics.
+    """
+    def __init__(
+        self,
+        overlap_threshold: float = 0.10,
+        posture_angle_threshold: float = 30.0,
+        movement_threshold: float = 0.05,
+        sleep_duration_seconds: float = 600.0,  # Default: 10 minutes (600 seconds)
+        debounce_seconds: float = 5.0
+    ):
+        self.overlap_threshold = overlap_threshold
+        self.posture_angle_threshold = posture_angle_threshold
+        self.movement_threshold = movement_threshold
+        self.sleep_duration_seconds = sleep_duration_seconds
+        self.debounce_seconds = debounce_seconds
+
+        # track_id -> deque of (timestamp, midpoint_x, midpoint_y) in absolute pixel coordinates
+        self.track_positions: Dict[int, deque] = {}
+        
+        # track_id -> SleepState
+        self.track_states: Dict[int, str] = {}
+        
+        # track_id -> timestamp when sleep conditions were first continuously met
+        self.sleep_start_timestamps: Dict[int, float] = {}
+        
+        # track_id -> timestamp when sleep conditions were last met (used for debounce)
+        self.last_sleep_condition_met_timestamps: Dict[int, float] = {}
+
+        # track_id -> timestamp when sleep was confirmed
+        self.sleep_confirmed_timestamps: Dict[int, float] = {}
+
+        # track_id -> timestamp when wake conditions started being met
+        self.wake_attempt_timestamps: Dict[int, float] = {}
+
+        # Internal list of generated events
+        self.emitted_events: List[dict] = []
+
+    def update(
+        self,
+        track_id: int,
+        person_id: str,
+        overlap_ratio: float,
+        pose_landmarks: Optional[Dict[str, Tuple[float, float, float]]],
+        crop_width: int,
+        crop_height: int,
+        current_time: Optional[float] = None
+    ) -> Tuple[str, Optional[dict]]:
+        """
+        Updates the sleep state of a tracked person based on current frame metrics.
+        Returns the new state and any transition events generated.
+        """
+        if current_time is None:
+            current_time = time.time()
+
+        # Initialize track states if first time seeing this ID
+        if track_id not in self.track_states:
+            self.track_states[track_id] = SleepState.AWAKE
+            self.track_positions[track_id] = deque(maxlen=300)  # ~10 seconds history at 30 FPS
+
+        posture = "upright"
+        spine_angle = 90.0
+        midpoint = None
+
+        # 1. Posture Analysis
+        if pose_landmarks:
+            l_sh = pose_landmarks.get("left_shoulder", (0.0, 0.0, 0.0))
+            r_sh = pose_landmarks.get("right_shoulder", (0.0, 0.0, 0.0))
+            l_hip = pose_landmarks.get("left_hip", (0.0, 0.0, 0.0))
+            r_hip = pose_landmarks.get("right_hip", (0.0, 0.0, 0.0))
+
+            # Check if shoulder and hip keypoints are sufficiently visible
+            vis_thresh = 0.5
+            if (l_sh[2] > vis_thresh or r_sh[2] > vis_thresh) and (l_hip[2] > vis_thresh or r_hip[2] > vis_thresh):
+                # Scale crop landmarks to pixel space for aspect-ratio independent angle calculation
+                l_sh_px = (l_sh[0] * crop_width, l_sh[1] * crop_height)
+                r_sh_px = (r_sh[0] * crop_width, r_sh[1] * crop_height)
+                l_hip_px = (l_hip[0] * crop_width, l_hip[1] * crop_height)
+                r_hip_px = (r_hip[0] * crop_width, r_hip[1] * crop_height)
+
+                # Midpoint coordinates in crop-pixel space
+                sh_x = (l_sh_px[0] + r_sh_px[0]) / 2.0
+                sh_y = (l_sh_px[1] + r_sh_px[1]) / 2.0
+                hip_x = (l_hip_px[0] + r_hip_px[0]) / 2.0
+                hip_y = (l_hip_px[1] + r_hip_px[1]) / 2.0
+
+                # Midpoint position to track movement
+                midpoint = (hip_x, hip_y)
+
+                # Calculate spine angle relative to the horizontal plane (0 degrees = lying horizontal)
+                dx = abs(sh_x - hip_x)
+                dy = abs(sh_y - hip_y)
+                spine_angle = math.degrees(math.atan2(dy, dx))
+
+                if spine_angle < self.posture_angle_threshold:
+                    posture = "horizontal"
+                else:
+                    posture = "upright"
+
+        # 2. Movement Score Calculation
+        movement_score = 0.0
+        if midpoint:
+            history = self.track_positions[track_id]
+            history.append((current_time, midpoint[0], midpoint[1]))
+            movement_score = self._calculate_movement(history, current_time)
+
+        # 3. Rule Evaluation
+        on_bed = overlap_ratio >= self.overlap_threshold
+        is_horizontal = posture == "horizontal"
+        is_still = movement_score < self.movement_threshold
+
+        sleep_conditions_met = on_bed and is_horizontal and is_still
+        previous_state = self.track_states[track_id]
+        event = None
+
+        # Evaluate states and transitions
+        if previous_state == SleepState.SLEEPING:
+            # Wake detection rules
+            wake_conditions_met = (posture == "upright" or overlap_ratio < self.overlap_threshold)
+            
+            if wake_conditions_met:
+                if track_id not in self.wake_attempt_timestamps:
+                    self.wake_attempt_timestamps[track_id] = current_time
+                
+                wake_attempt_duration = current_time - self.wake_attempt_timestamps[track_id]
+                if wake_attempt_duration >= self.debounce_seconds:
+                    new_state = SleepState.AWAKE
+                else:
+                    new_state = SleepState.SLEEPING
+            else:
+                self.wake_attempt_timestamps.pop(track_id, None)
+                new_state = SleepState.SLEEPING
+        else:
+            # Sleep detection rules (for AWAKE and POSSIBLY_SLEEPING)
+            if sleep_conditions_met:
+                self.last_sleep_condition_met_timestamps[track_id] = current_time
+                
+                if track_id not in self.sleep_start_timestamps:
+                    self.sleep_start_timestamps[track_id] = current_time
+
+                duration_attempted = current_time - self.sleep_start_timestamps[track_id]
+
+                if duration_attempted >= self.sleep_duration_seconds:
+                    new_state = SleepState.SLEEPING
+                    self.sleep_confirmed_timestamps[track_id] = self.sleep_start_timestamps[track_id]
+                else:
+                    new_state = SleepState.POSSIBLY_SLEEPING
+            else:
+                # Check debounce time to prevent flickering out of possibly sleeping state
+                last_met_time = self.last_sleep_condition_met_timestamps.get(track_id, 0.0)
+                time_since_last_met = current_time - last_met_time
+
+                if time_since_last_met < self.debounce_seconds:
+                    new_state = previous_state
+                else:
+                    new_state = SleepState.AWAKE
+                    self.sleep_start_timestamps.pop(track_id, None)
+
+        self.track_states[track_id] = new_state
+
+        # Emit events on transitions
+        if new_state == SleepState.SLEEPING and previous_state != SleepState.SLEEPING:
+            # Transition to SLEEPING -> sleep-start
+            iso_timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
+            event = {
+                "event": "sleep-start",
+                "person_id": person_id,
+                "track_id": str(track_id),
+                "timestamp": iso_timestamp
+            }
+            self.emitted_events.append(event)
+            logger.info(f"Sleep Event Emitted: {event}")
+
+        elif previous_state == SleepState.SLEEPING and new_state == SleepState.AWAKE:
+            # Transition from SLEEPING to AWAKE -> wake-up
+            sleep_start_ts = self.sleep_confirmed_timestamps.get(track_id, current_time)
+            sleep_duration = current_time - sleep_start_ts
+            
+            sleep_start_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(sleep_start_ts))
+            wake_time_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
+            timestamp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
+            
+            event = {
+                "event": "wake-up",
+                "person_id": person_id,
+                "track_id": str(track_id),
+                "timestamp": timestamp_iso,
+                "sleep_start": sleep_start_iso,
+                "wake_time": wake_time_iso,
+                "sleep_duration": float(round(sleep_duration, 2))
+            }
+            self.emitted_events.append(event)
+            logger.info(f"Wake Event Emitted: {event}")
+            
+            # Clean up all tracking states for this track
+            self.sleep_start_timestamps.pop(track_id, None)
+            self.sleep_confirmed_timestamps.pop(track_id, None)
+            self.wake_attempt_timestamps.pop(track_id, None)
+            self.last_sleep_condition_met_timestamps.pop(track_id, None)
+
+        return new_state, event
+
+    def _calculate_movement(self, history: deque, current_time: float) -> float:
+        """
+        Calculates the average distance moved per second over a 10-second rolling window.
+        Distances are in pixel units of the cropped bounding box.
+        """
+        if len(history) < 2:
+            return 0.0
+
+        # Filter points within a 10-second rolling window
+        rolling_window_sec = 10.0
+        valid_points = [pt for pt in history if current_time - pt[0] <= rolling_window_sec]
+
+        if len(valid_points) < 2:
+            return 0.0
+
+        total_distance = 0.0
+        for i in range(1, len(valid_points)):
+            dx = valid_points[i][1] - valid_points[i-1][1]
+            dy = valid_points[i][2] - valid_points[i-1][2]
+            total_distance += math.sqrt(dx*dx + dy*dy)
+
+        # Normalize by window duration
+        dt = valid_points[-1][0] - valid_points[0][0]
+        if dt > 0.0:
+            return total_distance / dt
+        return 0.0
