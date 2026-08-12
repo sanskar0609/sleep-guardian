@@ -1,13 +1,13 @@
 INFO:     Will watch for changes in these directories: ['E:\\collabe project\\mega_project\\sleep-guardian\\ai-service']
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Started reloader process [2496] using StatReload
+INFO:     Started reloader process [27132] using StatReload
 E:\collabe project\mega_project\sleep-guardian\ai-service\venv\Lib\site-packages\albumentations\__init__.py:24: UserWarning: A new version of Albumentations is available: 2.0.8 (you have 1.4.21). Upgrade using: pip install -U albumentations. To disable automatic update checks, set the environment variable NO_ALBUMENTATIONS_UPDATE to 1.
   check_for_updates()
-2026-08-12 21:15:08,703 [INFO] app: Logging configured successfully at level: INFO
-INFO:     Started server process [10784]
+2026-08-12 21:33:31,156 [INFO] app: Logging configured successfully at level: INFO
+INFO:     Started server process [17640]
 INFO:     Waiting for application startup.
-2026-08-12 21:15:08,745 [INFO] app.detector: Initializing YOLO model: 'yolo11n.pt' with confidence threshold: 0.25
-2026-08-12 21:15:09,316 [INFO] app.face_recognizer: Initializing InsightFace model pack 'buffalo_l'...
+2026-08-12 21:33:31,247 [INFO] app.detector: Initializing YOLO model: 'yolo11n.pt' with confidence threshold: 0.25
+2026-08-12 21:33:31,896 [INFO] app.face_recognizer: Initializing InsightFace model pack 'buffalo_l'...
 Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
 find model: C:\Users\sansk/.insightface\models\buffalo_l\1k3d68.onnx landmark_3d_68 ['None', 3, 192, 192] 0.0 1.0
 Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
@@ -19,31 +19,18 @@ find model: C:\Users\sansk/.insightface\models\buffalo_l\genderage.onnx genderag
 Applied providers: ['CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}}
 find model: C:\Users\sansk/.insightface\models\buffalo_l\w600k_r50.onnx recognition ['None', 3, 112, 112] 127.5 127.5
 set det-size: (640, 640)
-2026-08-12 21:15:17,880 [INFO] app.face_recognizer: InsightFace components initialized successfully.
-2026-08-12 21:15:17,990 [INFO] app.face_storage: Loaded registered faces database from: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl (Registered people: ['john_doe', 'person-28793a9a-ea3f-4127-ad85-c5b1df57fcf0', 'person-dcd1acbd-c9d0-43d5-a4bf-fc82def04000', 'person-ce9dba89-8d8b-4a84-a6f8-027419eed4a1', 'person-22647e75-96cd-4c49-9856-cd33c6079dfb', 'person-b20c56f7-2bde-4286-a97e-8a94bbeeda60'])
+2026-08-12 21:33:42,327 [INFO] app.face_recognizer: InsightFace components initialized successfully.
+2026-08-12 21:33:42,331 [INFO] app.face_storage: Loaded registered faces database from: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl (Registered people: ['john_doe', 'person-28793a9a-ea3f-4127-ad85-c5b1df57fcf0', 'person-dcd1acbd-c9d0-43d5-a4bf-fc82def04000', 'person-ce9dba89-8d8b-4a84-a6f8-027419eed4a1', 'person-22647e75-96cd-4c49-9856-cd33c6079dfb', 'person-b20c56f7-2bde-4286-a97e-8a94bbeeda60', 'person-81290f6a-b535-409f-934a-4368774d423e'])
 INFO:     Application startup complete.
-E:\collabe project\mega_project\sleep-guardian\ai-service\venv\Lib\site-packages\insightface\utils\transform.py:68: FutureWarning: `rcond` parameter will change to the default of machine precision times ``max(M, N)`` where M and N are the input matrix dimensions.
-To use the future default and silence this warning we advise to pass `rcond=None`, to keep using the old, explicitly pass `rcond=-1`.
-  P = np.linalg.lstsq(X_homo, Y)[0].T # Affine matrix. 3 x 4
-E:\collabe project\mega_project\sleep-guardian\ai-service\venv\Lib\site-packages\insightface\utils\face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
-  tform.estimate(lmk, dst)
-2026-08-12 21:15:24,969 [INFO] app.face_storage: Added new embedding for person 'person-81290f6a-b535-409f-934a-4368774d423e'. Current template count: 1
-2026-08-12 21:15:24,971 [INFO] app.face_storage: Saved face embeddings database to: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl
-2026-08-12 21:15:24,972 [INFO] app.face_recognizer: Successfully registered 1 templates for person 'person-81290f6a-b535-409f-934a-4368774d423e'.
-INFO:     127.0.0.1:53693 - "POST /register-face HTTP/1.1" 200 OK
-2026-08-12 21:15:26,476 [INFO] app.face_storage: Added new embedding for person 'person-81290f6a-b535-409f-934a-4368774d423e'. Current template count: 2
-2026-08-12 21:15:26,477 [INFO] app.face_storage: Saved face embeddings database to: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl
-2026-08-12 21:15:26,477 [INFO] app.face_recognizer: Successfully registered 1 templates for person 'person-81290f6a-b535-409f-934a-4368774d423e'.
-INFO:     127.0.0.1:53693 - "POST /register-face HTTP/1.1" 200 OK
-2026-08-12 21:15:27,861 [INFO] app.face_storage: Added new embedding for person 'person-81290f6a-b535-409f-934a-4368774d423e'. Current template count: 3
-2026-08-12 21:15:27,868 [INFO] app.face_storage: Saved face embeddings database to: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl
-2026-08-12 21:15:27,868 [INFO] app.face_recognizer: Successfully registered 1 templates for person 'person-81290f6a-b535-409f-934a-4368774d423e'.
-INFO:     127.0.0.1:53693 - "POST /register-face HTTP/1.1" 200 OK
-2026-08-12 21:15:29,317 [INFO] app.face_storage: Added new embedding for person 'person-81290f6a-b535-409f-934a-4368774d423e'. Current template count: 4
-2026-08-12 21:15:29,319 [INFO] app.face_storage: Saved face embeddings database to: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl
-2026-08-12 21:15:29,319 [INFO] app.face_recognizer: Successfully registered 1 templates for person 'person-81290f6a-b535-409f-934a-4368774d423e'.
-INFO:     127.0.0.1:53693 - "POST /register-face HTTP/1.1" 200 OK
-2026-08-12 21:15:30,761 [INFO] app.face_storage: Added new embedding for person 'person-81290f6a-b535-409f-934a-4368774d423e'. Current template count: 5
-2026-08-12 21:15:30,763 [INFO] app.face_storage: Saved face embeddings database to: E:\collabe project\mega_project\sleep-guardian\ai-service\data\embeddings.pkl
-2026-08-12 21:15:30,763 [INFO] app.face_recognizer: Successfully registered 1 templates for person 'person-81290f6a-b535-409f-934a-4368774d423e'.
-INFO:     127.0.0.1:53693 - "POST /register-face HTTP/1.1" 200 OK
+2026-08-12 21:33:45,764 [INFO] app.camera_manager: Spawning CameraWorker cam-999 (source: videos/test1.mp4)...
+2026-08-12 21:33:45,891 [INFO] app.camera_worker: Camera cam-999 connecting to source: videos/test1.mp4
+INFO:     127.0.0.1:15880 - "POST /start-camera HTTP/1.1" 200 OK
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO:     127.0.0.1:15880 - "GET /camera/cam-999/status HTTP/1.1" 200 OK
+2026-08-12 21:33:46,040 [INFO] app.camera_manager: Stopping CameraWorker cam-999...
+2026-08-12 21:33:46,308 [INFO] app.camera_worker: Camera cam-999 connected successfully.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1786550626.673143    2300 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1786550627.271523    2300 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+2026-08-12 21:33:51,089 [INFO] app.camera_worker: CameraWorker cam-999 stopped successfully.
+INFO:     127.0.0.1:15880 - "POST /stop-camera HTTP/1.1" 200 OK

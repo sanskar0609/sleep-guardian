@@ -1,8 +1,8 @@
 package com.sleepguardian;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sleepguardian.ai.AiServiceClient;
-import com.sleepguardian.ai.AiServiceException;
+import com.sleepguardian.ai.client.AiServiceClient;
+import com.sleepguardian.ai.client.AiServiceException;
 import com.sleepguardian.dto.*;
 import com.sleepguardian.entity.*;
 import com.sleepguardian.repository.*;

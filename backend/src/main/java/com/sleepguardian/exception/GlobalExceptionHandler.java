@@ -59,8 +59,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
-    @ExceptionHandler(com.sleepguardian.ai.AiServiceException.class)
-    public ResponseEntity<ApiResponse<Object>> handleAiServiceException(com.sleepguardian.ai.AiServiceException ex) {
+    @ExceptionHandler(com.sleepguardian.ai.client.AiServiceException.class)
+    public ResponseEntity<ApiResponse<Object>> handleAiServiceException(com.sleepguardian.ai.client.AiServiceException ex) {
         ApiResponse<Object> error = new ApiResponse<>(false, ex.getMessage(), null);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }

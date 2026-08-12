@@ -1,4 +1,4 @@
-package com.sleepguardian.ai;
+package com.sleepguardian.ai.client;
 
 public class AiServiceException extends RuntimeException {
     public AiServiceException(String message) {

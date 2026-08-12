@@ -1,7 +1,7 @@
 package com.sleepguardian.service;
 
-import com.sleepguardian.ai.AiServiceClient;
-import com.sleepguardian.ai.AiServiceException;
+import com.sleepguardian.ai.client.AiServiceClient;
+import com.sleepguardian.ai.client.AiServiceException;
 import com.sleepguardian.entity.FaceRegistrationStatus;
 import com.sleepguardian.entity.Person;
 import com.sleepguardian.repository.PersonRepository;
