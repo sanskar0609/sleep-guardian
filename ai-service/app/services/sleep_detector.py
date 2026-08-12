@@ -74,7 +74,7 @@ class SleepRuleEngine:
             self.track_states[track_id] = SleepState.AWAKE
             self.track_positions[track_id] = deque(maxlen=300)  # ~10 seconds history at 30 FPS
 
-        posture = "upright"
+        posture = "unknown"
         spine_angle = 90.0
         midpoint = None
 

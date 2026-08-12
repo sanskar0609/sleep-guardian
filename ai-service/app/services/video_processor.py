@@ -151,6 +151,10 @@ class VideoProcessor:
                             # Cache state for drawing
                             self.track_sleep_states[det.track_id] = state
 
+                            # Log internal event if triggered
+                            if event:
+                                logger.info(f"Sleep/Wake event triggered: {event}")
+
                     self._draw_detections(frame, detections_result)
 
                 # Run face recognition periodically for tracked persons to optimize CPU load

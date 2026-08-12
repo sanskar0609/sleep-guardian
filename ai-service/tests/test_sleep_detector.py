@@ -164,5 +164,26 @@ class TestSleepRuleEngine(unittest.TestCase):
         self.assertEqual(state, SleepState.SLEEPING)
         self.assertIsNone(event)
 
+    def test_scenario_6_long_detection_failure(self):
+        """
+        Scenario 6: Long Detection Failure (occlusion/blanket cover)
+        While sleeping, pose landmarks are lost for longer than the debounce window
+        but the person remains on the bed. They should remain in SLEEPING state.
+        """
+        # 1. Establish SLEEPING state
+        self.engine.update(1, "Rahul", 0.20, self.horizontal_landmarks, 100, 100, 100.0)
+        self.engine.update(1, "Rahul", 0.20, self.horizontal_landmarks, 100, 100, 102.0)
+        state, event = self.engine.update(1, "Rahul", 0.20, self.horizontal_landmarks, 100, 100, 103.5)
+        self.assertEqual(state, SleepState.SLEEPING)
+
+        # 2. Landmarks are lost (pose_landmarks = None)
+        # Advance 5.0 seconds (longer than the 1.5s debounce period)
+        # However, they are still on the bed (overlap = 0.20 >= 0.10)
+        state, event = self.engine.update(1, "Rahul", 0.20, None, 100, 100, 108.5)
+        
+        # They should remain SLEEPING and no event is generated
+        self.assertEqual(state, SleepState.SLEEPING)
+        self.assertIsNone(event)
+
 if __name__ == "__main__":
     unittest.main()

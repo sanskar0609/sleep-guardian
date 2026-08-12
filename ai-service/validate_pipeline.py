@@ -242,54 +242,196 @@ if __name__ == "__main__":
         step3_pass = False
 
     # -------------------------------------------------------------
-    # STEP 4: Pose Estimation & Sleep Detection Verification
+    # STEP 4: Pose Estimation Verification
     # -------------------------------------------------------------
-    logger.info("Step 4: Initializing Pose Estimator & Sleep Detector...")
+    logger.info("Step 4: Initializing Pose Estimator...")
+    pose_ok = "FAIL"
+    step4_pass = False
     try:
         from app.services.pose_estimator import PoseEstimator
-        from app.services.sleep_detector import SleepRuleEngine
         pose_estimator = PoseEstimator()
-        sleep_detector = SleepRuleEngine(sleep_duration_seconds=5.0)
-        step4_pass = True
-    except Exception as e:
-        logger.error(f"Failed to load Pose/Sleep components: {e}")
-        step4_pass = False
-        pose_estimator = None
-        sleep_detector = None
-
-    pose_ok = "FAIL"
-    sleep_engine_ok = "FAIL"
-
-    if pose_estimator and sleep_detector:
+        
         if john_doe_path.exists():
             try:
                 img = cv2.imread(str(john_doe_path))
                 _ = pose_estimator.estimate(img)
                 pose_ok = "PASS"
+                step4_pass = True
             except Exception as e:
                 logger.error(f"Pose estimation crashed: {e}")
                 pose_ok = "FAIL"
+    except Exception as e:
+        logger.error(f"Failed to load Pose components: {e}")
 
-        try:
-            state, _ = sleep_detector.update(
-                track_id=1,
-                person_id="test_user",
-                overlap_ratio=0.0,
-                pose_landmarks=None,
-                crop_width=100,
-                crop_height=100,
-                current_time=time.time()
-            )
-            if state == "AWAKE":
-                sleep_engine_ok = "PASS"
-        except Exception as e:
-            logger.error(f"Sleep engine update crashed: {e}")
-            sleep_engine_ok = "FAIL"
+    # -------------------------------------------------------------
+    # STEP 5: Sleep Detection Verification
+    # -------------------------------------------------------------
+    logger.info("Step 5: Initializing & Validating Sleep Detector...")
+    sleep_ok = "FAIL"
+    step5_pass = False
+    try:
+        from app.services.sleep_detector import SleepRuleEngine
+        sleep_detector = SleepRuleEngine(
+            overlap_threshold=0.10,
+            posture_angle_threshold=30.0,
+            movement_threshold=1.0,
+            sleep_duration_seconds=3.0,
+            debounce_seconds=1.5
+        )
+        
+        horizontal_landmarks = {
+            "left_shoulder": (0.2, 0.5, 0.9),
+            "right_shoulder": (0.3, 0.5, 0.9),
+            "left_hip": (0.7, 0.5, 0.9),
+            "right_hip": (0.8, 0.5, 0.9),
+        }
+        
+        # 1. Awake -> Possibly Sleeping (immediately)
+        state1, event1 = sleep_detector.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 100.0)
+        # 2. Keep horizontal (not yet sleeping)
+        state2, event2 = sleep_detector.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 102.0)
+        # 3. Transitions to Sleeping (after 3.5 seconds)
+        state3, event3 = sleep_detector.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 103.5)
+        
+        if state1 == "POSSIBLY_SLEEPING" and state3 == "SLEEPING" and event3 and event3["event"] == "sleep-start":
+            sleep_ok = "PASS"
+            step5_pass = True
+    except Exception as e:
+        logger.error(f"Sleep Detection validation crashed: {e}")
 
-        if pose_ok == "FAIL" or sleep_engine_ok == "FAIL":
-            step4_pass = False
-    else:
-        step4_pass = False
+    # -------------------------------------------------------------
+    # STEP 6: Wake Detection Verification
+    # -------------------------------------------------------------
+    logger.info("Step 6: Running Dedicated Wake Detection Validation...")
+    
+    sleeping_detected = "FAIL"
+    standing_wake = "FAIL"
+    leaving_bed_wake = "FAIL"
+    debounce_handling = "FAIL"
+    temp_movement_handling = "FAIL"
+    temp_detection_loss = "FAIL"
+    wakeup_event_gen = "FAIL"
+    duration_calc = "FAIL"
+    step6_pass = False
+    
+    try:
+        from app.services.sleep_detector import SleepRuleEngine
+        upright_landmarks = {
+            "left_shoulder": (0.5, 0.2, 0.9),
+            "right_shoulder": (0.5, 0.3, 0.9),
+            "left_hip": (0.5, 0.7, 0.9),
+            "right_hip": (0.5, 0.8, 0.9),
+        }
+        
+        # Test 1 & Test 5 — Sleeping -> Awake by standing & Sleep duration
+        engine_t1 = SleepRuleEngine(
+            overlap_threshold=0.10,
+            posture_angle_threshold=30.0,
+            movement_threshold=1.0,
+            sleep_duration_seconds=3.0,
+            debounce_seconds=1.5
+        )
+        # Establish SLEEPING state
+        engine_t1.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 100.0)
+        engine_t1.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 102.0)
+        state_s, event_s = engine_t1.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 103.5)
+        
+        if state_s == "SLEEPING" and event_s and event_s["event"] == "sleep-start":
+            sleeping_detected = "PASS"
+            
+        # Become upright (Standing) - Inside debounce
+        state_d, event_d = engine_t1.update(1, "Rahul", 0.20, upright_landmarks, 100, 100, 104.0)
+        if state_d == "SLEEPING" and event_d is None:
+            debounce_handling = "PASS"
+            
+        # Past debounce (1.6s upright)
+        state_w, event_w = engine_t1.update(1, "Rahul", 0.20, upright_landmarks, 100, 100, 105.6)
+        if state_w == "AWAKE":
+            standing_wake = "PASS"
+            
+        if event_w and event_w["event"] == "wake-up":
+            wakeup_event_gen = "PASS"
+            
+            # Verify calculations of sleep_start, wake_time, sleep_duration
+            expected_start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(100.0))
+            expected_wake = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(105.6))
+            expected_duration = 5.6
+            
+            if (event_w.get("sleep_start") == expected_start and 
+                event_w.get("wake_time") == expected_wake and 
+                abs(event_w.get("sleep_duration", 0.0) - expected_duration) < 0.01):
+                duration_calc = "PASS"
+
+        # Test 2 — Sleeping -> Awake by leaving bed
+        engine_t2 = SleepRuleEngine(
+            overlap_threshold=0.10,
+            posture_angle_threshold=30.0,
+            movement_threshold=1.0,
+            sleep_duration_seconds=3.0,
+            debounce_seconds=1.5
+        )
+        engine_t2.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 100.0)
+        engine_t2.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 102.0)
+        engine_t2.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 103.5)
+        
+        # Leave bed (overlap = 0.0 < 0.10)
+        state_l1, event_l1 = engine_t2.update(1, "Rahul", 0.0, horizontal_landmarks, 100, 100, 104.5)  # Inside debounce
+        state_l2, event_l2 = engine_t2.update(1, "Rahul", 0.0, horizontal_landmarks, 100, 100, 106.5)  # Past debounce
+        
+        if state_l1 == "SLEEPING" and state_l2 == "AWAKE" and event_l2 and event_l2["event"] == "wake-up":
+            leaving_bed_wake = "PASS"
+
+        # Test 3 — Temporary movement
+        engine_t3 = SleepRuleEngine(
+            overlap_threshold=0.10,
+            posture_angle_threshold=30.0,
+            movement_threshold=1.0,
+            sleep_duration_seconds=3.0,
+            debounce_seconds=1.5
+        )
+        engine_t3.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 100.0)
+        engine_t3.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 102.0)
+        engine_t3.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 103.5)
+        
+        shifted_landmarks = {
+            "left_shoulder": (0.2, 0.5, 0.9),
+            "right_shoulder": (0.3, 0.5, 0.9),
+            "left_hip": (0.7, 0.55, 0.9),
+            "right_hip": (0.8, 0.55, 0.9),
+        }
+        state_m, event_m = engine_t3.update(1, "Rahul", 0.20, shifted_landmarks, 100, 100, 104.0)
+        if state_m == "SLEEPING" and event_m is None:
+            temp_movement_handling = "PASS"
+
+        # Test 4 — Temporary detection failure
+        engine_t4 = SleepRuleEngine(
+            overlap_threshold=0.10,
+            posture_angle_threshold=30.0,
+            movement_threshold=1.0,
+            sleep_duration_seconds=3.0,
+            debounce_seconds=1.5
+        )
+        engine_t4.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 100.0)
+        engine_t4.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 102.0)
+        engine_t4.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 103.5)
+        
+        state_f1, event_f1 = engine_t4.update(1, "Rahul", 0.20, None, 100, 100, 104.3)
+        state_f2, event_f2 = engine_t4.update(1, "Rahul", 0.20, horizontal_landmarks, 100, 100, 105.0)
+        
+        if state_f1 == "SLEEPING" and event_f1 is None and state_f2 == "SLEEPING" and event_f2 is None:
+            temp_detection_loss = "PASS"
+
+        if (sleeping_detected == "PASS" and 
+            standing_wake == "PASS" and 
+            leaving_bed_wake == "PASS" and 
+            debounce_handling == "PASS" and 
+            temp_movement_handling == "PASS" and 
+            temp_detection_loss == "PASS" and 
+            wakeup_event_gen == "PASS" and 
+            duration_calc == "PASS"):
+            step6_pass = True
+    except Exception as e:
+        logger.error(f"Wake Detection validation crashed: {e}")
 
     # -------------------------------------------------------------
     # Output Formatted Report
@@ -318,13 +460,27 @@ if __name__ == "__main__":
     print(f"Unknown person detection: {unknown_ok}")
     print(f"No-face handling: {noface_ok}")
 
-    print("\nPOSE & SLEEP DETECTION TEST")
+    print("\nPOSE DETECTION TEST")
     print(f"Pose estimation run: {pose_ok}")
-    print(f"Sleep engine logic: {sleep_engine_ok}")
+
+    print("\nSLEEP DETECTION TEST")
+    print(f"Sleep engine logic: {sleep_ok}")
+
+    print("\nWAKE DETECTION TEST")
+    print(f"Sleeping state detected: {sleeping_detected}")
+    print(f"Standing wake detection: {standing_wake}")
+    print(f"Leaving-bed wake detection: {leaving_bed_wake}")
+    print(f"Debounce handling: {debounce_handling}")
+    print(f"Temporary movement handling: {temp_movement_handling}")
+    print(f"Temporary detection loss: {temp_detection_loss}")
+    print(f"Wake-up event generation: {wakeup_event_gen}")
+    print(f"Sleep duration calculation: {duration_calc}")
     
     print("\nFINAL RESULT")
     print(f"STEP 1: {'PASS' if step1_pass else 'FAIL'}")
     print(f"STEP 2: {'PASS' if step2_pass else 'FAIL'}")
     print(f"STEP 3: {'PASS' if step3_pass else 'FAIL'}")
     print(f"STEP 4: {'PASS' if step4_pass else 'FAIL'}")
+    print(f"STEP 5: {'PASS' if step5_pass else 'FAIL'}")
+    print(f"STEP 6: {'PASS' if step6_pass else 'FAIL'}")
     print("="*40 + "\n")
