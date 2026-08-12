@@ -27,7 +27,9 @@ async def lifespan(app: FastAPI):
     )
     
     yield
-    # Cleanup steps if required on shutdown
+    # Shutdown CameraManager to stop all camera workers on exit
+    from app.services.camera_manager import camera_manager
+    camera_manager.shutdown()
 
 # Instantiate FastAPI application
 app = FastAPI(

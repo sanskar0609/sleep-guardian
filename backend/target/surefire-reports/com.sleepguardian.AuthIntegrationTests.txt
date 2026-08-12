@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.sleepguardian.AuthIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.71 s -- in com.sleepguardian.AuthIntegrationTests

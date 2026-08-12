@@ -1,15 +1,9 @@
 from fastapi import APIRouter
-from app.core.config import settings
+from app.api import routes_health, routes_face, routes_camera
 
 api_router = APIRouter()
 
-@api_router.get("/health", tags=["Health"])
-async def health_check() -> dict:
-    """
-    Returns the health status of the SleepGuardian AI microservice.
-    """
-    return {
-        "status": "healthy",
-        "app_name": settings.APP_NAME,
-        "environment": settings.APP_ENV
-    }
+# Register sub-routers under the main API router
+api_router.include_router(routes_health.router)
+api_router.include_router(routes_face.router)
+api_router.include_router(routes_camera.router)
