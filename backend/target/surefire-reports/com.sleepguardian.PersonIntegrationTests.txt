@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.sleepguardian.PersonIntegrationTests
 -------------------------------------------------------------------------------
-Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.767 s -- in com.sleepguardian.PersonIntegrationTests
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.973 s -- in com.sleepguardian.PersonIntegrationTests

@@ -1,4 +1,5 @@
 com\sleepguardian\entity\SleepSessionStatus.class
+com\sleepguardian\service\MonthlyReportService.class
 com\sleepguardian\event\entity\AiEventType.class
 com\sleepguardian\event\service\AiEventService.class
 com\sleepguardian\service\CameraService.class
@@ -17,6 +18,7 @@ com\sleepguardian\event\repository\AiEventRepository.class
 com\sleepguardian\event\entity\AiEvent.class
 com\sleepguardian\entity\FaceRegistrationStatus.class
 com\sleepguardian\service\MovementLogService.class
+com\sleepguardian\dto\MonthlyReportResponse.class
 com\sleepguardian\controller\AuthController.class
 com\sleepguardian\dto\RegisterRequest.class
 com\sleepguardian\entity\DailyReport.class
@@ -27,6 +29,7 @@ com\sleepguardian\service\AuthService.class
 com\sleepguardian\dto\LoginRequest.class
 com\sleepguardian\repository\AlertRepository.class
 com\sleepguardian\entity\Person.class
+com\sleepguardian\controller\MonthlyReportController.class
 com\sleepguardian\SleepGuardianApplication.class
 com\sleepguardian\entity\Alert.class
 com\sleepguardian\dto\MovementLogResponse.class
@@ -53,6 +56,7 @@ com\sleepguardian\dto\UserResponse.class
 com\sleepguardian\event\dto\AiEventRequest.class
 com\sleepguardian\security\JwtAuthenticationFilter.class
 com\sleepguardian\ai\dto\AiStopCameraRequest.class
+com\sleepguardian\entity\MonthlyReport.class
 com\sleepguardian\scheduler\DailyReportScheduler.class
 com\sleepguardian\repository\SleepSessionRepository.class
 com\sleepguardian\event\controller\AiEventController.class

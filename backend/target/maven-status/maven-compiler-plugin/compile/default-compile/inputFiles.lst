@@ -9,6 +9,7 @@ E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepgu
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\AuthController.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\CameraController.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\DailyReportController.java
+E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\MonthlyReportController.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\MovementLogController.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\PersonController.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\controller\SleepSessionController.java
@@ -18,6 +19,7 @@ E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepgu
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\DailyReportResponse.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\FaceRegistrationResponse.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\LoginRequest.java
+E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\MonthlyReportResponse.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\MovementLogResponse.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\MovementSummaryResponse.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\dto\PersonResponse.java
@@ -30,6 +32,7 @@ E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepgu
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\DailyReport.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\FaceRegistrationStatus.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\Gender.java
+E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\MonthlyReport.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\MovementLog.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\Person.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\entity\Role.java
@@ -62,6 +65,7 @@ E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepgu
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\CameraService.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\DailyReportService.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\FaceRegistrationService.java
+E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\MonthlyReportService.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\MovementLogService.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\PersonService.java
 E:\collabe project\mega_project\sleep-guardian\backend\src\main\java\com\sleepguardian\service\SleepSessionService.java

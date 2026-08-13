@@ -8,101 +8,192 @@
 
  :: Spring Boot ::                (v3.3.2)
 
-2026-08-13T17:52:42.336+05:30  INFO 8240 --- [           main] c.s.SleepGuardianApplication             : Starting SleepGuardianApplication v0.0.1-SNAPSHOT using Java 17.0.13 with PID 8240 (E:\collabe project\mega_project\sleep-guardian\backend\target\backend-0.0.1-SNAPSHOT.jar started by sanskar sontakke in E:\collabe project\mega_project\sleep-guardian)
-2026-08-13T17:52:42.354+05:30  INFO 8240 --- [           main] c.s.SleepGuardianApplication             : No active profile set, falling back to 1 default profile: "default"
-2026-08-13T17:52:47.893+05:30  INFO 8240 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
-2026-08-13T17:52:48.304+05:30  INFO 8240 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 376 ms. Found 8 MongoDB repository interfaces.
-2026-08-13T17:52:52.424+05:30  INFO 8240 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8087 (http)
-2026-08-13T17:52:52.502+05:30  INFO 8240 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-08-13T17:52:52.510+05:30  INFO 8240 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.26]
-2026-08-13T17:52:52.738+05:30  INFO 8240 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-2026-08-13T17:52:52.746+05:30  INFO 8240 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 9971 ms
-2026-08-13T17:52:53.896+05:30  INFO 8240 --- [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Microsoft/17.0.13+11-LTS"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@5438c17a, com.mongodb.Jep395RecordCodecProvider@b9d018b, com.mongodb.KotlinCodecProvider@429aeac1]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
-2026-08-13T17:52:54.073+05:30  INFO 8240 --- [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=25, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=143149300}
-2026-08-13T17:53:01.422+05:30  WARN 8240 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+2026-08-13T18:05:47.670+05:30  INFO 26292 --- [           main] c.s.SleepGuardianApplication             : Starting SleepGuardianApplication v0.0.1-SNAPSHOT using Java 17.0.13 with PID 26292 (E:\collabe project\mega_project\sleep-guardian\backend\target\backend-0.0.1-SNAPSHOT.jar started by sanskar sontakke in E:\collabe project\mega_project\sleep-guardian)
+2026-08-13T18:05:47.683+05:30  INFO 26292 --- [           main] c.s.SleepGuardianApplication             : No active profile set, falling back to 1 default profile: "default"
+2026-08-13T18:05:52.219+05:30  INFO 26292 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-08-13T18:05:52.570+05:30  INFO 26292 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 327 ms. Found 8 MongoDB repository interfaces.
+2026-08-13T18:05:55.439+05:30  INFO 26292 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8087 (http)
+2026-08-13T18:05:55.494+05:30  INFO 26292 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-08-13T18:05:55.495+05:30  INFO 26292 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.26]
+2026-08-13T18:05:55.675+05:30  INFO 26292 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-08-13T18:05:55.680+05:30  INFO 26292 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 7588 ms
+2026-08-13T18:05:56.745+05:30  INFO 26292 --- [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Microsoft/17.0.13+11-LTS"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@17043b04, com.mongodb.Jep395RecordCodecProvider@511f5b1d, com.mongodb.KotlinCodecProvider@31f295b6]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
+2026-08-13T18:05:56.909+05:30  INFO 26292 --- [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=25, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=113388300}
+2026-08-13T18:06:00.838+05:30  WARN 26292 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
 
-Using generated security password: f80d693a-e65f-41f6-8e64-13d142369c8e
+Using generated security password: 8b7d839b-ea20-4cc2-91e2-f6db813b6176
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-08-13T17:53:01.854+05:30  INFO 8240 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
-2026-08-13T17:53:09.206+05:30  INFO 8240 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8087 (http) with context path '/'
-2026-08-13T17:53:09.369+05:30  INFO 8240 --- [           main] c.s.SleepGuardianApplication             : Started SleepGuardianApplication in 29.945 seconds (process running for 32.754)
-2026-08-13T17:53:10.366+05:30  INFO 8240 --- [nio-8087-exec-3] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-08-13T17:53:10.368+05:30  INFO 8240 --- [nio-8087-exec-3] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-08-13T17:53:10.392+05:30  INFO 8240 --- [nio-8087-exec-3] o.s.web.servlet.DispatcherServlet        : Completed initialization in 19 ms
-2026-08-13T17:53:20.669+05:30  INFO 8240 --- [nio-8087-exec-9] c.sleepguardian.service.PersonService    : Person created successfully: ID = 6a7db73812830e18a5d9ee10, name = Rahul Sharma
-2026-08-13T17:53:21.468+05:30  INFO 8240 --- [nio-8087-exec-1] c.s.e.service.EventProcessingService     : Processing sleep-start event: evt-sleep-1-1786623789
-2026-08-13T17:53:21.602+05:30  INFO 8240 --- [nio-8087-exec-1] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7db73912830e18a5d9ee12 for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:21.673+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.e.service.EventProcessingService     : Processing movement event: evt-move-1-1786623789
-2026-08-13T17:53:21.791+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7db73912830e18a5d9ee12
-2026-08-13T17:53:21.838+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7db73912830e18a5d9ee14 for event ID = evt-move-1-1786623789
-2026-08-13T17:53:21.916+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.e.service.EventProcessingService     : Processing movement event: evt-move-2-1786623789
-2026-08-13T17:53:22.030+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7db73912830e18a5d9ee12
-2026-08-13T17:53:22.055+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7db73a12830e18a5d9ee16 for event ID = evt-move-2-1786623789
-2026-08-13T17:53:22.111+05:30  INFO 8240 --- [nio-8087-exec-5] c.s.e.service.EventProcessingService     : Processing wake-up event: evt-wake-1-1786623789
-2026-08-13T17:53:22.139+05:30  INFO 8240 --- [nio-8087-exec-5] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7db73912830e18a5d9ee12, duration = 28800 seconds
-2026-08-13T17:53:22.665+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:22.699+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Found 1 total sleep sessions for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:22.717+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-13
-2026-08-13T17:53:22.720+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-13
-2026-08-13T17:53:22.721+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2026-08-13
-2026-08-13T17:53:22.722+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2026-08-13
-2026-08-13T17:53:22.722+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-13
-2026-08-13T17:53:22.722+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Calculated interruptions = 2 for date = 2026-08-13
-2026-08-13T17:53:23.047+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Calculated movementAvg = 0.25 for date = 2026-08-13
-2026-08-13T17:53:23.091+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Creating new report for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:23.139+05:30  INFO 8240 --- [nio-8087-exec-8] c.s.service.DailyReportService           : Saved report ID = 6a7db73b12830e18a5d9ee18 to MongoDB
-2026-08-13T17:53:23.252+05:30  INFO 8240 --- [nio-8087-exec-9] c.sleepguardian.service.PersonService    : Person created successfully: ID = 6a7db73b12830e18a5d9ee19, name = Rahul Sharma 2
-2026-08-13T17:53:23.314+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73b12830e18a5d9ee19 on date = 2026-08-13
-2026-08-13T17:53:23.331+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 total sleep sessions for person ID = 6a7db73b12830e18a5d9ee19
-2026-08-13T17:53:23.332+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 sessions on date 2026-08-13
-2026-08-13T17:53:23.333+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 completed sessions on date 2026-08-13
-2026-08-13T17:53:23.333+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 0 for date = 2026-08-13
-2026-08-13T17:53:23.333+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 0 for date = 2026-08-13
-2026-08-13T17:53:23.333+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated efficiencyPct = 0.0% for date = 2026-08-13
-2026-08-13T17:53:23.334+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated interruptions = 0 for date = 2026-08-13
-2026-08-13T17:53:23.345+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated movementAvg = 0.0 for date = 2026-08-13
-2026-08-13T17:53:23.354+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Creating new report for person ID = 6a7db73b12830e18a5d9ee19 on date = 2026-08-13
-2026-08-13T17:53:23.364+05:30  INFO 8240 --- [io-8087-exec-10] c.s.service.DailyReportService           : Saved report ID = 6a7db73b12830e18a5d9ee1a to MongoDB
-2026-08-13T17:53:23.410+05:30  INFO 8240 --- [nio-8087-exec-2] c.s.e.service.EventProcessingService     : Processing sleep-start event: evt-sleep-2-1786623789
-2026-08-13T17:53:23.463+05:30  INFO 8240 --- [nio-8087-exec-2] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7db73b12830e18a5d9ee1c for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:23.518+05:30  INFO 8240 --- [nio-8087-exec-1] c.s.e.service.EventProcessingService     : Processing wake-up event: evt-wake-2-1786623789
-2026-08-13T17:53:23.543+05:30  INFO 8240 --- [nio-8087-exec-1] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7db73b12830e18a5d9ee1c, duration = 3600 seconds
-2026-08-13T17:53:23.604+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:23.639+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Found 2 total sleep sessions for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:23.643+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Found 2 sessions on date 2026-08-13
-2026-08-13T17:53:23.644+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Found 2 completed sessions on date 2026-08-13
-2026-08-13T17:53:23.648+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 540 for date = 2026-08-13
-2026-08-13T17:53:23.649+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 840 for date = 2026-08-13
-2026-08-13T17:53:23.649+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Calculated efficiencyPct = 64.29% for date = 2026-08-13
-2026-08-13T17:53:23.650+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Calculated interruptions = 2 for date = 2026-08-13
-2026-08-13T17:53:23.663+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Calculated movementAvg = 0.25 for date = 2026-08-13
-2026-08-13T17:53:23.683+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Updating existing report for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:23.698+05:30  INFO 8240 --- [nio-8087-exec-3] c.s.service.DailyReportService           : Saved report ID = 6a7db73b12830e18a5d9ee18 to MongoDB
-2026-08-13T17:53:23.792+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:23.831+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Found 2 total sleep sessions for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:23.832+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Found 2 sessions on date 2026-08-13
-2026-08-13T17:53:23.832+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Found 2 completed sessions on date 2026-08-13
-2026-08-13T17:53:23.837+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 540 for date = 2026-08-13
-2026-08-13T17:53:23.838+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 840 for date = 2026-08-13
-2026-08-13T17:53:23.838+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Calculated efficiencyPct = 64.29% for date = 2026-08-13
-2026-08-13T17:53:23.838+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Calculated interruptions = 2 for date = 2026-08-13
-2026-08-13T17:53:23.851+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Calculated movementAvg = 0.25 for date = 2026-08-13
-2026-08-13T17:53:23.872+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Updating existing report for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:23.890+05:30  INFO 8240 --- [nio-8087-exec-4] c.s.service.DailyReportService           : Saved report ID = 6a7db73b12830e18a5d9ee18 to MongoDB
-2026-08-13T17:53:24.003+05:30  INFO 8240 --- [nio-8087-exec-5] c.s.e.service.EventProcessingService     : Processing movement event: evt-move-3-1786623789
-2026-08-13T17:53:24.055+05:30  WARN 8240 --- [nio-8087-exec-5] c.s.service.MovementLogService           : No active sleep session found for person ID = 6a7db73812830e18a5d9ee10 during movement event. Logged with sleepSessionId = null.
-2026-08-13T17:53:24.064+05:30  INFO 8240 --- [nio-8087-exec-5] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7db73c12830e18a5d9ee1f for event ID = evt-move-3-1786623789
-2026-08-13T17:53:24.152+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:24.174+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 2 total sleep sessions for person ID = 6a7db73812830e18a5d9ee10
-2026-08-13T17:53:24.174+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 2 sessions on date 2026-08-13
-2026-08-13T17:53:24.174+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 2 completed sessions on date 2026-08-13
-2026-08-13T17:53:24.175+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 540 for date = 2026-08-13
-2026-08-13T17:53:24.175+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 840 for date = 2026-08-13
-2026-08-13T17:53:24.175+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated efficiencyPct = 64.29% for date = 2026-08-13
-2026-08-13T17:53:24.175+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated interruptions = 2 for date = 2026-08-13
-2026-08-13T17:53:24.187+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated movementAvg = 0.35 for date = 2026-08-13
-2026-08-13T17:53:24.194+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Updating existing report for person ID = 6a7db73812830e18a5d9ee10 on date = 2026-08-13
-2026-08-13T17:53:24.203+05:30  INFO 8240 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Saved report ID = 6a7db73b12830e18a5d9ee18 to MongoDB
-2026-08-13T17:53:24.890+05:30  INFO 8240 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7db73812830e18a5d9ee10 on date = invalid-date-format
+2026-08-13T18:06:00.886+05:30  INFO 26292 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-08-13T18:06:03.484+05:30  INFO 26292 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8087 (http) with context path '/'
+2026-08-13T18:06:03.591+05:30  INFO 26292 --- [           main] c.s.SleepGuardianApplication             : Started SleepGuardianApplication in 18.109 seconds (process running for 20.423)
+2026-08-13T18:06:04.671+05:30  INFO 26292 --- [nio-8087-exec-3] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-08-13T18:06:04.672+05:30  INFO 26292 --- [nio-8087-exec-3] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-08-13T18:06:04.677+05:30  INFO 26292 --- [nio-8087-exec-3] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-08-13T18:06:08.915+05:30  INFO 26292 --- [nio-8087-exec-9] c.sleepguardian.service.PersonService    : Person created successfully: ID = 6a7dba384bed5976d8e10dc6, name = Rahul Sharma
+2026-08-13T18:06:09.389+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.e.service.EventProcessingService     : Processing sleep-start event: s5-s-1786624564
+2026-08-13T18:06:09.463+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba394bed5976d8e10dc8 for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:09.501+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.e.service.EventProcessingService     : Processing movement event: s5-m1-1786624564
+2026-08-13T18:06:09.564+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7dba394bed5976d8e10dc8
+2026-08-13T18:06:09.581+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7dba394bed5976d8e10dca for event ID = s5-m1-1786624564
+2026-08-13T18:06:09.605+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.e.service.EventProcessingService     : Processing wake-up event: s5-w-1786624564
+2026-08-13T18:06:09.622+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba394bed5976d8e10dc8, duration = 28800 seconds
+2026-08-13T18:06:09.646+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.e.service.EventProcessingService     : Processing sleep-start event: s10-s-1786624564
+2026-08-13T18:06:09.670+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba394bed5976d8e10dcd for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:09.694+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.e.service.EventProcessingService     : Processing movement event: s10-m1-1786624564
+2026-08-13T18:06:09.720+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7dba394bed5976d8e10dcd
+2026-08-13T18:06:09.728+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7dba394bed5976d8e10dcf for event ID = s10-m1-1786624564
+2026-08-13T18:06:09.752+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.e.service.EventProcessingService     : Processing wake-up event: s10-w-1786624564
+2026-08-13T18:06:09.768+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba394bed5976d8e10dcd, duration = 25200 seconds
+2026-08-13T18:06:09.794+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.e.service.EventProcessingService     : Processing sleep-start event: s15-s-1786624564
+2026-08-13T18:06:09.814+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba394bed5976d8e10dd2 for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:09.838+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.e.service.EventProcessingService     : Processing movement event: s15-m1-1786624564
+2026-08-13T18:06:09.864+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7dba394bed5976d8e10dd2
+2026-08-13T18:06:09.869+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7dba394bed5976d8e10dd4 for event ID = s15-m1-1786624564
+2026-08-13T18:06:09.891+05:30  INFO 26292 --- [io-8087-exec-10] c.s.e.service.EventProcessingService     : Processing wake-up event: s15-w-1786624564
+2026-08-13T18:06:09.908+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba394bed5976d8e10dd2, duration = 25200 seconds
+2026-08-13T18:06:09.930+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.e.service.EventProcessingService     : Processing sleep-start event: s20-s-1786624564
+2026-08-13T18:06:09.952+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba394bed5976d8e10dd7 for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:09.977+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.e.service.EventProcessingService     : Processing movement event: s20-m1-1786624564
+2026-08-13T18:06:10.005+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7dba394bed5976d8e10dd7
+2026-08-13T18:06:10.012+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7dba3a4bed5976d8e10dd9 for event ID = s20-m1-1786624564
+2026-08-13T18:06:10.035+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.e.service.EventProcessingService     : Processing wake-up event: s20-w-1786624564
+2026-08-13T18:06:10.053+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba394bed5976d8e10dd7, duration = 28800 seconds
+2026-08-13T18:06:10.078+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.e.service.EventProcessingService     : Processing sleep-start event: s25-s-1786624564
+2026-08-13T18:06:10.097+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba3a4bed5976d8e10ddc for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.119+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.e.service.EventProcessingService     : Processing movement event: s25-m1-1786624564
+2026-08-13T18:06:10.153+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.MovementLogService           : Incremented interruptionCount for active sleep session ID = 6a7dba3a4bed5976d8e10ddc
+2026-08-13T18:06:10.160+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.MovementLogService           : Saved MovementLog ID = 6a7dba3a4bed5976d8e10dde for event ID = s25-m1-1786624564
+2026-08-13T18:06:10.183+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.e.service.EventProcessingService     : Processing wake-up event: s25-w-1786624564
+2026-08-13T18:06:10.201+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba3a4bed5976d8e10ddc, duration = 28800 seconds
+2026-08-13T18:06:10.248+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-05
+2026-08-13T18:06:10.301+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 5 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.303+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-05
+2026-08-13T18:06:10.304+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-05
+2026-08-13T18:06:10.305+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2026-08-05
+2026-08-13T18:06:10.305+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2026-08-05
+2026-08-13T18:06:10.305+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-05
+2026-08-13T18:06:10.305+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated interruptions = 1 for date = 2026-08-05
+2026-08-13T18:06:10.451+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated movementAvg = 0.2 for date = 2026-08-05
+2026-08-13T18:06:10.458+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-05
+2026-08-13T18:06:10.475+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Saved report ID = 6a7dba3a4bed5976d8e10de0 to MongoDB
+2026-08-13T18:06:10.596+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-10
+2026-08-13T18:06:10.610+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Found 5 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.610+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-10
+2026-08-13T18:06:10.610+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-10
+2026-08-13T18:06:10.610+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 420 for date = 2026-08-10
+2026-08-13T18:06:10.610+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 420 for date = 2026-08-10
+2026-08-13T18:06:10.611+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-10
+2026-08-13T18:06:10.611+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Calculated interruptions = 1 for date = 2026-08-10
+2026-08-13T18:06:10.620+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Calculated movementAvg = 0.3 for date = 2026-08-10
+2026-08-13T18:06:10.625+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-10
+2026-08-13T18:06:10.632+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.DailyReportService           : Saved report ID = 6a7dba3a4bed5976d8e10de1 to MongoDB
+2026-08-13T18:06:10.670+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-15
+2026-08-13T18:06:10.684+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 5 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-15
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-15
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 420 for date = 2026-08-15
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 420 for date = 2026-08-15
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-15
+2026-08-13T18:06:10.685+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated interruptions = 1 for date = 2026-08-15
+2026-08-13T18:06:10.693+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated movementAvg = 0.25 for date = 2026-08-15
+2026-08-13T18:06:10.698+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-15
+2026-08-13T18:06:10.703+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Saved report ID = 6a7dba3a4bed5976d8e10de2 to MongoDB
+2026-08-13T18:06:10.738+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-20
+2026-08-13T18:06:10.753+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 5 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.753+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-20
+2026-08-13T18:06:10.753+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-20
+2026-08-13T18:06:10.753+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2026-08-20
+2026-08-13T18:06:10.754+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2026-08-20
+2026-08-13T18:06:10.754+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-20
+2026-08-13T18:06:10.754+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated interruptions = 1 for date = 2026-08-20
+2026-08-13T18:06:10.762+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated movementAvg = 0.1 for date = 2026-08-20
+2026-08-13T18:06:10.766+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-20
+2026-08-13T18:06:10.772+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Saved report ID = 6a7dba3a4bed5976d8e10de3 to MongoDB
+2026-08-13T18:06:10.808+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-25
+2026-08-13T18:06:10.822+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Found 5 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:10.822+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Found 1 sessions on date 2026-08-25
+2026-08-13T18:06:10.822+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-08-25
+2026-08-13T18:06:10.822+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2026-08-25
+2026-08-13T18:06:10.822+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2026-08-25
+2026-08-13T18:06:10.823+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-08-25
+2026-08-13T18:06:10.823+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Calculated interruptions = 1 for date = 2026-08-25
+2026-08-13T18:06:10.830+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Calculated movementAvg = 0.15 for date = 2026-08-25
+2026-08-13T18:06:10.836+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-08-25
+2026-08-13T18:06:10.842+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.DailyReportService           : Saved report ID = 6a7dba3a4bed5976d8e10de4 to MongoDB
+2026-08-13T18:06:10.997+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 8
+2026-08-13T18:06:11.100+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.MonthlyReportService         : Found 5 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2026-08-01 to 2026-08-31
+2026-08-13T18:06:11.199+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.e.service.EventProcessingService     : Processing sleep-start event: s-july-1786624564
+2026-08-13T18:06:11.217+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba3b4bed5976d8e10de6 for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.238+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.e.service.EventProcessingService     : Processing wake-up event: w-july-1786624564
+2026-08-13T18:06:11.252+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba3b4bed5976d8e10de6, duration = 28800 seconds
+2026-08-13T18:06:11.283+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-07-31
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 6 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 1 sessions on date 2026-07-31
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Found 1 completed sessions on date 2026-07-31
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2026-07-31
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2026-07-31
+2026-08-13T18:06:11.297+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2026-07-31
+2026-08-13T18:06:11.298+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated interruptions = 0 for date = 2026-07-31
+2026-08-13T18:06:11.305+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Calculated movementAvg = 0.0 for date = 2026-07-31
+2026-08-13T18:06:11.310+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2026-07-31
+2026-08-13T18:06:11.316+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.DailyReportService           : Saved report ID = 6a7dba3b4bed5976d8e10de8 to MongoDB
+2026-08-13T18:06:11.349+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 8
+2026-08-13T18:06:11.368+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.MonthlyReportService         : Found 5 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2026-08-01 to 2026-08-31
+2026-08-13T18:06:11.420+05:30  INFO 26292 --- [nio-8087-exec-9] c.sleepguardian.service.PersonService    : Person created successfully: ID = 6a7dba3b4bed5976d8e10de9, name = Rahul Sharma 2
+2026-08-13T18:06:11.459+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba3b4bed5976d8e10de9 on date = 2026-08-05
+2026-08-13T18:06:11.468+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 total sleep sessions for person ID = 6a7dba3b4bed5976d8e10de9
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 sessions on date 2026-08-05
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Found 0 completed sessions on date 2026-08-05
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 0 for date = 2026-08-05
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 0 for date = 2026-08-05
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated efficiencyPct = 0.0% for date = 2026-08-05
+2026-08-13T18:06:11.469+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated interruptions = 0 for date = 2026-08-05
+2026-08-13T18:06:11.478+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Calculated movementAvg = 0.0 for date = 2026-08-05
+2026-08-13T18:06:11.485+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba3b4bed5976d8e10de9 on date = 2026-08-05
+2026-08-13T18:06:11.491+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.DailyReportService           : Saved report ID = 6a7dba3b4bed5976d8e10dea to MongoDB
+2026-08-13T18:06:11.525+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba3b4bed5976d8e10de9, year = 2026, month = 8
+2026-08-13T18:06:11.550+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.MonthlyReportService         : Found 1 daily reports for personId = 6a7dba3b4bed5976d8e10de9 in range 2026-08-01 to 2026-08-31
+2026-08-13T18:06:11.590+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 9
+2026-08-13T18:06:11.609+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.MonthlyReportService         : Found 0 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2026-09-01 to 2026-09-30
+2026-08-13T18:06:11.639+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.e.service.EventProcessingService     : Processing sleep-start event: s-feb-1786624564
+2026-08-13T18:06:11.656+05:30  INFO 26292 --- [nio-8087-exec-3] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba3b4bed5976d8e10dec for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.680+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.e.service.EventProcessingService     : Processing wake-up event: w-feb-1786624564
+2026-08-13T18:06:11.696+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba3b4bed5976d8e10dec, duration = 28800 seconds
+2026-08-13T18:06:11.727+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2023-02-28
+2026-08-13T18:06:11.742+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Found 7 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Found 1 sessions on date 2023-02-28
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Found 1 completed sessions on date 2023-02-28
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2023-02-28
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2023-02-28
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2023-02-28
+2026-08-13T18:06:11.743+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Calculated interruptions = 0 for date = 2023-02-28
+2026-08-13T18:06:11.750+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Calculated movementAvg = 0.0 for date = 2023-02-28
+2026-08-13T18:06:11.755+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2023-02-28
+2026-08-13T18:06:11.761+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.DailyReportService           : Saved report ID = 6a7dba3b4bed5976d8e10dee to MongoDB
+2026-08-13T18:06:11.794+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2023, month = 2
+2026-08-13T18:06:11.815+05:30  INFO 26292 --- [nio-8087-exec-8] c.s.service.MonthlyReportService         : Found 1 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2023-02-01 to 2023-02-28
+2026-08-13T18:06:11.847+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.e.service.EventProcessingService     : Processing sleep-start event: s-leap-1786624564
+2026-08-13T18:06:11.866+05:30  INFO 26292 --- [nio-8087-exec-6] c.s.service.SleepSessionService          : Started new active sleep session: ID = 6a7dba3b4bed5976d8e10df0 for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.886+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.e.service.EventProcessingService     : Processing wake-up event: w-leap-1786624564
+2026-08-13T18:06:11.901+05:30  INFO 26292 --- [nio-8087-exec-5] c.s.service.SleepSessionService          : Completed sleep session: ID = 6a7dba3b4bed5976d8e10df0, duration = 28800 seconds
+2026-08-13T18:06:11.934+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Daily report generation started for person ID = 6a7dba384bed5976d8e10dc6 on date = 2024-02-29
+2026-08-13T18:06:11.946+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 8 total sleep sessions for person ID = 6a7dba384bed5976d8e10dc6
+2026-08-13T18:06:11.946+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 1 sessions on date 2024-02-29
+2026-08-13T18:06:11.946+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Found 1 completed sessions on date 2024-02-29
+2026-08-13T18:06:11.946+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated timeAsleepMinutes = 480 for date = 2024-02-29
+2026-08-13T18:06:11.947+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated timeInBedMinutes = 480 for date = 2024-02-29
+2026-08-13T18:06:11.947+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated efficiencyPct = 100.0% for date = 2024-02-29
+2026-08-13T18:06:11.947+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated interruptions = 0 for date = 2024-02-29
+2026-08-13T18:06:11.960+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Calculated movementAvg = 0.0 for date = 2024-02-29
+2026-08-13T18:06:11.969+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Creating new report for person ID = 6a7dba384bed5976d8e10dc6 on date = 2024-02-29
+2026-08-13T18:06:11.975+05:30  INFO 26292 --- [nio-8087-exec-9] c.s.service.DailyReportService           : Saved report ID = 6a7dba3b4bed5976d8e10df2 to MongoDB
+2026-08-13T18:06:12.014+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2024, month = 2
+2026-08-13T18:06:12.036+05:30  INFO 26292 --- [io-8087-exec-10] c.s.service.MonthlyReportService         : Found 1 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2024-02-01 to 2024-02-29
+2026-08-13T18:06:12.123+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 8
+2026-08-13T18:06:12.139+05:30  INFO 26292 --- [nio-8087-exec-1] c.s.service.MonthlyReportService         : Found 5 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2026-08-01 to 2026-08-31
+2026-08-13T18:06:12.185+05:30  INFO 26292 --- [nio-8087-exec-2] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 8
+2026-08-13T18:06:12.264+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 8
+2026-08-13T18:06:12.288+05:30  INFO 26292 --- [nio-8087-exec-4] c.s.service.MonthlyReportService         : Found 5 daily reports for personId = 6a7dba384bed5976d8e10dc6 in range 2026-08-01 to 2026-08-31
+2026-08-13T18:06:12.335+05:30  INFO 26292 --- [nio-8087-exec-7] c.s.service.MonthlyReportService         : Generating dynamic Monthly Report for personId = 6a7dba384bed5976d8e10dc6, year = 2026, month = 13
