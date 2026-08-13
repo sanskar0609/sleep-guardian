@@ -4,6 +4,7 @@ import com.sleepguardian.entity.*;
 import com.sleepguardian.event.entity.AiEvent;
 import com.sleepguardian.event.entity.AiEventType;
 import com.sleepguardian.repository.*;
+import com.sleepguardian.service.SleepSessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,10 @@ public class EventProcessingService {
     private static final Logger logger = LoggerFactory.getLogger(EventProcessingService.class);
 
     @Autowired
-    private SleepSessionRepository sleepSessionRepository;
+    private SleepSessionService sleepSessionService;
+
+    @Autowired
+    private com.sleepguardian.service.MovementLogService movementLogService;
 
     @Autowired
     private AlertRepository alertRepository;
@@ -56,43 +60,21 @@ public class EventProcessingService {
 
     private void handleSleepStart(AiEvent event) {
         logger.info("Processing sleep-start event: {}", event.getEventId());
-        
-        Optional<SleepSession> existing = sleepSessionRepository.findByPersonIdAndStatus(event.getPersonId(), "ACTIVE");
-        if (existing.isPresent()) {
-            logger.warn("Active sleep session already exists for person: {}", event.getPersonId());
-            return;
-        }
-
-        SleepSession session = new SleepSession();
-        session.setPersonId(event.getPersonId());
-        session.setCameraId(event.getCameraId());
-        session.setSleepStart(event.getTimestamp());
-        session.setStatus("ACTIVE");
-        session.setCreatedAt(Instant.now());
-        session.setUpdatedAt(Instant.now());
-
-        sleepSessionRepository.save(session);
-        logger.info("Created active SleepSession ID: {} for person: {}", session.getId(), event.getPersonId());
+        sleepSessionService.startSession(
+                event.getPersonId(),
+                event.getCameraId(),
+                event.getTimestamp(),
+                event.getEventId()
+        );
     }
 
     private void handleWakeUp(AiEvent event) {
         logger.info("Processing wake-up event: {}", event.getEventId());
-        
-        Optional<SleepSession> activeSessionOpt = sleepSessionRepository.findByPersonIdAndStatus(event.getPersonId(), "ACTIVE");
-        if (activeSessionOpt.isPresent()) {
-            SleepSession session = activeSessionOpt.get();
-            session.setWakeTime(event.getTimestamp());
-            session.setStatus("COMPLETED");
-            
-            long duration = Duration.between(session.getSleepStart(), event.getTimestamp()).toSeconds();
-            session.setDurationSeconds(duration);
-            session.setUpdatedAt(Instant.now());
-
-            sleepSessionRepository.save(session);
-            logger.info("Completed SleepSession ID: {} with duration: {} seconds", session.getId(), duration);
-        } else {
-            logger.warn("No active SleepSession found for wake-up event on person: {}", event.getPersonId());
-        }
+        sleepSessionService.completeSession(
+                event.getPersonId(),
+                event.getTimestamp(),
+                event.getEventId()
+        );
     }
 
     private void handleUnknownPerson(AiEvent event) {
@@ -148,5 +130,6 @@ public class EventProcessingService {
 
     private void handleMovement(AiEvent event) {
         logger.info("Processing movement event: {}", event.getEventId());
+        movementLogService.processMovementEvent(event);
     }
 }

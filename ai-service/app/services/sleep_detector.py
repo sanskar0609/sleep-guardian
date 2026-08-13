@@ -51,6 +51,9 @@ class SleepRuleEngine:
 
         # Internal list of generated events
         self.emitted_events: List[dict] = []
+        
+        # track_id -> last calculated movement score
+        self.last_movement_scores: Dict[int, float] = {}
 
     def update(
         self,
@@ -119,6 +122,7 @@ class SleepRuleEngine:
             history = self.track_positions[track_id]
             history.append((current_time, midpoint[0], midpoint[1]))
             movement_score = self._calculate_movement(history, current_time)
+        self.last_movement_scores[track_id] = movement_score
 
         # 3. Rule Evaluation
         on_bed = overlap_ratio >= self.overlap_threshold

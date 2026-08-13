@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.sleepguardian.SleepSessionIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.710 s -- in com.sleepguardian.SleepSessionIntegrationTests

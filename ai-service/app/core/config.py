@@ -30,9 +30,14 @@ class Settings(BaseSettings):
     FACE_RECOGNITION_INTERVAL: int = 15
 
     # Sleep Detection settings
+    @property
+    def sleep_movement_cooldown(self) -> float:
+        return self.SLEEP_MOVEMENT_COOLDOWN
+
     SLEEP_OVERLAP_THRESHOLD: float = 0.10
     SLEEP_POSTURE_ANGLE_THRESHOLD: float = 30.0
     SLEEP_MOVEMENT_THRESHOLD: float = 0.05
+    SLEEP_MOVEMENT_COOLDOWN: float = 10.0
     SLEEP_DURATION_MINUTES: float = 10.0
     SLEEP_DEBOUNCE_SECONDS: float = 5.0
 

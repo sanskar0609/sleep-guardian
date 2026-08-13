@@ -50,6 +50,9 @@ public class AiIntegrationTests {
     private CameraRepository cameraRepository;
 
     @Autowired
+    private PersonRepository personRepository;
+
+    @Autowired
     private SleepSessionRepository sleepSessionRepository;
 
     @Autowired
@@ -81,11 +84,31 @@ public class AiIntegrationTests {
         alertRepository.deleteAll();
         sleepSessionRepository.deleteAll();
         cameraRepository.deleteAll();
+        personRepository.deleteAll();
         userRepository.deleteAll();
 
         User user = new User(null, "Caretaker", "caretaker@example.com", passwordEncoder.encode("Pass@123"), "CARETAKER", Instant.now(), Instant.now());
         user = userRepository.save(user);
         caretakerToken = jwtService.generateToken(user.getEmail(), "CARETAKER");
+
+        // Create Person for event validations
+        Person person = new Person();
+        person.setId("person-123");
+        person.setName("John Doe");
+        person.setAge(75);
+        person.setGender("MALE");
+        person.setRoom("Room 101");
+        person.setBed("Bed A");
+        person.setCaretakerId(user.getId());
+        person.setFaceRegistrationStatus("REGISTERED");
+        person.setAiPersonId("ai-john");
+        person.setCreatedAt(Instant.now());
+        person.setUpdatedAt(Instant.now());
+        personRepository.save(person);
+
+        // Create Camera for event validations
+        Camera camera = new Camera("cam-001", "Camera 001", "videos/test1.mp4", "ONLINE", Instant.now(), Instant.now());
+        cameraRepository.save(camera);
     }
 
     // --- PART 1: Camera Controls ---
@@ -212,7 +235,7 @@ public class AiIntegrationTests {
         assertEquals(1, sessions.size());
         SleepSession session = sessions.get(0);
         assertEquals("person-123", session.getPersonId());
-        assertEquals("ACTIVE", session.getStatus());
+        assertEquals("IN_PROGRESS", session.getStatus());
         assertEquals(startTime, session.getSleepStart());
     }
 
@@ -220,7 +243,7 @@ public class AiIntegrationTests {
     void testWakeUpEventSuccess() throws Exception {
         // Create active sleep session
         Instant startTime = Instant.parse("2026-08-12T19:30:15Z");
-        SleepSession session = new SleepSession(null, "person-123", "cam-001", startTime, null, null, "ACTIVE", Instant.now(), Instant.now());
+        SleepSession session = new SleepSession(null, "person-123", "cam-001", startTime, null, null, "IN_PROGRESS", "evt-sleep-001", null, Instant.now(), Instant.now());
         sleepSessionRepository.save(session);
 
         Instant wakeTime = Instant.parse("2026-08-12T19:40:15Z"); // 10 minutes later = 600 seconds
@@ -283,7 +306,10 @@ public class AiIntegrationTests {
 
     @Test
     void testDuplicateEventProtection() throws Exception {
-        AiEventRequest event = new AiEventRequest("evt-111", "movement", Instant.now(), "cam-001", "person-123", "1", new HashMap<>());
+        java.util.Map<String, Object> metadata = new java.util.HashMap<>();
+        metadata.put("movementScore", 0.25);
+        metadata.put("movementType", "body-movement");
+        AiEventRequest event = new AiEventRequest("evt-111", "movement", Instant.now(), "cam-001", "person-123", "1", metadata);
 
         // First request -> Processed
         mockMvc.perform(post("/api/ai/events")

@@ -328,11 +328,11 @@ class CameraWorker:
                 
             dt = valid_history[-1][0] - valid_history[0][0]
             speed = total_dist / dt if dt > 0.0 else 0.0
-            
-            # Trigger high movement event if velocity > 15 pixels/second
-            if speed > 15.0:
+            # Trigger high movement event if landmark-based movement score exceeds threshold
+            movement_score = self.sleep_detector.last_movement_scores.get(track_id, 0.0)
+            if movement_score > settings.SLEEP_MOVEMENT_THRESHOLD:
                 last_emitted = self.last_movement_emitted.get(track_id, 0.0)
-                if current_time - last_emitted >= 10.0:
+                if current_time - last_emitted >= settings.SLEEP_MOVEMENT_COOLDOWN:
                     self.last_movement_emitted[track_id] = current_time
                     event = Event(
                         event="movement",
@@ -340,6 +340,9 @@ class CameraWorker:
                         person_id=person_name if person_name != "Unknown" else None,
                         track_id=str(track_id),
                         timestamp=datetime.utcnow().isoformat() + "Z",
-                        data={"movement_level": "high"}
+                        data={
+                            "movementScore": float(round(movement_score, 4)),
+                            "movementType": "body-movement"
+                        }
                     )
                     event_manager.publish_event(event)
