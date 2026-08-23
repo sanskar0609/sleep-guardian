@@ -1,0 +1,8 @@
+curl -X POST http://localhost:8087/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Admin User", "email": "admin@example.com", "password": "Password123", "role": "ADMIN"}'
+Register a CARETAKER user:
+bash
+curl -X POST http://localhost:8087/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Caretaker User", "email": "caretaker@example.com", "password": "Password123", "role": "CARETAKER"}'

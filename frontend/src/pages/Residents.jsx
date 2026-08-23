@@ -39,6 +39,7 @@ const Residents = () => {
   const [editingResident, setEditingResident] = useState(null);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState([]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -62,6 +63,7 @@ const Residents = () => {
       guardianName: '',
       guardianContact: ''
     });
+    setSelectedFiles([]);
     setFormError('');
     setModalOpen(true);
   };
@@ -77,6 +79,7 @@ const Residents = () => {
       guardianName: resident.guardianName || '',
       guardianContact: resident.guardianContact || ''
     });
+    setSelectedFiles([]);
     setFormError('');
     setModalOpen(true);
   };
@@ -105,6 +108,11 @@ const Residents = () => {
       return;
     }
 
+    if (!editingResident && selectedFiles.length !== 5) {
+      setFormError('Please select exactly 5 face registration photos.');
+      return;
+    }
+
     setFormError('');
     setSubmitting(true);
 
@@ -117,7 +125,16 @@ const Residents = () => {
       if (editingResident) {
         await personApi.updatePerson(editingResident.id, payload);
       } else {
-        await personApi.createPerson(payload);
+        const res = await personApi.createPerson(payload);
+        const personId = res.data?.id;
+
+        if (personId && selectedFiles.length > 0) {
+          const formDataObj = new FormData();
+          selectedFiles.forEach((file) => {
+            formDataObj.append('files', file);
+          });
+          await personApi.registerFaces(personId, formDataObj);
+        }
       }
       setModalOpen(false);
       refresh();
@@ -322,6 +339,70 @@ const Residents = () => {
                       className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
                     />
                   </div>
+
+                  {/* Face Photo Registration */}
+                  {!editingResident && (
+                    <div className="col-span-2 space-y-2">
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">
+                        Face Registration Photos (Required: Exactly 5 photos)
+                      </label>
+                      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 border-dashed rounded-2xl bg-slate-50 hover:bg-slate-100/50 hover:border-slate-300 transition-colors cursor-pointer relative">
+                        <div className="space-y-1 text-center pointer-events-none">
+                          <svg className="mx-auto h-10 w-10 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <div className="flex text-xs text-slate-650 justify-center">
+                            <span className="font-semibold text-indigo-600">Click to upload face images</span>
+                          </div>
+                          <p className="text-[10px] text-slate-400">PNG, JPG, JPEG (Exactly 5 files)</p>
+                        </div>
+                        <input
+                          id="face-photos"
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files);
+                            setSelectedFiles(files);
+                          }}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        />
+                      </div>
+
+                      {selectedFiles.length > 0 && (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            <span>Selected Files ({selectedFiles.length} of 5)</span>
+                            {selectedFiles.length !== 5 && (
+                              <span className="text-amber-500 font-extrabold flex items-center gap-1 normal-case tracking-normal">
+                                <AlertTriangle className="w-3.5 h-3.5" /> Please select exactly 5 images.
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-5 gap-2 mt-1.5">
+                            {selectedFiles.map((file, idx) => {
+                              const url = URL.createObjectURL(file);
+                              return (
+                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-slate-100 bg-slate-100 shadow-inner group">
+                                  <img src={url} alt={`preview ${idx}`} className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const files = selectedFiles.filter((_, i) => i !== idx);
+                                      setSelectedFiles(files);
+                                    }}
+                                    className="absolute top-1 right-1 p-0.5 bg-slate-900/60 rounded-full text-white hover:bg-slate-900 transition-colors"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

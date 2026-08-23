@@ -1,0 +1,7 @@
+Model: sg_fall
+  Names: {0: 'fall', 1: 'no_fall'}
+  Task: pose
+Model: sg_fight
+  Names: {0: 'fight', 1: 'no_fight'}
+  Task: pose
+Failed to load sg_shout: 'model'

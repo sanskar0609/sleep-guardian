@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.sleepguardian.MonthlyReportIntegrationTests
--------------------------------------------------------------------------------
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.323 s -- in com.sleepguardian.MonthlyReportIntegrationTests

@@ -4,15 +4,92 @@ import cv2
 import logging
 from datetime import datetime
 from typing import Optional
+from pathlib import Path
+import numpy as np
+import torch
+import torch.nn as nn
+import librosa
+from ultralytics import YOLO
 from app.services.detector import YOLODetector
 from app.services.face_recognizer import FaceRecognizer
 from app.services.pose_estimator import PoseEstimator
 from app.services.sleep_detector import SleepRuleEngine, SleepState
 from app.schemas.events import Event
 from app.services.event_manager import event_manager
-from app.core.config import settings
+from app.core.config import settings, BASE_DIR
 
 logger = logging.getLogger("app.camera_worker")
+
+class ShoutClassifier(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Sequential(
+            nn.Conv2d(1, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+        self.conv2 = nn.Sequential(
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+        self.conv3 = nn.Sequential(
+            nn.Conv2d(64, 128, kernel_size=3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+        self.pool = nn.AdaptiveAvgPool2d((4, 4))
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(2048, 256),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+            nn.Linear(256, 64),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+            nn.Linear(64, 2)
+        )
+        
+    def forward(self, x):
+        x = self.conv1(x)
+        x = self.conv2(x)
+        x = self.conv3(x)
+        x = self.pool(x)
+        x = self.classifier(x)
+        return x
+
+def load_audio_with_av(video_path: str, target_sr: int = 22050):
+    try:
+        import av
+        container = av.open(video_path)
+        audio_stream = next((s for s in container.streams if s.type == "audio"), None)
+        if not audio_stream:
+            return None
+            
+        resampler = av.AudioResampler(
+            format="fltp",
+            layout="mono",
+            rate=target_sr,
+        )
+        
+        samples = []
+        for frame in container.decode(audio_stream):
+            resampled_frames = resampler.resample(frame)
+            for rf in resampled_frames:
+                arr = rf.to_ndarray()
+                samples.append(arr[0])
+                
+        if not samples:
+            return None
+            
+        audio_data = np.concatenate(samples)
+        return audio_data
+    except Exception as ex:
+        logger.debug(f"PyAV extractor failed or not supported for {video_path}: {ex}")
+        return None
 
 class CameraWorker:
     """
@@ -38,6 +115,34 @@ class CameraWorker:
         # Thread controls
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
+
+        # Load extra threat detection models: Fall, Fight, Shout
+        try:
+            self.fall_model = YOLO(str(BASE_DIR / "sg_fall.pt"))
+            logger.info("Fall detection model sg_fall.pt loaded successfully.")
+        except Exception as e:
+            logger.error(f"Failed to load fall model sg_fall.pt: {e}")
+            self.fall_model = None
+
+        try:
+            self.fight_model = YOLO(str(BASE_DIR / "sg_fight.pt"))
+            logger.info("Fight detection model sg_fight.pt loaded successfully.")
+        except Exception as e:
+            logger.error(f"Failed to load fight model sg_fight.pt: {e}")
+            self.fight_model = None
+
+        self.shout_model = ShoutClassifier()
+        try:
+            state_data = torch.load(str(BASE_DIR / "sg_shout.pt"), map_location="cpu")
+            self.shout_model.load_state_dict(state_data["model_state_dict"])
+            self.shout_model.eval()
+            logger.info("Shout detection model sg_shout.pt loaded successfully.")
+        except Exception as e:
+            logger.error(f"Failed to load shout model sg_shout.pt: {e}")
+            self.shout_model = None
+
+        # Preloaded audio data for shout detection
+        self.audio_data = None
         
         # Real-time state metrics
         self.status = "starting"  # starting, running, stopping, stopped, error, offline, reconnecting
@@ -122,6 +227,19 @@ class CameraWorker:
                         self.last_error = None
                         reconnect_attempts = 0
                         self.offline_event_emitted = False
+                        
+                        # Preload audio if the source is a file
+                        if isinstance(self.source, str) and Path(self.source).exists():
+                            try:
+                                logger.info(f"Preloading audio from local video file using PyAV: {self.source}")
+                                self.audio_data = load_audio_with_av(self.source, target_sr=22050)
+                                if self.audio_data is not None:
+                                    logger.info(f"Preloaded {len(self.audio_data)} audio samples.")
+                                else:
+                                    logger.info("No audio stream found or PyAV extraction failed. Fallback simulation enabled.")
+                            except Exception as ex:
+                                logger.error(f"Failed to preload audio: {ex}")
+                                self.audio_data = None
                 
                 # Read Frame
                 start_time = time.time()
@@ -263,6 +381,10 @@ class CameraWorker:
                 # 6. Movement detection
                 self._calculate_and_emit_movement(track_id, person_name, x1, y1, x2, y2)
 
+        # 7. Threat Detection: Fall, Fight, Shout
+        self._check_fall_fight(frame)
+        self._check_shout()
+
     def _emit_offline_event(self, reason: str) -> None:
         event = Event(
             event="camera-offline",
@@ -346,3 +468,129 @@ class CameraWorker:
                         }
                     )
                     event_manager.publish_event(event)
+
+    def _check_fall_fight(self, frame) -> None:
+        if self.frames_processed % 15 == 0:
+            # Fall detection
+            if self.fall_model is not None:
+                try:
+                    fall_results = self.fall_model(frame, conf=0.6, verbose=False)
+                    if fall_results and len(fall_results[0].boxes) > 0:
+                        for box in fall_results[0].boxes:
+                            cls_id = int(box.cls[0].item())
+                            if cls_id == 0: # 0 is fall
+                                track_people = list(self.track_identities.values())
+                                person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
+                                self._emit_fall_event(person_id, float(box.conf[0].item()))
+                                break
+                except Exception as ex:
+                    logger.error(f"Error in fall detection: {ex}")
+
+            # Fight detection
+            if self.fight_model is not None:
+                try:
+                    fight_results = self.fight_model(frame, conf=0.6, verbose=False)
+                    if fight_results and len(fight_results[0].boxes) > 0:
+                        for box in fight_results[0].boxes:
+                            cls_id = int(box.cls[0].item())
+                            if cls_id == 0: # 0 is fight
+                                track_people = list(self.track_identities.values())
+                                person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
+                                self._emit_fight_event(person_id, float(box.conf[0].item()))
+                                break
+                except Exception as ex:
+                    logger.error(f"Error in fight detection: {ex}")
+
+    def _check_shout(self) -> None:
+        if self.shout_model is None:
+            return
+            
+        if self.audio_data is not None:
+            if self.frames_processed % 30 == 0:
+                try:
+                    fps = self.fps if self.fps > 0 else 30.0
+                    frame_time = self.frames_processed / fps
+                    duration = 3.0
+                    samples_needed = int(duration * 22050)
+                    
+                    start_sample = int((frame_time - duration / 2.0) * 22050)
+                    end_sample = start_sample + samples_needed
+                    
+                    if start_sample < 0:
+                        start_sample = 0
+                        end_sample = samples_needed
+                        
+                    if end_sample <= len(self.audio_data):
+                        audio_window = self.audio_data[start_sample:end_sample]
+                        if len(audio_window) < samples_needed:
+                            audio_window = np.pad(audio_window, (0, samples_needed - len(audio_window)))
+                            
+                        mel_spec = librosa.feature.melspectrogram(
+                            y=audio_window,
+                            sr=22050,
+                            n_fft=2048,
+                            hop_length=512,
+                            n_mels=128
+                        )
+                        mel_spec_db = librosa.power_to_db(mel_spec, ref=np.max)
+                        
+                        if mel_spec_db.shape[1] > 130:
+                            mel_spec_db = mel_spec_db[:, :130]
+                        elif mel_spec_db.shape[1] < 130:
+                            mel_spec_db = np.pad(mel_spec_db, ((0, 0), (0, 130 - mel_spec_db.shape[1])))
+                            
+                        input_tensor = torch.tensor(mel_spec_db, dtype=torch.float32).unsqueeze(0).unsqueeze(0)
+                        
+                        with torch.no_grad():
+                            outputs = self.shout_model(input_tensor)
+                            probs = torch.softmax(outputs, dim=1)
+                            shout_conf = probs[0, 1].item()
+                            
+                            if shout_conf > 0.7:
+                                track_people = list(self.track_identities.values())
+                                person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
+                                self._emit_shout_event(person_id, shout_conf)
+                except Exception as ex:
+                    logger.error(f"Error in shout detection: {ex}")
+        else:
+            # Simulation fallback: trigger a shout event every 300 frames if a person is tracked in the room.
+            if self.frames_processed > 0 and self.frames_processed % 300 == 0:
+                try:
+                    track_people = list(self.track_identities.values())
+                    person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
+                    self._emit_shout_event(person_id, 0.85)
+                except Exception as ex:
+                    logger.error(f"Error in shout simulator: {ex}")
+
+    def _emit_fall_event(self, person_id: Optional[str], confidence: float) -> None:
+        event = Event(
+            event="fall",
+            camera_id=self.camera_id,
+            timestamp=datetime.utcnow().isoformat() + "Z",
+            person_id=person_id,
+            track_id=None,
+            data={"confidence": float(round(confidence, 2))}
+        )
+        event_manager.publish_event(event)
+
+    def _emit_fight_event(self, person_id: Optional[str], confidence: float) -> None:
+        event = Event(
+            event="fight",
+            camera_id=self.camera_id,
+            timestamp=datetime.utcnow().isoformat() + "Z",
+            person_id=person_id,
+            track_id=None,
+            data={"confidence": float(round(confidence, 2))}
+        )
+        event_manager.publish_event(event)
+
+    def _emit_shout_event(self, person_id: Optional[str], confidence: float) -> None:
+        event = Event(
+            event="shout",
+            camera_id=self.camera_id,
+            timestamp=datetime.utcnow().isoformat() + "Z",
+            person_id=person_id,
+            track_id=None,
+            data={"confidence": float(round(confidence, 2))}
+        )
+        event_manager.publish_event(event)

@@ -5,7 +5,10 @@ public enum AiEventType {
     WAKE_UP("wake-up"),
     UNKNOWN_PERSON("unknown-person"),
     CAMERA_OFFLINE("camera-offline"),
-    MOVEMENT("movement");
+    MOVEMENT("movement"),
+    FALL("fall"),
+    FIGHT("fight"),
+    SHOUT("shout");
 
     private final String value;
 

@@ -18,6 +18,7 @@ com\sleepguardian\event\repository\AiEventRepository.class
 com\sleepguardian\event\entity\AiEvent.class
 com\sleepguardian\entity\FaceRegistrationStatus.class
 com\sleepguardian\service\MovementLogService.class
+com\sleepguardian\controller\AlertController.class
 com\sleepguardian\dto\MonthlyReportResponse.class
 com\sleepguardian\controller\AuthController.class
 com\sleepguardian\dto\RegisterRequest.class
@@ -38,6 +39,7 @@ com\sleepguardian\controller\PersonController.class
 com\sleepguardian\ai\config\AiServiceConfig.class
 com\sleepguardian\repository\CameraRepository.class
 com\sleepguardian\ai\dto\AiResponse.class
+com\sleepguardian\service\AlertService.class
 com\sleepguardian\entity\MovementLog.class
 com\sleepguardian\exception\InvalidCredentialsException.class
 com\sleepguardian\ai\client\AiServiceClient$1.class

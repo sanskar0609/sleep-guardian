@@ -23,5 +23,6 @@ class CameraStatusResponse(BaseModel):
     status: str
     fps: float
     frames_processed: int
+    frame_count: int
     last_frame_time: str
     last_error: Optional[str] = None

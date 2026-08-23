@@ -2,12 +2,14 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { personApi } from '../api/personApi';
 import { sleepSessionApi } from '../api/sleepSessionApi';
 import { cameraApi } from '../api/cameraApi';
+import { alertApi } from '../api/alertApi';
 import { deriveResidentStatus } from '../utils/status';
 
 export const useDashboard = (refreshIntervalMs = 7000) => {
   const [data, setData] = useState({
     residents: [],
     cameras: [],
+    alerts: [],
     stats: {
       total: 0,
       sleeping: 0,
@@ -17,7 +19,7 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   const timerRef = useRef(null);
 
   const fetchData = useCallback(async (isSilent = false) => {
@@ -26,14 +28,19 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
     }
     setError(null);
     try {
-      // 1. Fetch persons and cameras in parallel
-      const [personsRes, camerasRes] = await Promise.all([
+      // 1. Fetch persons, cameras, and alerts in parallel
+      const [personsRes, camerasRes, alertsRes] = await Promise.all([
         personApi.getPersons(),
-        cameraApi.getCameras()
+        cameraApi.getCameras(),
+        alertApi.getAlerts().catch(err => {
+          console.error('Failed to load alerts, defaulting to empty list', err);
+          return { data: [] };
+        })
       ]);
 
       const persons = personsRes.data || [];
       const cameras = camerasRes.data || [];
+      const alerts = alertsRes.data || [];
 
       // Create a lookup map for cameras
       const cameraMap = {};
@@ -48,7 +55,7 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
             const sessionsRes = await sleepSessionApi.getPersonSessions(person.id);
             const sessions = sessionsRes.data || [];
             const { status, session } = deriveResidentStatus(sessions, cameraMap);
-            
+
             // Calculate active sleep duration if currently sleeping
             let currentSleepDuration = null;
             if (status === 'SLEEPING' && session) {
@@ -98,6 +105,7 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
       setData({
         residents: personsWithSessions,
         cameras,
+        alerts,
         stats: {
           total: persons.length,
           sleeping: sleepingCount,
@@ -143,6 +151,7 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
   return {
     residents: data.residents,
     cameras: data.cameras,
+    alerts: data.alerts,
     stats: data.stats,
     loading,
     error,

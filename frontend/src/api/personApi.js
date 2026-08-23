@@ -24,5 +24,14 @@ export const personApi = {
   deletePerson: async (id) => {
     const response = await api.delete(`/api/persons/${id}`);
     return response.data;
+  },
+
+  registerFaces: async (id, formData) => {
+    const response = await api.post(`/api/persons/${id}/faces`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
   }
 };

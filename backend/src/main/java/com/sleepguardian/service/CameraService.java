@@ -35,6 +35,9 @@ public class CameraService {
 
     public AiResponse startCamera(String cameraId, String source) {
         Camera camera = getOrCreateCamera(cameraId, source);
+        if (source != null && !source.trim().isEmpty()) {
+            camera.setSource(source);
+        }
         camera.setStatus("STARTING");
         camera.setUpdatedAt(Instant.now());
         cameraRepository.save(camera);

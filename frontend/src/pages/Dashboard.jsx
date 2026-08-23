@@ -9,19 +9,20 @@ import Loading from '../components/common/Loading';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
 import { useAuth } from '../hooks/useAuth';
-import { 
-  Users, 
-  Moon, 
-  Sun, 
-  Video, 
+import {
+  Users,
+  Moon,
+  Sun,
+  Video,
   Calendar,
   Activity,
-  HeartPulse
+  HeartPulse,
+  ShieldAlert
 } from 'lucide-react';
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const { residents, stats, loading, error, refresh } = useDashboard(7000);
+  const { residents, stats, alerts, loading, error, refresh } = useDashboard(7000);
 
   // Extract all daily reports to pass to the WeeklySleepChart
   const aggregatedDailyReports = useMemo(() => {
@@ -54,9 +55,9 @@ const Dashboard = () => {
           totalMinutes += sessionOnDay.durationSeconds / 60;
         }
       });
-      
+
       // Calculate average sleep for residents who slept
-      const sleepingResidentsOnDay = residents.filter(res => 
+      const sleepingResidentsOnDay = residents.filter(res =>
         res.sessions?.some(s => new Date(s.sleepStart).toISOString().split('T')[0] === dateStr)
       ).length;
 
@@ -80,36 +81,54 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <PageHeader 
-        title={`Welcome Back, ${user?.name || 'User'}`} 
+      <PageHeader
+        title={`Welcome Back, ${user?.name || 'User'}`}
         description="Here is the live monitoring overview of your assigned residents."
       />
 
+      {/* Emergency Active Threat Banner */}
+      {alerts && alerts.filter(a => a.status === 'OPEN').length > 0 && (
+        <div className="bg-red-50 border-l-4 border-red-600 p-4 rounded-2xl shadow-sm flex items-center justify-between animate-pulse">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-red-600 rounded-xl text-white">
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-red-955">Active Threats Detected!</p>
+              <p className="text-xs text-red-750 font-medium">Please check the notifications dropdown or resolve active alerts.</p>
+            </div>
+          </div>
+          <span className="bg-red-600 text-white font-extrabold text-xs px-3 py-1.5 rounded-full uppercase tracking-wider">
+            {alerts.filter(a => a.status === 'OPEN').length} Alert(s)
+          </span>
+        </div>
+      )}
+
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <StatCard 
-          title="Total Residents" 
-          value={stats.total} 
-          icon={Users} 
-          color="indigo" 
+        <StatCard
+          title="Total Residents"
+          value={stats.total}
+          icon={Users}
+          color="indigo"
         />
-        <StatCard 
-          title="Sleeping Now" 
-          value={stats.sleeping} 
-          icon={Moon} 
-          color="green" 
+        <StatCard
+          title="Sleeping Now"
+          value={stats.sleeping}
+          icon={Moon}
+          color="green"
         />
-        <StatCard 
-          title="Awake Now" 
-          value={stats.awake} 
-          icon={Sun} 
-          color="blue" 
+        <StatCard
+          title="Awake Now"
+          value={stats.awake}
+          icon={Sun}
+          color="blue"
         />
-        <StatCard 
-          title="Active Cameras" 
-          value={stats.activeCameras} 
-          icon={Video} 
-          color="amber" 
+        <StatCard
+          title="Active Cameras"
+          value={stats.activeCameras}
+          icon={Video}
+          color="amber"
         />
       </div>
 
@@ -134,7 +153,7 @@ const Dashboard = () => {
             <h3 className="font-bold text-gray-900 text-base">Recent Events Feed</h3>
           </div>
           <div className="max-h-72 overflow-y-auto pr-1">
-            <RecentEvents residents={residents} />
+            <RecentEvents residents={residents} alerts={alerts} />
           </div>
         </div>
       </div>
@@ -150,8 +169,8 @@ const Dashboard = () => {
         </div>
 
         {residents.length === 0 ? (
-          <EmptyState 
-            title="No Residents Registered" 
+          <EmptyState
+            title="No Residents Registered"
             description="You don't have access to any monitored residents right now. Contact your administrator."
           />
         ) : (

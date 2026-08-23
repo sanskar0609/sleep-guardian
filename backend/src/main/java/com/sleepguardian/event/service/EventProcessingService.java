@@ -55,6 +55,15 @@ public class EventProcessingService {
             case MOVEMENT:
                 handleMovement(event);
                 break;
+            case FALL:
+                handleFall(event);
+                break;
+            case FIGHT:
+                handleFight(event);
+                break;
+            case SHOUT:
+                handleShout(event);
+                break;
         }
     }
 
@@ -64,8 +73,7 @@ public class EventProcessingService {
                 event.getPersonId(),
                 event.getCameraId(),
                 event.getTimestamp(),
-                event.getEventId()
-        );
+                event.getEventId());
     }
 
     private void handleWakeUp(AiEvent event) {
@@ -73,13 +81,12 @@ public class EventProcessingService {
         sleepSessionService.completeSession(
                 event.getPersonId(),
                 event.getTimestamp(),
-                event.getEventId()
-        );
+                event.getEventId());
     }
 
     private void handleUnknownPerson(AiEvent event) {
         logger.info("Processing unknown-person event: {}", event.getEventId());
-        
+
         Alert alert = new Alert();
         alert.setType("UNKNOWN_PERSON");
         alert.setPersonId(null);
@@ -131,5 +138,49 @@ public class EventProcessingService {
     private void handleMovement(AiEvent event) {
         logger.info("Processing movement event: {}", event.getEventId());
         movementLogService.processMovementEvent(event);
+    }
+
+    private void handleFall(AiEvent event) {
+        logger.info("Processing fall event: {}", event.getEventId());
+        Alert alert = new Alert();
+        alert.setType("FALL");
+        alert.setPersonId(event.getPersonId());
+        alert.setCameraId(event.getCameraId());
+        alert.setEventId(event.getEventId());
+        alert.setMessage("Fall detected" + (event.getPersonId() != null ? " for " + event.getPersonId() : ""));
+        alert.setStatus("OPEN");
+        alert.setCreatedAt(Instant.now());
+        alertRepository.save(alert);
+        logger.info("Created fall alert ID: {}", alert.getId());
+    }
+
+    private void handleFight(AiEvent event) {
+        logger.info("Processing fight event: {}", event.getEventId());
+        Alert alert = new Alert();
+        alert.setType("FIGHT");
+        alert.setPersonId(event.getPersonId());
+        alert.setCameraId(event.getCameraId());
+        alert.setEventId(event.getEventId());
+        alert.setMessage(
+                "Fight/violence detected" + (event.getPersonId() != null ? " near " + event.getPersonId() : ""));
+        alert.setStatus("OPEN");
+        alert.setCreatedAt(Instant.now());
+        alertRepository.save(alert);
+        logger.info("Created fight alert ID: {}", alert.getId());
+    }
+
+    private void handleShout(AiEvent event) {
+        logger.info("Processing shout event: {}", event.getEventId());
+        Alert alert = new Alert();
+        alert.setType("SHOUT");
+        alert.setPersonId(event.getPersonId());
+        alert.setCameraId(event.getCameraId());
+        alert.setEventId(event.getEventId());
+        alert.setMessage(
+                "Shout/screaming detected" + (event.getPersonId() != null ? " from " + event.getPersonId() : ""));
+        alert.setStatus("OPEN");
+        alert.setCreatedAt(Instant.now());
+        alertRepository.save(alert);
+        logger.info("Created shout alert ID: {}", alert.getId());
     }
 }

@@ -88,6 +88,7 @@ class CameraManager:
             "status": worker.status,
             "fps": rounded_fps,
             "frames_processed": worker.frames_processed,
+            "frame_count": worker.frames_processed,
             "last_frame_time": worker.last_frame_time,
             "last_error": worker.last_error
         }

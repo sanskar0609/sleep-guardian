@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
     const storedToken = localStorage.getItem('sg_token');
     const storedRole = localStorage.getItem('sg_role');
     const storedUser = localStorage.getItem('sg_user');
-    
+
     if (storedToken && storedRole) {
       setToken(storedToken);
       setRole(storedRole);
@@ -42,12 +42,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authApi.login(email, password);
       if (res.success && res.data) {
-        const { token: jwtToken, role: userRole, email: userEmail, name } = res.data;
-        
+        const { token: jwtToken, user: userData } = res.data;
+        const { role: userRole, email: userEmail, name } = userData || {};
+
         localStorage.setItem('sg_token', jwtToken);
         localStorage.setItem('sg_role', userRole);
         localStorage.setItem('sg_user', JSON.stringify({ email: userEmail, name }));
-        
+
         setToken(jwtToken);
         setRole(userRole);
         setUser({ email: userEmail, name });

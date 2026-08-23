@@ -1,0 +1,17 @@
+Results length: 1
+Boxes: ultralytics.engine.results.Boxes object with attributes:
+
+cls: tensor([])
+conf: tensor([])
+data: tensor([], size=(0, 6))
+id: None
+is_track: False
+orig_shape: (480, 640)
+shape: torch.Size([0, 6])
+xywh: tensor([], size=(0, 4))
+xywhn: tensor([], size=(0, 4))
+xyxy: tensor([], size=(0, 4))
+xyxyn: tensor([], size=(0, 4))
+Keypoints type: <class 'ultralytics.engine.results.Keypoints'>
+Keypoints conf: None
+Keypoints xyn: tensor([], size=(1, 0, 2))

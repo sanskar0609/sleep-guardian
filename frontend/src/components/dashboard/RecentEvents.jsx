@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
-import { Moon, Sun, Activity, RefreshCw } from 'lucide-react';
+import { Moon, Sun, Activity, RefreshCw, ShieldAlert, AlertOctagon, Volume2 } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatDate';
 
-const RecentEvents = ({ residents = [] }) => {
-  // Aggregate recent events from all residents
+const RecentEvents = ({ residents = [], alerts = [] }) => {
+  // Aggregate recent events from all residents and alerts
   const events = useMemo(() => {
     const list = [];
 
+    // 1. Gather sleep sessions events
     residents.forEach(res => {
-      // 1. Gather sleep sessions events
       res.sessions.forEach(sess => {
         if (sess.sleepStart) {
           list.push({
@@ -35,14 +35,40 @@ const RecentEvents = ({ residents = [] }) => {
       });
     });
 
-    // Sort by timestamp descending and take the 8 most recent
+    // 2. Gather threat alerts
+    alerts.forEach(alert => {
+      // Find room in the message or look up via residentName
+      let room = 'N/A';
+      if (alert.message.includes('room')) {
+        const parts = alert.message.split('room');
+        if (parts.length > 1) {
+          room = parts[1].trim().split(' ')[0];
+        }
+      }
+
+      const resName = alert.personId
+        ? (residents.find(r => r.id === alert.personId)?.name || 'Resident')
+        : 'Resident';
+
+      list.push({
+        id: alert.id,
+        residentName: resName,
+        room: room,
+        bed: 'N/A',
+        type: alert.type,
+        message: alert.message,
+        timestamp: alert.createdAt
+      });
+    });
+
+    // Sort by timestamp descending and take the 10 most recent
     return list
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-      .slice(0, 8);
-  }, [residents]);
+      .slice(0, 10);
+  }, [residents, alerts]);
 
   const getIcon = (type) => {
-    switch (type) {
+    switch (type?.toUpperCase()) {
       case 'SLEEP_START':
         return {
           icon: Moon,
@@ -54,6 +80,24 @@ const RecentEvents = ({ residents = [] }) => {
           icon: Sun,
           bg: 'bg-sky-50 border-sky-100',
           text: 'text-sky-600'
+        };
+      case 'FALL':
+        return {
+          icon: ShieldAlert,
+          bg: 'bg-red-50 border-red-200 animate-pulse',
+          text: 'text-red-600'
+        };
+      case 'FIGHT':
+        return {
+          icon: AlertOctagon,
+          bg: 'bg-rose-50 border-rose-200 animate-pulse',
+          text: 'text-rose-600'
+        };
+      case 'SHOUT':
+        return {
+          icon: Volume2,
+          bg: 'bg-amber-50 border-amber-200 animate-pulse',
+          text: 'text-amber-600'
         };
       case 'MOVEMENT':
       default:
@@ -105,7 +149,7 @@ const RecentEvents = ({ residents = [] }) => {
                           {event.message}
                         </p>
                         <span className="text-[10px] text-gray-500 font-bold tracking-wide uppercase">
-                          Room {event.room} • Bed {event.bed}
+                          Room {event.room} {event.bed && event.bed !== 'N/A' ? `• Bed ${event.bed}` : ''}
                         </span>
                       </div>
                       <div className="text-right text-xs font-semibold text-gray-500 whitespace-nowrap">
