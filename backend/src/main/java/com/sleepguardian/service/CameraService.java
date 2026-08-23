@@ -81,4 +81,8 @@ public class CameraService {
     public AiCameraStatusResponse getAiCameraStatus(String cameraId) {
         return aiServiceClient.getCameraStatus(cameraId);
     }
+
+    public java.util.List<Camera> getAllCameras() {
+        return cameraRepository.findAll();
+    }
 }

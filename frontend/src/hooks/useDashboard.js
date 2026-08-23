@@ -1,0 +1,153 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { personApi } from '../api/personApi';
+import { sleepSessionApi } from '../api/sleepSessionApi';
+import { cameraApi } from '../api/cameraApi';
+import { deriveResidentStatus } from '../utils/status';
+
+export const useDashboard = (refreshIntervalMs = 7000) => {
+  const [data, setData] = useState({
+    residents: [],
+    cameras: [],
+    stats: {
+      total: 0,
+      sleeping: 0,
+      awake: 0,
+      activeCameras: 0
+    }
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  const timerRef = useRef(null);
+
+  const fetchData = useCallback(async (isSilent = false) => {
+    if (!isSilent) {
+      setLoading(true);
+    }
+    setError(null);
+    try {
+      // 1. Fetch persons and cameras in parallel
+      const [personsRes, camerasRes] = await Promise.all([
+        personApi.getPersons(),
+        cameraApi.getCameras()
+      ]);
+
+      const persons = personsRes.data || [];
+      const cameras = camerasRes.data || [];
+
+      // Create a lookup map for cameras
+      const cameraMap = {};
+      cameras.forEach(cam => {
+        cameraMap[cam.id] = cam;
+      });
+
+      // 2. Fetch sleep sessions for all persons in parallel
+      const personsWithSessions = await Promise.all(
+        persons.map(async (person) => {
+          try {
+            const sessionsRes = await sleepSessionApi.getPersonSessions(person.id);
+            const sessions = sessionsRes.data || [];
+            const { status, session } = deriveResidentStatus(sessions, cameraMap);
+            
+            // Calculate active sleep duration if currently sleeping
+            let currentSleepDuration = null;
+            if (status === 'SLEEPING' && session) {
+              const start = new Date(session.sleepStart);
+              const now = new Date();
+              currentSleepDuration = Math.max(0, Math.floor((now - start) / 1000)); // in seconds
+            }
+
+            return {
+              ...person,
+              status,
+              currentSleepDuration,
+              sessions,
+              lastSession: session || null,
+              lastEvent: session ? (status === 'SLEEPING' ? 'Sleep Start' : 'Wake Up') : 'N/A'
+            };
+          } catch (err) {
+            console.error(`Error fetching sessions for person ${person.id}:`, err);
+            return {
+              ...person,
+              status: 'UNKNOWN',
+              currentSleepDuration: null,
+              sessions: [],
+              lastSession: null,
+              lastEvent: 'N/A'
+            };
+          }
+        })
+      );
+
+      // 3. Compute stats
+      let sleepingCount = 0;
+      let awakeCount = 0;
+      personsWithSessions.forEach(p => {
+        if (p.status === 'SLEEPING') sleepingCount++;
+        else if (p.status === 'AWAKE') awakeCount++;
+      });
+
+      let activeCamerasCount = 0;
+      cameras.forEach(cam => {
+        const statusStr = String(cam.status).toUpperCase();
+        if (statusStr === 'ONLINE' || statusStr === 'RUNNING' || statusStr === 'STARTING') {
+          activeCamerasCount++;
+        }
+      });
+
+      setData({
+        residents: personsWithSessions,
+        cameras,
+        stats: {
+          total: persons.length,
+          sleeping: sleepingCount,
+          awake: awakeCount,
+          activeCameras: activeCamerasCount
+        }
+      });
+    } catch (err) {
+      console.error('Error fetching dashboard data:', err);
+      let errMsg = 'Unable to connect to SleepGuardian backend.';
+      if (err.response) {
+        if (err.response.status === 403) {
+          errMsg = 'You do not have permission to access this resource.';
+        } else if (err.response.status === 500) {
+          errMsg = 'Server error. Please try again.';
+        }
+      }
+      setError(errMsg);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+
+    // Setup periodic polling
+    timerRef.current = setInterval(() => {
+      fetchData(true);
+    }, refreshIntervalMs);
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [fetchData, refreshIntervalMs]);
+
+  const refresh = useCallback(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    residents: data.residents,
+    cameras: data.cameras,
+    stats: data.stats,
+    loading,
+    error,
+    refresh
+  };
+};
+
+export default useDashboard;

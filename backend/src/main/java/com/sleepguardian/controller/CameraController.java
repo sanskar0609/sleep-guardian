@@ -39,4 +39,10 @@ public class CameraController {
         AiCameraStatusResponse response = cameraService.getAiCameraStatus(cameraId);
         return ResponseEntity.ok(new ApiResponse<>(true, "Fetched camera status", response));
     }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<java.util.List<com.sleepguardian.entity.Camera>>> getAllCameras() {
+        java.util.List<com.sleepguardian.entity.Camera> response = cameraService.getAllCameras();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Fetched all cameras", response));
+    }
 }
