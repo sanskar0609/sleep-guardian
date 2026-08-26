@@ -82,7 +82,8 @@ public class EventProcessingService {
     }
 
     private void handleSleepStart(AiEvent event) {
-        logger.info("Processing sleep-start event: {}", event.getEventId());
+        String nameOrId = getPersonName(event.getPersonId());
+        logger.info("Processing sleep-start event for: {} (Event ID: {})", nameOrId, event.getEventId());
         sleepSessionService.startSession(
                 event.getPersonId(),
                 event.getCameraId(),
@@ -91,7 +92,8 @@ public class EventProcessingService {
     }
 
     private void handleWakeUp(AiEvent event) {
-        logger.info("Processing wake-up event: {}", event.getEventId());
+        String nameOrId = getPersonName(event.getPersonId());
+        logger.info("Processing wake-up event for: {} (Event ID: {})", nameOrId, event.getEventId());
         sleepSessionService.completeSession(
                 event.getPersonId(),
                 event.getTimestamp(),
@@ -161,7 +163,8 @@ public class EventProcessingService {
         alert.setPersonId(event.getPersonId());
         alert.setCameraId(event.getCameraId());
         alert.setEventId(event.getEventId());
-        alert.setMessage("Fall detected" + (event.getPersonId() != null ? " for " + event.getPersonId() : ""));
+        String nameOrId = getPersonName(event.getPersonId());
+        alert.setMessage("Fall detected" + (nameOrId != null ? " for " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
         alertRepository.save(alert);
@@ -175,8 +178,9 @@ public class EventProcessingService {
         alert.setPersonId(event.getPersonId());
         alert.setCameraId(event.getCameraId());
         alert.setEventId(event.getEventId());
+        String nameOrId = getPersonName(event.getPersonId());
         alert.setMessage(
-                "Fight/violence detected" + (event.getPersonId() != null ? " near " + event.getPersonId() : ""));
+                "Fight/violence detected" + (nameOrId != null ? " near " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
         alertRepository.save(alert);
@@ -190,11 +194,27 @@ public class EventProcessingService {
         alert.setPersonId(event.getPersonId());
         alert.setCameraId(event.getCameraId());
         alert.setEventId(event.getEventId());
+        String nameOrId = getPersonName(event.getPersonId());
         alert.setMessage(
-                "Shout/screaming detected" + (event.getPersonId() != null ? " from " + event.getPersonId() : ""));
+                "Shout/screaming detected" + (nameOrId != null ? " from " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
         alertRepository.save(alert);
         logger.info("Created shout alert ID: {}", alert.getId());
+    }
+
+    private String getPersonName(String personId) {
+        if (personId == null || personId.trim().isEmpty()) {
+            return null;
+        }
+        Optional<Person> personOpt = personRepository.findById(personId);
+        if (personOpt.isPresent()) {
+            return personOpt.get().getName();
+        }
+        personOpt = personRepository.findByAiPersonId(personId);
+        if (personOpt.isPresent()) {
+            return personOpt.get().getName();
+        }
+        return personId;
     }
 }

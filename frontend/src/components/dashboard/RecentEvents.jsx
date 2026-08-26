@@ -47,7 +47,7 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
       }
 
       const resName = alert.personId
-        ? (residents.find(r => r.id === alert.personId)?.name || 'Resident')
+        ? (residents.find(r => r.id === alert.personId || r.aiPersonId === alert.personId)?.name || 'Resident')
         : 'Resident';
 
       list.push({

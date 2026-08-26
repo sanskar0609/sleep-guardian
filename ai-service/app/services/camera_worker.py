@@ -16,6 +16,7 @@ from app.services.pose_estimator import PoseEstimator
 from app.services.sleep_detector import SleepRuleEngine, SleepState
 from app.schemas.events import Event
 from app.services.event_manager import event_manager
+from app.services.name_resolver import NameResolver
 from app.core.config import settings, BASE_DIR
 
 logger = logging.getLogger("app.camera_worker")
@@ -355,6 +356,9 @@ class CameraWorker:
                                 self.track_last_recognition_frame[track_id] = self.frames_processed
                                 person_name = name
                                 
+                                resolved_name = NameResolver.get_person_name(name)
+                                logger.info(f"Face recognized for track {track_id}: Name='{resolved_name}' (AI Person ID: {name}, Similarity Score: {score:.4f})")
+                                
                                 if name == "Unknown":
                                     if track_id not in self.emitted_unknown_tracks:
                                         self._emit_unknown_event(track_id, score)
@@ -417,6 +421,9 @@ class CameraWorker:
         if event_type == "wake-up":
             data["sleep_duration"] = raw_event.get("sleep_duration", 0.0)
             
+        resolved_name = NameResolver.get_person_name(person_id if person_id != "Unknown" else None)
+        logger.info(f"SleepGuardian Alert - {event_type.upper()} detected for {resolved_name or 'Unknown'} (Track: {track_id}, Cam: {self.camera_id})")
+
         event = Event(
             event=event_type,
             camera_id=self.camera_id,
@@ -563,6 +570,8 @@ class CameraWorker:
                     logger.error(f"Error in shout simulator: {ex}")
 
     def _emit_fall_event(self, person_id: Optional[str], confidence: float) -> None:
+        resolved_name = NameResolver.get_person_name(person_id)
+        logger.info(f"SleepGuardian Alert - FALL detected for {resolved_name or 'Unknown'} (Confidence: {confidence:.2f})")
         event = Event(
             event="fall",
             camera_id=self.camera_id,
@@ -574,6 +583,8 @@ class CameraWorker:
         event_manager.publish_event(event)
 
     def _emit_fight_event(self, person_id: Optional[str], confidence: float) -> None:
+        resolved_name = NameResolver.get_person_name(person_id)
+        logger.info(f"SleepGuardian Alert - FIGHT detected near {resolved_name or 'Unknown'} (Confidence: {confidence:.2f})")
         event = Event(
             event="fight",
             camera_id=self.camera_id,
@@ -585,6 +596,8 @@ class CameraWorker:
         event_manager.publish_event(event)
 
     def _emit_shout_event(self, person_id: Optional[str], confidence: float) -> None:
+        resolved_name = NameResolver.get_person_name(person_id)
+        logger.info(f"SleepGuardian Alert - SHOUT detected from {resolved_name or 'Unknown'} (Confidence: {confidence:.2f})")
         event = Event(
             event="shout",
             camera_id=self.camera_id,

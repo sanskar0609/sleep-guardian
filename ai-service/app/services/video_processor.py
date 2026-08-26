@@ -13,6 +13,7 @@ from app.services.sleep_detector import SleepRuleEngine
 from app.core.config import settings
 from app.schemas.events import Event
 from app.services.event_manager import event_manager
+from app.services.name_resolver import NameResolver
 
 logger = logging.getLogger("app.video_processor")
 
@@ -239,6 +240,9 @@ class VideoProcessor:
                                         largest_face = max(faces, key=lambda f: (f["bbox"][2] - f["bbox"][0]) * (f["bbox"][3] - f["bbox"][1]))
                                         name, score = self.face_recognizer.recognize_face(largest_face["embedding"])
                                         
+                                        resolved_name = NameResolver.get_person_name(name)
+                                        logger.info(f"Face recognized for track {track_id}: Name='{resolved_name}' (AI Person ID: {name}, Similarity Score: {score:.4f})")
+                                        
                                         # Save face coordinates relative to full frame for drawing
                                         fx1 = largest_face["bbox"][0] + x1
                                         fy1 = largest_face["bbox"][1] + y1
@@ -344,7 +348,8 @@ class VideoProcessor:
             
             # Draw label background
             if det.class_name == "person" and det.track_id is not None:
-                name = self.track_identities.get(det.track_id, "Unknown")
+                raw_name = self.track_identities.get(det.track_id, "Unknown")
+                name = NameResolver.get_person_name(raw_name)
                 sleep_state = self.track_sleep_states.get(det.track_id, "AWAKE")
                 label = f"Track {det.track_id} [{sleep_state}] -> {name}"
             else:
@@ -394,7 +399,7 @@ class VideoProcessor:
         """
         for face in face_results:
             bbox = face["bbox"]
-            name = face["name"]
+            name = NameResolver.get_person_name(face["name"])
             score = face["score"]
 
             # Purple color for faces: (255, 0, 255) in BGR
