@@ -1,6 +1,7 @@
 import argparse
 import logging
 from pathlib import Path
+import cv2
 from app.core.logging_config import setup_logging
 from app.services.face_recognizer import FaceRecognizer
 from app.services.detector import YOLODetector
@@ -30,6 +31,12 @@ if __name__ == "__main__":
         type=str,
         default=None,
         help="Run face recognition on a target video file."
+    )
+    parser.add_argument(
+        "--test-image",
+        type=str,
+        default=None,
+        help="Run face recognition on a target image file and print detected face matches."
     )
     parser.add_argument(
         "--no-display",
@@ -87,10 +94,37 @@ if __name__ == "__main__":
         except Exception as e:
             logger.error(f"Video processing failed: {e}")
 
+    # Case 3: Run single image recognition test
+    elif args.test_image:
+        input_image = Path(args.test_image)
+        if not input_image.exists():
+            logger.error(f"Image file not found: {input_image}")
+            exit(1)
+
+        logger.info("Initializing face recognizer for test image...")
+        recognizer = FaceRecognizer(threshold=settings.FACE_RECOGNITION_THRESHOLD)
+        
+        img = cv2.imread(str(input_image))
+        if img is None:
+            logger.error(f"Failed to load image: {input_image}")
+            exit(1)
+
+        faces = recognizer.detect_faces(img)
+        if not faces:
+            logger.info("No faces detected in the image.")
+        else:
+            logger.info(f"Detected {len(faces)} face(s) in the image:")
+            for i, face in enumerate(faces):
+                name, score = recognizer.recognize_face(face["embedding"])
+                logger.info(f"  Face {i+1}: BBox={face['bbox']}, Match='{name}' (Similarity Score={score:.4f})")
+
     else:
-        # Case 3: Usage helper
+        # Case 4: Usage helper
         logger.info("No actions specified. Usage examples:")
         logger.info("  1. To register a person:")
         logger.info("     python run_face_test.py --register john_doe --image path/to/photo1.jpg path/to/photo2.jpg")
         logger.info("  2. To run face recognition on a video:")
         logger.info("     python run_face_test.py --video videos/test1.mp4")
+        logger.info("  3. To test face recognition on an image:")
+        logger.info("     python run_face_test.py --test-image path/to/my_face.jpg")
+

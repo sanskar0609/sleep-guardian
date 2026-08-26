@@ -30,7 +30,21 @@ public class EventProcessingService {
     @Autowired
     private CameraRepository cameraRepository;
 
+    @Autowired
+    private PersonRepository personRepository;
+
     public void processEvent(AiEvent event) {
+        if (event.getPersonId() != null && !event.getPersonId().trim().isEmpty()) {
+            Optional<Person> personOpt = personRepository.findByAiPersonId(event.getPersonId());
+            if (personOpt.isPresent()) {
+                String mongoId = personOpt.get().getId();
+                logger.info("Resolved AI Person ID '{}' to MongoDB Person ID '{}'", event.getPersonId(), mongoId);
+                event.setPersonId(mongoId);
+            } else {
+                logger.warn("Could not find registered resident with AI Person ID = '{}'", event.getPersonId());
+            }
+        }
+
         AiEventType type;
         try {
             type = AiEventType.fromValue(event.getEventType());
