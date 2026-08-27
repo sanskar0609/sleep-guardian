@@ -195,11 +195,11 @@ const Navbar = ({ onMenuToggle }) => {
             <p className="text-sm font-semibold text-gray-900 leading-tight">
               {user?.name || 'Administrator'}
             </p>
-            <p className="text-[10px] font-bold tracking-wider text-indigo-600 uppercase leading-none mt-0.5">
+            <p className="text-[10px] font-bold tracking-wider text-teal-700 uppercase leading-none mt-0.5">
               {role}
             </p>
           </div>
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 text-teal-700">
             <User className="w-4.5 h-4.5" />
           </div>
         </div>
