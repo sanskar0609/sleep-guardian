@@ -3,8 +3,8 @@ import React from 'react';
 const StatCard = ({ title, value, icon: Icon, color = 'indigo' }) => {
   const colorMaps = {
     indigo: {
-      bg: 'bg-indigo-50 border-indigo-100/50',
-      text: 'text-indigo-600',
+      bg: 'bg-teal-50 border-teal-100/50',
+      text: 'text-teal-700',
     },
     green: {
       bg: 'bg-emerald-50 border-emerald-100/50',

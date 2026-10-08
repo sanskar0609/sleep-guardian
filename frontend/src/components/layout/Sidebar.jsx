@@ -31,23 +31,23 @@ const Sidebar = ({ isOpen, onClose }) => {
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-slate-900 text-slate-100 w-64 shadow-xl border-r border-slate-800">
+    <div className="flex flex-col h-full bg-[#102a43] text-slate-100 w-64 shadow-xl border-r border-[#243b53]">
       {/* Brand Header */}
-      <div className="flex items-center justify-between p-6 border-b border-slate-800 bg-slate-950">
+      <div className="flex items-center justify-between p-6 border-b border-[#243b53] bg-[#0b1f33]">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-indigo-600 rounded-lg text-white shadow-md">
+          <div className="p-2.5 bg-teal-600 rounded-lg text-white shadow-md shadow-teal-950/20">
             <Moon className="w-5 h-5" />
           </div>
           <div>
             <h1 className="font-bold text-lg leading-tight tracking-tight">SleepGuardian</h1>
-            <span className="text-[10px] text-indigo-400 font-semibold tracking-wider uppercase">AI Monitor</span>
+            <span className="text-[10px] text-teal-300 font-semibold tracking-wider uppercase">AI Monitor</span>
           </div>
         </div>
         {/* Mobile close button */}
         {onClose && (
           <button 
             onClick={onClose} 
-            className="md:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-800"
+            className="md:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-[#243b53]"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -67,8 +67,8 @@ const Sidebar = ({ isOpen, onClose }) => {
               className={({ isActive }) => 
                 `flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${
                   isActive 
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
-                    : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
+                    ? 'bg-teal-600 text-white shadow-lg shadow-teal-950/25' 
+                    : 'text-slate-400 hover:bg-[#243b53]/70 hover:text-slate-100'
                 }`
               }
             >
@@ -80,8 +80,8 @@ const Sidebar = ({ isOpen, onClose }) => {
       </nav>
 
       {/* Footer Info */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/50">
-        <div className="px-4 py-2 mb-4 bg-slate-800/40 rounded-lg">
+      <div className="p-4 border-t border-[#243b53] bg-[#0b1f33]/50">
+        <div className="px-4 py-2 mb-4 bg-[#243b53]/60 rounded-lg">
           <p className="text-xs text-slate-500 font-medium">Logged in as</p>
           <p className="text-sm font-semibold text-slate-300 truncate">
             {role === 'ADMIN' ? 'Administrator' : 'Caretaker'}
@@ -89,7 +89,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center space-x-3.5 w-full px-4 py-3 rounded-xl font-medium text-sm text-red-400 hover:bg-red-950/20 hover:text-red-300 transition-all duration-200"
+            className="flex items-center space-x-3.5 w-full px-4 py-3 rounded-xl font-medium text-sm text-rose-300 hover:bg-rose-950/20 hover:text-rose-200 transition-all duration-200"
         >
           <LogOut className="w-5 h-5 flex-shrink-0" />
           <span>Logout</span>
