@@ -56,7 +56,6 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, message: res.message || 'Login failed' };
     } catch (err) {
-      console.error('Login error:', err);
       let errMsg = 'Unable to connect to SleepGuardian backend.';
       if (err.response) {
         if (err.response.status === 401 || err.response.status === 400) {

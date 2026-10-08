@@ -34,3 +34,10 @@ videos/*.mp4
 # OS files
 Thumbs.db
 Desktop.ini
+
+# Training and Datasets
+sleepdataset/
+sleep_yolo_training/
+*.xlsx
+
+
