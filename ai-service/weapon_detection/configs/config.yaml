@@ -1,0 +1,12 @@
+# weapon_detection/configs/config.yaml
+
+dataset_path: "e:/collabe project/mega_project/sleep-guardian/ai-service/weapon-detection/data.yaml"
+model_checkpoint: "yolo11n.pt" # Default model
+image_size: 640
+epochs: 50
+batch_size: 16
+confidence_threshold: 0.25
+iou_threshold: 0.45
+random_seed: 42
+output_directory: "e:/collabe project/mega_project/sleep-guardian/ai-service/weapon_detection/runs"
+device: "cpu" # Default to 'cpu', can be changed to '0' or 'cuda' for GPU

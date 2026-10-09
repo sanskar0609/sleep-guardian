@@ -151,6 +151,7 @@ class CameraWorker:
         self.frames_processed = 0
         self.last_frame_time = "N/A"
         self.last_error: Optional[str] = None
+        self.current_frame = None  # Cache for MJPEG proxy streaming
         
         # Worker pipeline persistence logs
         self.track_identities = {}
@@ -278,6 +279,10 @@ class CameraWorker:
                 # Execute core AI frame processing
                 try:
                     self._process_frame(frame)
+                    # Cache the processed frame (annotated tracking could be added here in future, 
+                    # but pure unmodified frame is safest for proxy latency)
+                    import copy
+                    self.current_frame = frame.copy()
                 except Exception as ex:
                     logger.exception(f"Error processing frame in CameraWorker {self.camera_id}: {ex}")
                 
@@ -305,7 +310,48 @@ class CameraWorker:
             logger.info(f"CameraWorker {self.camera_id} resource release completed.")
 
     def _process_frame(self, frame) -> None:
-        # Run YOLO detection + tracking
+        # 1. Run Weapon System inference natively inside the CCTV processing thread
+        try:
+            from app.weapon.router import weapon_system
+            if weapon_system is not None:
+                weapon_response = weapon_system.process_frame(frame)
+                if weapon_response.event and weapon_response.event.type:
+                    evt_type = weapon_response.event.type
+                    
+                    # Prevent redundant 422 errors: Only dispatch explicit supported weapon types.
+                    if evt_type not in ["PISTOL_DETECTED", "KNIFE_DETECTED"]:
+                        pass
+                    else:
+                        obj_type = evt_type.split('_')[0].lower()
+                        max_conf = 0.9
+                        for obj in weapon_response.objects:
+                            if obj.class_name == obj_type:
+                                max_conf = obj.confidence
+                                break
+                        # Safely emit payload non-blocking
+                        import threading, urllib.request, json
+                        def post_weapon_alert():
+                            try:
+                                # Safely extract digit or provide mapped fallback
+                                cid_str = "".join(filter(str.isdigit, str(self.camera_id)))
+                                cid = int(cid_str) if cid_str else 999
+                                payload = {
+                                    "cameraId": cid,
+                                    "eventType": evt_type,
+                                    "objectType": obj_type,
+                                    "confidence": max_conf
+                                }
+                                req = urllib.request.Request("http://127.0.0.1:8087/api/v1/safety/events", 
+                                    data=json.dumps(payload).encode("utf-8"), 
+                                    headers={"Content-Type": "application/json"}, method="POST")
+                                with urllib.request.urlopen(req, timeout=3.0): pass
+                            except Exception as e:
+                                logger.error(f"Failed pushing weapon alert: {e}")
+                        threading.Thread(target=post_weapon_alert, daemon=True).start()
+        except Exception as e:
+            logger.error(f"Weapon integration error: {e}")
+
+        # 2. Run YOLO Sleep sequence + tracking
         detections_result = self.detector.detect(frame, self.frames_processed)
         
         for det in detections_result.detections:

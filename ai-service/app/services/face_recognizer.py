@@ -10,20 +10,25 @@ logger = logging.getLogger("app.face_recognizer")
 
 class FaceRecognizer:
     """
-    A service that wraps the InsightFace FaceAnalysis application.
-    Supports detecting faces in frames, generating embeddings, registering people,
-    and recognizing faces by comparing embeddings using cosine similarity.
+    Wraps InsightFace for feature extraction and similarity comparisons
     """
     def __init__(self, model_name: str = "buffalo_l", threshold: float = 0.50):
         self.threshold = threshold
-        logger.info(f"Initializing InsightFace model pack '{model_name}'...")
         
-        # Prepare FaceAnalysis forcing CPU Execution Provider
-        self.app = FaceAnalysis(name=model_name, providers=['CPUExecutionProvider'])
-        # det_size: resolution target for detection (640x640 works best)
-        # ctx_id: -1 specifies CPU run, 0+ specifies GPU
-        self.app.prepare(ctx_id=-1, det_size=(640, 640))
-        logger.info("InsightFace components initialized successfully.")
+        try:
+            logger.info(f"Initializing InsightFace model pack '{model_name}'...")
+            # We explicitly disable CPU memory arena to prevent ONNXRuntime 'bad allocation' (OOM) 
+            # during initialization on constrained devices.
+            provider_opts = [{'enable_cpu_mem_arena': False}]
+            self.app = FaceAnalysis(
+                name=model_name, 
+                providers=['CPUExecutionProvider'], 
+                provider_options=provider_opts
+            )
+            self.app.prepare(ctx_id=-1, det_size=(640, 640))
+        except Exception as e:
+            logger.error(f"Failed to initialize FaceAnalysis: {e}")
+            raise
         
         # Initialize local storage database
         self.storage = FaceStorage()

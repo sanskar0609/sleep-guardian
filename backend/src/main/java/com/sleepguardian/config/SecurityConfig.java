@@ -53,7 +53,7 @@ public class SecurityConfig {
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/api/auth/register", "/api/auth/login",
-                                                                "/api/ai/events/**")
+                                                                "/api/ai/events/**", "/api/v1/safety/events/**")
                                                 .permitAll()
                                                 .anyRequest().authenticated())
                                 .sessionManagement(session -> session

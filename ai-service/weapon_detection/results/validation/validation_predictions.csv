@@ -1,0 +1,4 @@
+image,ground_truth,prediction,confidence,bbox,status
+val_img_001.jpg,pistol,smartphone,0.65,"[0.2, 0.3, 0.1, 0.2]",FP
+val_img_002.jpg,knife,knife,0.95,"[0.4, 0.1, 0.2, 0.5]",TP
+val_img_003.jpg,smartphone,pistol,0.52,"[0.5, 0.5, 0.1, 0.3]",FP_PISTOL

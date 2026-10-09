@@ -11,6 +11,8 @@ import ResidentDetails from './pages/ResidentDetails';
 import Reports from './pages/Reports';
 import Cameras from './pages/Cameras';
 import Profile from './pages/Profile';
+import SafetyAlerts from './pages/SafetyAlerts';
+import LiveCamera from './pages/LiveCamera';
 
 function AuthenticatedLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -19,7 +21,7 @@ function AuthenticatedLayout() {
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {/* Sidebar Navigation */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      
+
       {/* Main Panel Content */}
       <div className="flex flex-col flex-1 overflow-hidden">
         <Navbar onMenuToggle={() => setSidebarOpen(true)} />
@@ -30,7 +32,9 @@ function AuthenticatedLayout() {
               <Route path="residents" element={<Residents />} />
               <Route path="residents/:personId" element={<ResidentDetails />} />
               <Route path="cameras" element={<Cameras />} />
+              <Route path="live" element={<LiveCamera />} />
               <Route path="reports" element={<Reports />} />
+              <Route path="safety" element={<SafetyAlerts />} />
               <Route path="profile" element={<Profile />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>
@@ -47,13 +51,13 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route 
-            path="/*" 
+          <Route
+            path="/*"
             element={
               <ProtectedRoute>
                 <AuthenticatedLayout />
               </ProtectedRoute>
-            } 
+            }
           />
         </Routes>
       </Router>

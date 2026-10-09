@@ -1,0 +1,65 @@
+{
+    "dataset_location": "e:\\collabe project\\mega_project\\sleep-guardian\\ai-service\\weapon-detection",
+    "data_yaml": {
+        "train_path": "../train/images",
+        "val_path": "../val/images",
+        "test_path": "../test/images",
+        "nc": 6,
+        "names": [
+            "pistol",
+            "smartphone",
+            "knife",
+            "monedero",
+            "billete",
+            "tarjeta"
+        ]
+    },
+    "image_counts": {
+        "train": 5002,
+        "val": 450,
+        "test": 407
+    },
+    "missing_labels": [],
+    "empty_labels": [],
+    "malformed_labels": [],
+    "invalid_class_ids": [],
+    "invalid_coordinates": [],
+    "bounding_boxes_outside_0_1": [],
+    "duplicate_image_filenames_across_splits": [],
+    "annotation_counts": {
+        "knife": 2277,
+        "billete": 477,
+        "monedero": 601,
+        "pistol": 1510,
+        "smartphone": 715,
+        "tarjeta": 279
+    },
+    "class_distribution": {
+        "train": {
+            "knife": 1825,
+            "billete": 425,
+            "monedero": 530,
+            "pistol": 1425,
+            "smartphone": 575,
+            "tarjeta": 222
+        },
+        "val": {
+            "knife": 241,
+            "billete": 28,
+            "monedero": 38,
+            "tarjeta": 35,
+            "smartphone": 58,
+            "pistol": 50
+        },
+        "test": {
+            "knife": 211,
+            "billete": 24,
+            "smartphone": 82,
+            "tarjeta": 22,
+            "pistol": 35,
+            "monedero": 33
+        }
+    },
+    "images_with_multiple_classes": [],
+    "status": "PASS"
+}

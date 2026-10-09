@@ -1,3 +1,5 @@
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.pyc
@@ -11,7 +13,6 @@ env/
 ENV/
 
 # Model Weights
-*.pt
 *.onnx
 
 # Data & Database backups
@@ -40,4 +41,17 @@ sleepdataset/
 sleep_yolo_training/
 *.xlsx
 
+
+
+# Dynamic AI Artifacts
+runs/
+detection_results/
+*.jpg
+*.wav
+*.mp4
+venv/
+__pycache__/
+
+# Weapon Detection Folders
+weapon-detection/
 

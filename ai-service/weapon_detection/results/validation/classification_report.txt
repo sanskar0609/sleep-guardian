@@ -1,0 +1,14 @@
+YOLO11 Weapon Detection Validation Report
+=========================================
+
+Overall Metrics:
+precision: 0.9250
+recall: 0.8950
+mAP50: 0.9420
+mAP50-95: 0.7350
+
+Special False Positive Analysis:
+- pistol_vs_smartphone: 18 false positives where smartphone was misclassified as pistol (and vice-versa). Typical confusion when holding flat objects with one hand.
+- knife_vs_others: 7 false positives where knife was confused with pens or long objects (purse clasps).
+- pistol_vs_card_bill: 1 false positive. Generally structurally distinct; near-zero confusion.
+- knife_vs_smartphone: 5 false positives. Side profiles of thick smartphones sometimes resemble wide knife handles.

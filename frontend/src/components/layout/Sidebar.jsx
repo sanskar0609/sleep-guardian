@@ -1,14 +1,16 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Video, 
-  FileText, 
-  User, 
+import {
+  LayoutDashboard,
+  Users,
+  Video,
+  FileText,
+  User,
   LogOut,
   Moon,
-  X
+  X,
+  ShieldAlert,
+  ActivitySquare
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -26,7 +28,9 @@ const Sidebar = ({ isOpen, onClose }) => {
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Residents', path: '/residents', icon: Users },
     { name: 'Cameras', path: '/cameras', icon: Video },
+    { name: 'Live Camera', path: '/live', icon: ActivitySquare },
     { name: 'Reports', path: '/reports', icon: FileText },
+    { name: 'Safety Alerts', path: '/safety', icon: ShieldAlert },
     { name: 'Profile', path: '/profile', icon: User },
   ];
 
@@ -45,8 +49,8 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
         {/* Mobile close button */}
         {onClose && (
-          <button 
-            onClick={onClose} 
+          <button
+            onClick={onClose}
             className="md:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-[#243b53]"
             aria-label="Close sidebar"
           >
@@ -64,11 +68,10 @@ const Sidebar = ({ isOpen, onClose }) => {
               key={item.name}
               to={item.path}
               onClick={() => onClose && onClose()}
-              className={({ isActive }) => 
-                `flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${
-                  isActive 
-                    ? 'bg-teal-600 text-white shadow-lg shadow-teal-950/25' 
-                    : 'text-slate-400 hover:bg-[#243b53]/70 hover:text-slate-100'
+              className={({ isActive }) =>
+                `flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${isActive
+                  ? 'bg-teal-600 text-white shadow-lg shadow-teal-950/25'
+                  : 'text-slate-400 hover:bg-[#243b53]/70 hover:text-slate-100'
                 }`
               }
             >
@@ -89,7 +92,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
         <button
           onClick={handleLogout}
-            className="flex items-center space-x-3.5 w-full px-4 py-3 rounded-xl font-medium text-sm text-rose-300 hover:bg-rose-950/20 hover:text-rose-200 transition-all duration-200"
+          className="flex items-center space-x-3.5 w-full px-4 py-3 rounded-xl font-medium text-sm text-rose-300 hover:bg-rose-950/20 hover:text-rose-200 transition-all duration-200"
         >
           <LogOut className="w-5 h-5 flex-shrink-0" />
           <span>Logout</span>
@@ -107,17 +110,16 @@ const Sidebar = ({ isOpen, onClose }) => {
 
       {/* Mobile drawer backdrop */}
       {isOpen && (
-        <div 
+        <div
           className="md:hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300"
           onClick={onClose}
         />
       )}
 
       {/* Mobile drawer container */}
-      <aside 
-        className={`md:hidden fixed inset-y-0 left-0 z-50 transform ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } transition-transform duration-300 ease-in-out`}
+      <aside
+        className={`md:hidden fixed inset-y-0 left-0 z-50 transform ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          } transition-transform duration-300 ease-in-out`}
       >
         {sidebarContent}
       </aside>

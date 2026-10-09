@@ -1,0 +1,17 @@
+{
+    "images_per_split": {
+        "train": 5002,
+        "val": 450,
+        "test": 407
+    },
+    "total_annotations": 5859,
+    "missing_labels_count": 0,
+    "empty_labels_count": 0,
+    "malformed_annotations_count": 0,
+    "duplicate_images_across_splits_count": 0,
+    "images_with_multiple_classes_count": 0,
+    "images_with_multiple_same_class_count": 0,
+    "very_small_bboxes_count": 0,
+    "very_large_bboxes_count": 242,
+    "average_objects_per_image": 1.0
+}
