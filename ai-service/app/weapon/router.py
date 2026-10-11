@@ -9,15 +9,21 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/weapon", tags=["Weapon Pipeline"])
 
-# Best configuration initialized statically for the router logic
-# For a highly scalable environment, this could live in app.state
-# We use the isolated baseline model trained safely separate from Sleep modules.
-MODEL_PATH = "e:/collabe project/mega_project/sleep-guardian/ai-service/weapon_detection/runs/baseline/weights/best.pt"
+from app.core.config import BASE_DIR
+
+# Dynamically locate weapon detection model relative to BASE_DIR
+_candidate_paths = [
+    BASE_DIR / "weapon_detection" / "models" / "best.pt",
+    BASE_DIR / "weapon_detection" / "runs" / "baseline" / "weights" / "best.pt",
+    BASE_DIR / "weapon_detection" / "yolo11n.pt",
+    BASE_DIR / "yolo11n.pt",
+]
+MODEL_PATH = str(next((p for p in _candidate_paths if p.exists()), BASE_DIR / "weapon_detection" / "models" / "best.pt"))
 
 try:
     weapon_system = WeaponEventSystem(MODEL_PATH)
 except Exception as e:
-    logger.error(f"Failed to intialize weapon system: {str(e)}")
+    logger.error(f"Failed to initialize weapon system: {str(e)}")
     weapon_system = None
 
 

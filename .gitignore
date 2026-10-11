@@ -72,23 +72,36 @@ coverage.xml
 pytest_cache/
 .pytest_cache/
 
-# AI Models & Data outputs
-
+# AI Service Outputs, Datasets & Models
 runs/
 ai-service/runs/
-ai-service/test_*.jpg
-ai-service/test_*.wav
-ai-service/dl_log.txt
-
-# Model Testing Artifacts
-ai-service/model_testing/detection_results/
-ai-service/model_testing/*.jpg
-ai-service/model_testing/*.wav
-ai-service/model_testing/*.txt
- 
-ai-service/*.txt
-backend/*.txt
-
-# Weapon Detection Overrides
 ai-service/weapon-detection/
+ai-service/sleepdataset/
+ai-service/sleep_yolo_training/dataset/
+ai-service/*.xlsx
+ai-service/data/*.pkl
+!ai-service/data/.gitkeep
+ai-service/dl_log.txt
+ai-service/uvicorn.log
+
+# Model Testing Artifacts & Generated noise
+ai-service/model_testing/detection_results/
+ai-service/model_testing/test_image.jpg
+ai-service/model_testing/test_audio.wav
+ai-service/model_testing/output.txt
+
+# Keep requirements.txt tracked
+!ai-service/requirements.txt
+
+# Whitelist trained models (.pt) across AI service
+!ai-service/*.pt
+!ai-service/**/*.pt
+
+# Whitelist test fixtures needed for test validation
+!ai-service/model_testing/*.webp
+!ai-service/model_testing/fall.jpg
+!ai-service/model_testing/sleep1.jpg
+!ai-service/model_testing/gun1.jpg
+!ai-service/model_testing/test1.jpg
+!ai-service/videos/john_doe.jpg
 

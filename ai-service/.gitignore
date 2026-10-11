@@ -1,57 +1,126 @@
+# ==============================================================================
+# SleepGuardian AI Service - .gitignore
+# Ensures anyone can clone and run the service out-of-the-box.
+# Datasets, temporary runs, logs, and venvs are excluded.
+# Trained models (.pt) and essential test fixtures are included.
+# ==============================================================================
 
-
-# Byte-compiled / optimized / DLL files
+# ------------------------------------------------------------------------------
+# 1. Python Bytecode, Caching & Virtual Environments
+# ------------------------------------------------------------------------------
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Virtual Environments
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+.coverage.*
+.tox/
 venv/
 .venv/
 env/
 ENV/
 
-# Model Weights
-*.onnx
-
-# Data & Database backups
-data/embeddings.pkl
-data/*.pkl
-
-# Videos
-videos/*.mp4
-!videos/.gitkeep
-
-# Environment configurations
+# ------------------------------------------------------------------------------
+# 2. Environment Variables & Secrets (Keep .env.example tracked)
+# ------------------------------------------------------------------------------
 .env
+.env.local
+.env.*.local
 
-# IDE / Editor folders
+# ------------------------------------------------------------------------------
+# 3. System & IDE Configurations
+# ------------------------------------------------------------------------------
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS files
+*~
+.DS_Store
 Thumbs.db
 Desktop.ini
 
-# Training and Datasets
+# ------------------------------------------------------------------------------
+# 4. Logs & Diagnostic Outputs
+# ------------------------------------------------------------------------------
+*.log
+uvicorn.log
+dl_log.txt
+
+# ------------------------------------------------------------------------------
+# 5. Datasets (Large, non-runtime files - DO NOT PUSH)
+# ------------------------------------------------------------------------------
+# Raw patient sleep video/image dataset
 sleepdataset/
-sleep_yolo_training/
+
+# Sleep YOLO training dataset (raw, person_crops, stratified)
+sleep_yolo_training/dataset/
+sleep_yolo_training/results/
+sleep_yolo_training/runs/
+sleep_yolo_training/scripts/runs/
+
+# Raw weapon detection dataset (train/val/test images, labels, data.yaml)
+weapon-detection/
+weapon_detection/results/**/annotated_samples/
+weapon_detection/results/**/misclassified/
+weapon_detection/results/*.mp4
+weapon_detection/results/*.avi
+
+# Raw tabular / biometric data spreadsheets
 *.xlsx
+*.xls
 
+# Local user face embeddings database (generated at runtime)
+data/*.pkl
+!data/.gitkeep
 
+# ------------------------------------------------------------------------------
+# 6. Video Files & Large Media (Input/output recordings, can exceed 100MB)
+# ------------------------------------------------------------------------------
+videos/*.mp4
+videos/*.avi
+videos/*.mov
+videos/*.mkv
+videos/*.webm
+*.mp4
+*.avi
+*.mov
+*.mkv
+!videos/.gitkeep
+!videos/john_doe.jpg
 
-# Dynamic AI Artifacts
+# ------------------------------------------------------------------------------
+# 7. Dynamic Training Runs & Generated Inference Outputs
+# ------------------------------------------------------------------------------
 runs/
 detection_results/
-*.jpg
-*.wav
-*.mp4
-venv/
-__pycache__/
+model_testing/detection_results/
+weapon_detection/runs/
 
-# Weapon Detection Folders
-weapon-detection/
+# Temporary generated test noise / artifacts
+test_image.jpg
+test_audio.wav
+output*.txt
+*.log
+model_testing/test_image.jpg
+model_testing/test_audio.wav
+model_testing/output*.txt
 
+
+# ------------------------------------------------------------------------------
+# 8. AI Models (.pt) - CRITICAL: KEEP ALL TRAINED MODELS NEEDED FOR RUNNING
+# ------------------------------------------------------------------------------
+# Explicitly whitelist all required trained models and weights
+!*.pt
+!models/*.pt
+!weapon_detection/models/*.pt
+!weapon_detection/yolo11n.pt
+!sleep_yolo_training/models/*.pt
+!sleep_yolo_training/scripts/yolo11n-cls.pt
+
+# Whitelist test fixtures needed for test suites
+!model_testing/knife.webp
+!model_testing/fall.jpg
+!model_testing/sleep1.jpg
+!model_testing/gun1.jpg
+!model_testing/test1.jpg

@@ -80,12 +80,18 @@ def run_tracking_pipeline(source, model_path, output_dir):
     print(f"\nTracking complete. Output saved to {out_path}")
 
 if __name__ == "__main__":
+    current_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    default_model = os.path.join(current_dir, "models", "best.pt")
+    if not os.path.exists(default_model):
+        default_model = os.path.join(current_dir, "runs", "baseline", "weights", "best.pt")
+    default_output = os.path.join(current_dir, "results")
+
     parser = argparse.ArgumentParser(description="Run YOLO ByteTrack + Temporal Logic")
     parser.add_argument("--source", type=str, required=True, help="Video file or RTSP stream URL")
     parser.add_argument("--model", type=str, 
-                        default="e:/collabe project/mega_project/sleep-guardian/ai-service/weapon_detection/runs/baseline/weights/best.pt")
+                        default=default_model)
     parser.add_argument("--output", type=str,
-                        default="e:/collabe project/mega_project/sleep-guardian/ai-service/weapon_detection/results")
+                        default=default_output)
     args = parser.parse_args()
     
     run_tracking_pipeline(args.source, args.model, args.output)

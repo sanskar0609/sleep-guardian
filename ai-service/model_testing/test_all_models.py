@@ -39,7 +39,9 @@ MODELS = [
     ),
     (
         "Weapon Detection",
-        os.path.join(
+        os.path.join(AI_SERVICE_ROOT, "weapon_detection", "models", "best.pt")
+        if os.path.exists(os.path.join(AI_SERVICE_ROOT, "weapon_detection", "models", "best.pt"))
+        else os.path.join(
             AI_SERVICE_ROOT,
             "weapon_detection",
             "runs",

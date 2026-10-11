@@ -1,0 +1,36 @@
+dataset:
+  raw_video_dir: "E:/collabe project/mega_project/sleep-guardian/ai-service/sleepdataset/sleep dataset"
+  crops_dir: "E:/collabe project/mega_project/sleep-guardian/ai-service/sleep_yolo_training/dataset/person_crops"
+  yolo_dir: "E:/collabe project/mega_project/sleep-guardian/ai-service/sleep_yolo_training/dataset/yolo"
+
+classes:
+  0: AWAKE
+  1: SLEEPING
+
+sampling:
+  sample_fps: 1.0
+
+detection:
+  model_path: "yolo11n.pt"
+  person_class_id: 0
+  min_confidence: 0.50
+  margin_ratio: 0.1  # slightly expand bounding box to not cut off limbs
+
+temporal_rules:
+  min_sleep_duration_sec: 5
+  movement_threshold: 0.10
+  debounce_seconds: 5.0
+
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+training:
+  image_size: 224
+  epochs: 50
+  batch_size: 32
+  patience: 10
+  seed: 42
+  project_name: "runs/sleep"
+  experiment_name: "sleep_classifier"
