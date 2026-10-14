@@ -72,87 +72,87 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
       case 'SLEEP_START':
         return {
           icon: Moon,
-          bg: 'bg-indigo-50 border-indigo-100',
-          text: 'text-indigo-600'
+          bg: 'bg-neutral-100 border-neutral-200',
+          text: 'text-neutral-900'
         };
       case 'WAKE_UP':
         return {
           icon: Sun,
-          bg: 'bg-sky-50 border-sky-100',
-          text: 'text-sky-600'
+          bg: 'bg-neutral-100 border-neutral-200',
+          text: 'text-neutral-700'
         };
       case 'FALL':
         return {
           icon: ShieldAlert,
-          bg: 'bg-red-50 border-red-200 animate-pulse',
-          text: 'text-red-600'
+          bg: 'bg-neutral-900 border-neutral-900',
+          text: 'text-white'
         };
       case 'FIGHT':
         return {
           icon: AlertOctagon,
-          bg: 'bg-rose-50 border-rose-200 animate-pulse',
-          text: 'text-rose-600'
+          bg: 'bg-neutral-900 border-neutral-900',
+          text: 'text-white'
         };
       case 'SHOUT':
         return {
           icon: Volume2,
-          bg: 'bg-amber-50 border-amber-200 animate-pulse',
-          text: 'text-amber-600'
+          bg: 'bg-neutral-200 border-neutral-300',
+          text: 'text-neutral-900'
         };
       case 'MOVEMENT':
       default:
         return {
           icon: Activity,
-          bg: 'bg-rose-50 border-rose-100',
-          text: 'text-rose-600'
+          bg: 'bg-neutral-50 border-neutral-200',
+          text: 'text-neutral-700'
         };
     }
   };
 
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 px-4 text-center border border-dashed border-gray-100 rounded-2xl bg-slate-50/20">
-        <RefreshCw className="w-8 h-8 text-gray-300 animate-spin mb-3" />
-        <p className="text-sm font-semibold text-gray-900">Waiting for live events...</p>
-        <p className="text-xs text-gray-400 mt-1 max-w-[200px]">
-          Events will populate automatically when residents start or end sleep sessions.
+      <div className="flex flex-col items-center justify-center py-10 px-4 text-center border border-neutral-200 rounded-2xl bg-neutral-50/50">
+        <RefreshCw className="w-5 h-5 text-neutral-400 animate-spin mb-2" />
+        <p className="text-xs font-bold text-neutral-800 uppercase tracking-wider">Awaiting Telemetry</p>
+        <p className="text-[11px] text-neutral-400 mt-1 max-w-[200px]">
+          Events populate live as residents enter sleep or trigger alerts.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flow-root">
-        <ul className="-mb-8">
+        <ul className="-mb-6">
           {events.map((event, eventIdx) => {
             const config = getIcon(event.type);
             const Icon = config.icon;
             return (
               <li key={event.id}>
-                <div className="relative pb-6">
+                <div className="relative pb-5">
                   {eventIdx !== events.length - 1 ? (
                     <span
-                      className="absolute top-4 left-5 -ml-px h-full w-0.5 bg-gray-100"
+                      className="absolute top-3 left-4 -ml-px h-full w-0.5 bg-neutral-200"
                       aria-hidden="true"
                     />
                   ) : null}
-                  <div className="relative flex space-x-3.5">
+                  <div className="relative flex space-x-3 items-start">
                     <div>
-                      <span className={`h-10 w-10 rounded-xl border flex items-center justify-center shadow-sm ${config.bg} ${config.text}`}>
-                        <Icon className="w-5 h-5" />
+                      <span className={`h-8 w-8 rounded-lg border flex items-center justify-center ${config.bg} ${config.text}`}>
+                        <Icon className="w-4 h-4" />
                       </span>
                     </div>
-                    <div className="flex-1 min-w-0 pt-1.5 flex justify-between space-x-4">
+                    <div className="flex-1 min-w-0 pt-0.5 flex justify-between items-baseline gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">
+                        <p className="text-xs font-bold text-neutral-900 leading-snug">
                           {event.message}
                         </p>
-                        <span className="text-[10px] text-gray-500 font-bold tracking-wide uppercase">
-                          Room {event.room} {event.bed && event.bed !== 'N/A' ? `• Bed ${event.bed}` : ''}
+                        <span className="text-[10px] text-neutral-400 font-mono">
+                          Room {event.room} {event.bed && event.bed !== 'N/A' ? `· Bed ${event.bed}` : ''}
                         </span>
                       </div>
-                      <div className="text-right text-xs font-semibold text-gray-500 whitespace-nowrap">
+                      <div className="text-right text-[10px] font-mono text-neutral-400 whitespace-nowrap">
                         {formatDateTime(event.timestamp)}
                       </div>
                     </div>

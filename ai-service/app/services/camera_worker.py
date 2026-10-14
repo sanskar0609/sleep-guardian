@@ -155,7 +155,11 @@ class CameraWorker:
         
         # Worker pipeline persistence logs
         self.track_identities = {}
+        self.track_names = {}
+        self.track_sleep_states = {}
         self.track_last_recognition_frame = {}
+        self.last_confirmed_resident_id: Optional[str] = None
+        self.last_confirmed_resident_name: Optional[str] = None
         self.emitted_unknown_tracks = set()
         self.last_movement_emitted = {}  # track_id -> timestamp (float)
         self.track_midpoint_history = {} # track_id -> list of (timestamp, x, y)
@@ -230,8 +234,11 @@ class CameraWorker:
                         reconnect_attempts = 0
                         self.offline_event_emitted = False
                         
-                        # Preload audio if the source is a file
+                        # Preload audio and adjust sleep threshold if the source is a file
                         if isinstance(self.source, str) and Path(self.source).exists():
+                            self.sleep_detector.sleep_duration_seconds = 15.0
+                            self.sleep_detector.debounce_seconds = 2.0
+                            logger.info("Video file detected: adjusted sleep confirmation to 15s for responsive detection.")
                             try:
                                 logger.info(f"Preloading audio from local video file using PyAV: {self.source}")
                                 self.audio_data = load_audio_with_av(self.source, target_sr=22050)
@@ -247,6 +254,27 @@ class CameraWorker:
                 start_time = time.time()
                 ret, frame = cap.read()
                 
+                if not ret:
+                    # If video file source, loop playback seamlessly from beginning
+                    src_str = str(self.source)
+                    is_file = isinstance(self.source, str) and (
+                        Path(self.source).exists()
+                        or not src_str.startswith("http://")
+                        and not src_str.startswith("https://")
+                        and not src_str.startswith("rtsp://")
+                        and not src_str.isdigit()
+                    )
+                    if is_file:
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                        ret, frame = cap.read()
+                        if not ret:
+                            logger.info(f"Video loop reached end for {self.camera_id}. Reopening source: {self.source}")
+                            cap.release()
+                            cap = cv2.VideoCapture(src)
+                            ret, frame = cap.read()
+                        if ret:
+                            reconnect_attempts = 0
+
                 if not ret:
                     logger.warning(f"Camera {self.camera_id} lost connection during capture loop.")
                     cap.release()
@@ -309,6 +337,33 @@ class CameraWorker:
             self.status = "stopped"
             logger.info(f"CameraWorker {self.camera_id} resource release completed.")
 
+    def _post_safety_alert(self, event_type: str, object_type: str, confidence: float) -> None:
+        """
+        Dispatches safety alerts (Weapons, Falls, Fights, Shouts, Intruders) asynchronously
+        to the central safety events service.
+        """
+        import threading, urllib.request, json
+        def post():
+            try:
+                cid_str = "".join(filter(str.isdigit, str(self.camera_id)))
+                cid = int(cid_str) if cid_str else 1
+                payload = {
+                    "cameraId": cid,
+                    "eventType": event_type,
+                    "objectType": object_type,
+                    "confidence": float(round(confidence, 4))
+                }
+                req = urllib.request.Request(
+                    "http://127.0.0.1:8087/api/v1/safety/events",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST"
+                )
+                with urllib.request.urlopen(req, timeout=3.0): pass
+            except Exception as e:
+                logger.debug(f"Failed posting safety alert '{event_type}': {e}")
+        threading.Thread(target=post, daemon=True).start()
+
     def _process_frame(self, frame) -> None:
         # 1. Run Weapon System inference natively inside the CCTV processing thread
         try:
@@ -318,36 +373,24 @@ class CameraWorker:
                 if weapon_response.event and weapon_response.event.type:
                     evt_type = weapon_response.event.type
                     
-                    # Prevent redundant 422 errors: Only dispatch explicit supported weapon types.
-                    if evt_type not in ["PISTOL_DETECTED", "KNIFE_DETECTED"]:
-                        pass
-                    else:
+                    if evt_type in ["PISTOL_DETECTED", "KNIFE_DETECTED"]:
                         obj_type = evt_type.split('_')[0].lower()
                         max_conf = 0.9
                         for obj in weapon_response.objects:
                             if obj.class_name == obj_type:
                                 max_conf = obj.confidence
                                 break
-                        # Safely emit payload non-blocking
-                        import threading, urllib.request, json
-                        def post_weapon_alert():
-                            try:
-                                # Safely extract digit or provide mapped fallback
-                                cid_str = "".join(filter(str.isdigit, str(self.camera_id)))
-                                cid = int(cid_str) if cid_str else 999
-                                payload = {
-                                    "cameraId": cid,
-                                    "eventType": evt_type,
-                                    "objectType": obj_type,
-                                    "confidence": max_conf
-                                }
-                                req = urllib.request.Request("http://127.0.0.1:8087/api/v1/safety/events", 
-                                    data=json.dumps(payload).encode("utf-8"), 
-                                    headers={"Content-Type": "application/json"}, method="POST")
-                                with urllib.request.urlopen(req, timeout=3.0): pass
-                            except Exception as e:
-                                logger.error(f"Failed pushing weapon alert: {e}")
-                        threading.Thread(target=post_weapon_alert, daemon=True).start()
+                        # Safely emit payload non-blocking to Safety Events service
+                        self._post_safety_alert(evt_type, obj_type, max_conf)
+                        # Also publish to event_manager for real-time live telemetry
+                        event_manager.publish_event(Event(
+                            event=evt_type,
+                            camera_id=self.camera_id,
+                            person_id=None,
+                            track_id=None,
+                            timestamp=datetime.utcnow().isoformat() + "Z",
+                            data={"confidence": float(round(max_conf, 2)), "objectType": obj_type}
+                        ))
         except Exception as e:
             logger.error(f"Weapon integration error: {e}")
 
@@ -384,8 +427,11 @@ class CameraWorker:
                 if person_crop.size > 0:
                     pose_landmarks = self.pose_estimator.estimate(person_crop)
 
-                # 4. Face Recognition (Periodic)
-                person_name = self.track_identities.get(track_id, "Unknown")
+                # 4. Face Recognition with Track Identity Persistence
+                person_id = self.track_identities.get(track_id, "Unknown")
+                person_name = self.track_names.get(track_id, "Unknown")
+                is_already_identified = (person_id != "Unknown" and person_id is not None)
+
                 if self.face_recognizer:
                     is_new_track = track_id not in self.track_identities
                     interval_elapsed = (
@@ -397,39 +443,76 @@ class CameraWorker:
                             faces = self.face_recognizer.detect_faces(person_crop)
                             if faces:
                                 largest_face = max(faces, key=lambda f: (f["bbox"][2] - f["bbox"][0]) * (f["bbox"][3] - f["bbox"][1]))
-                                name, score = self.face_recognizer.recognize_face(largest_face["embedding"])
-                                self.track_identities[track_id] = name
+                                raw_id, score = self.face_recognizer.recognize_face(largest_face["embedding"])
                                 self.track_last_recognition_frame[track_id] = self.frames_processed
-                                person_name = name
                                 
-                                resolved_name = NameResolver.get_person_name(name)
-                                logger.info(f"Face recognized for track {track_id}: Name='{resolved_name}' (AI Person ID: {name}, Similarity Score: {score:.4f})")
-                                
-                                if name == "Unknown":
-                                    if track_id not in self.emitted_unknown_tracks:
-                                        self._emit_unknown_event(track_id, score)
-                                        self.emitted_unknown_tracks.add(track_id)
+                                if raw_id != "Unknown":
+                                    canonical_id, resolved_name = NameResolver.resolve_person(raw_id)
+                                    self.track_identities[track_id] = canonical_id
+                                    self.track_names[track_id] = resolved_name
+                                    self.last_confirmed_resident_id = canonical_id
+                                    self.last_confirmed_resident_name = resolved_name
+                                    person_id = canonical_id
+                                    person_name = resolved_name
+                                    logger.info(f"Face recognized for track {track_id}: Name='{resolved_name}', Person ID='{canonical_id}' (Raw ID: {raw_id}, Similarity Score: {score:.4f})")
+                                else:
+                                    # If already identified, retain identity! Face turned away / eyes closed during sleep does not change identity
+                                    if is_already_identified:
+                                        logger.debug(f"Track {track_id} face turned/occluded (score {score:.2f}); retaining confirmed identity: {person_name} ({person_id})")
+                                    else:
+                                        # Track was never identified
+                                        if self.last_confirmed_resident_id and len(detections_result.detections) == 1:
+                                            # Scene continuity: only one person in scene, link to confirmed resident
+                                            self.track_identities[track_id] = self.last_confirmed_resident_id
+                                            self.track_names[track_id] = self.last_confirmed_resident_name
+                                            person_id = self.last_confirmed_resident_id
+                                            person_name = self.last_confirmed_resident_name
+                                            logger.info(f"Continuity link for track {track_id} -> {person_name} ({person_id})")
+                                        else:
+                                            self.track_identities[track_id] = "Unknown"
+                                            self.track_names[track_id] = "Unknown"
+                                            person_id = "Unknown"
+                                            person_name = "Unknown"
+                                            if track_id not in self.emitted_unknown_tracks:
+                                                self._emit_unknown_event(track_id, score)
+                                                self.emitted_unknown_tracks.add(track_id)
                             else:
-                                if is_new_track:
-                                    self.track_identities[track_id] = "Unknown"
-                                    person_name = "Unknown"
+                                # No face visible in crop (e.g. resident sleeping face-down, turned away, or under blanket)
+                                if is_already_identified:
+                                    # Retain previously confirmed identity!
+                                    pass
+                                elif is_new_track:
+                                    if self.last_confirmed_resident_id and len(detections_result.detections) == 1:
+                                        self.track_identities[track_id] = self.last_confirmed_resident_id
+                                        self.track_names[track_id] = self.last_confirmed_resident_name
+                                        person_id = self.last_confirmed_resident_id
+                                        person_name = self.last_confirmed_resident_name
+                                    else:
+                                        self.track_identities[track_id] = "Unknown"
+                                        self.track_names[track_id] = "Unknown"
+                                        person_id = "Unknown"
+                                        person_name = "Unknown"
 
                 # 5. Sleep Rule Engine Update
                 state, event = self.sleep_detector.update(
                     track_id=track_id,
-                    person_id=person_name,
+                    person_id=person_id,
                     overlap_ratio=overlap_ratio,
                     pose_landmarks=pose_landmarks,
                     crop_width=crop_width,
                     crop_height=crop_height,
                     current_time=time.time()
                 )
+                self.track_sleep_states[track_id] = state
 
                 if event:
                     self._emit_sleep_wake_event(event)
 
                 # 6. Movement detection
-                self._calculate_and_emit_movement(track_id, person_name, x1, y1, x2, y2)
+                self._calculate_and_emit_movement(track_id, person_id, x1, y1, x2, y2)
+
+        # Draw overlays on live frame for visual feedback
+        self._draw_detections(frame, detections_result)
 
         # 7. Threat Detection: Fall, Fight, Shout
         self._check_fall_fight(frame)
@@ -456,6 +539,7 @@ class CameraWorker:
             data={"similarity": float(round(similarity, 2))}
         )
         event_manager.publish_event(event)
+        self._post_safety_alert("UNKNOWN_PERSON", "intruder", float(round(1.0 - similarity, 2)))
 
     def _emit_sleep_wake_event(self, raw_event: dict) -> None:
         event_type = raw_event["event"]
@@ -527,7 +611,7 @@ class CameraWorker:
             # Fall detection
             if self.fall_model is not None:
                 try:
-                    fall_results = self.fall_model(frame, conf=0.6, verbose=False)
+                    fall_results = self.fall_model(frame, conf=0.45, verbose=False)
                     if fall_results and len(fall_results[0].boxes) > 0:
                         for box in fall_results[0].boxes:
                             cls_id = int(box.cls[0].item())
@@ -542,7 +626,7 @@ class CameraWorker:
             # Fight detection
             if self.fight_model is not None:
                 try:
-                    fight_results = self.fight_model(frame, conf=0.6, verbose=False)
+                    fight_results = self.fight_model(frame, conf=0.45, verbose=False)
                     if fight_results and len(fight_results[0].boxes) > 0:
                         for box in fight_results[0].boxes:
                             cls_id = int(box.cls[0].item())
@@ -627,6 +711,7 @@ class CameraWorker:
             data={"confidence": float(round(confidence, 2))}
         )
         event_manager.publish_event(event)
+        self._post_safety_alert("FALL_DETECTED", "fall", confidence)
 
     def _emit_fight_event(self, person_id: Optional[str], confidence: float) -> None:
         resolved_name = NameResolver.get_person_name(person_id)
@@ -640,6 +725,7 @@ class CameraWorker:
             data={"confidence": float(round(confidence, 2))}
         )
         event_manager.publish_event(event)
+        self._post_safety_alert("FIGHT_DETECTED", "fight", confidence)
 
     def _emit_shout_event(self, person_id: Optional[str], confidence: float) -> None:
         resolved_name = NameResolver.get_person_name(person_id)
@@ -653,3 +739,44 @@ class CameraWorker:
             data={"confidence": float(round(confidence, 2))}
         )
         event_manager.publish_event(event)
+        self._post_safety_alert("SHOUT_DETECTED", "shout", confidence)
+
+    def _draw_detections(self, frame, detections_result) -> None:
+        if not hasattr(detections_result, "detections"):
+            return
+            
+        colors = {
+            "person": (34, 197, 94),   # Green
+            "bed": (234, 88, 12),      # Blue/Orange
+            "chair": (217, 119, 6)
+        }
+        
+        for det in detections_result.detections:
+            color = colors.get(det.class_name, (200, 200, 200))
+            box = det.box
+            x1, y1, x2, y2 = int(box.xmin), int(box.ymin), int(box.xmax), int(box.ymax)
+            
+            # Draw bounding box
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+            
+            if det.class_name == "person" and det.track_id is not None:
+                canonical_id = self.track_identities.get(det.track_id, "Unknown")
+                resolved = self.track_names.get(det.track_id, NameResolver.get_person_name(canonical_id))
+                state = self.track_sleep_states.get(det.track_id, "AWAKE")
+                dur_str = ""
+                if state in ["SLEEPING", "POSSIBLY_SLEEPING"]:
+                    start_ts = self.sleep_detector.sleep_start_timestamps.get(det.track_id)
+                    if start_ts:
+                        dur_s = int(time.time() - start_ts)
+                        dur_str = f" ({dur_s}s)"
+                if canonical_id != "Unknown":
+                    label = f"{resolved} ({canonical_id}) [{state}]{dur_str}"
+                else:
+                    label = f"Unknown [{state}]{dur_str}"
+            else:
+                label = f"{det.class_name} {det.confidence:.2f}"
+                
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+            cv2.rectangle(frame, (x1, max(0, y1 - th - 8)), (x1 + tw + 6, max(th + 8, y1)), color, -1)
+            cv2.putText(frame, label, (x1 + 3, max(th + 2, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+

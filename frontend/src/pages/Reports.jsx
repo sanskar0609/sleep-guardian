@@ -17,7 +17,8 @@ import {
   ChevronRight, 
   Play, 
   TrendingUp, 
-  AlertCircle 
+  AlertCircle,
+  BarChart2
 } from 'lucide-react';
 
 const Reports = () => {
@@ -34,7 +35,6 @@ const Reports = () => {
   // Daily Reports State
   const [dailyReports, setDailyReports] = useState([]);
   const [generateDate, setGenerateDate] = useState(() => {
-    // Default to yesterday
     const d = new Date();
     d.setDate(d.getDate() - 1);
     return d.toISOString().split('T')[0];
@@ -44,7 +44,6 @@ const Reports = () => {
   const [genErrorMsg, setGenErrorMsg] = useState('');
 
   // Monthly Report State
-  const currentDate = new Date(2026, 7); // Set to August 2026 based on mock/seed timeline
   const [selectedYear, setSelectedYear] = useState(2026);
   const [selectedMonth, setSelectedMonth] = useState(8); // 1-indexed (8 = August)
   const [monthlyReport, setMonthlyReport] = useState(null);
@@ -77,11 +76,9 @@ const Reports = () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch all daily reports
       const dailyRes = await reportApi.getDailyReports(selectedPersonId);
       setDailyReports(dailyRes.data || []);
       
-      // Fetch monthly report
       setLoadingMonthly(true);
       try {
         const monthlyRes = await reportApi.getMonthlyReport(selectedPersonId, selectedYear, selectedMonth);
@@ -136,7 +133,6 @@ const Reports = () => {
     try {
       await reportApi.generateDailyReport(selectedPersonId, generateDate);
       setGenSuccessMsg(`Successfully generated daily report for ${generateDate}!`);
-      // Refresh report list
       const dailyRes = await reportApi.getDailyReports(selectedPersonId);
       setDailyReports(dailyRes.data || []);
     } catch (err) {
@@ -147,7 +143,6 @@ const Reports = () => {
     }
   };
 
-  // Month navigation
   const handlePrevMonth = () => {
     if (selectedMonth === 1) {
       setSelectedMonth(12);
@@ -158,19 +153,17 @@ const Reports = () => {
   };
 
   const handleNextMonth = () => {
-    // Prevent selecting future months (Today is Aug 2026)
     const nextMonthVal = selectedMonth === 12 ? 1 : selectedMonth + 1;
     const nextYearVal = selectedMonth === 12 ? selectedYear + 1 : selectedYear;
 
     if (nextYearVal > 2026 || (nextYearVal === 2026 && nextMonthVal > 8)) {
-      return; // Do not allow selecting future months
+      return;
     }
 
     setSelectedMonth(nextMonthVal);
     setSelectedYear(nextYearVal);
   };
 
-  // Filter daily reports for current active month in monthly view
   const currentMonthDailyReports = useMemo(() => {
     return dailyReports.filter(report => {
       const [year, month] = report.date.split('-');
@@ -195,25 +188,31 @@ const Reports = () => {
     return (
       <EmptyState 
         title="No Residents Available" 
-        description="Daily/monthly sleep reports are only available for registered residents. Add a resident first."
+        description="Daily and monthly sleep reports are only available for registered residents. Add a resident first."
       />
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
+      <PageHeader 
+        category="ANALYTICS & LONGITUDINAL LOGS"
+        title="Sleep Analytics & Reports" 
+        description="Audit sleep durations, movement interruptions, and longitudinal trends across all registered residents."
+      />
+
       {/* Selector Bar */}
-      <div className="bg-white border border-gray-100 p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="flex items-center space-x-3 w-full sm:w-auto">
-          <div className="p-2 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-600">
-            <User className="w-5 h-5" />
+      <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
+            <User className="w-4 h-4" />
           </div>
-          <div className="flex-1">
-            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Resident</span>
+          <div>
+            <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Resident</span>
             <select
               value={selectedPersonId}
               onChange={(e) => setSelectedPersonId(e.target.value)}
-              className="font-bold text-gray-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-sm font-sans"
+              className="font-bold text-neutral-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-xs"
             >
               {residents.map(r => (
                 <option key={r.id} value={r.id}>
@@ -225,23 +224,23 @@ const Reports = () => {
         </div>
 
         {/* Tab Buttons */}
-        <div className="bg-slate-100/80 border border-slate-200/50 p-1 rounded-2xl flex space-x-1 w-full sm:w-auto">
+        <div className="bg-neutral-100 p-1 rounded-xl border border-neutral-200/60 flex space-x-1">
           <button
             onClick={() => setActiveTab('daily')}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition-all duration-200 ${
+            className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
               activeTab === 'daily'
-                ? 'bg-white text-indigo-600 shadow-sm border border-gray-100'
-                : 'text-gray-500 hover:text-gray-800'
+                ? 'bg-black text-white shadow-2xs'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             Daily Reports
           </button>
           <button
             onClick={() => setActiveTab('monthly')}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition-all duration-200 ${
+            className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
               activeTab === 'monthly'
-                ? 'bg-white text-indigo-600 shadow-sm border border-gray-100'
-                : 'text-gray-500 hover:text-gray-800'
+                ? 'bg-black text-white shadow-2xs'
+                : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
             Monthly Summary
@@ -253,42 +252,42 @@ const Reports = () => {
       {activeTab === 'daily' ? (
         <div className="space-y-6">
           {/* Generation form */}
-          <div className="bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-4">
-            <div className="flex items-center space-x-2 pb-3 border-b border-gray-50">
-              <FileText className="w-5 h-5 text-indigo-600" />
-              <h3 className="font-bold text-gray-900 text-base">Generate Sleep Report</h3>
+          <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+            <div className="flex items-center space-x-2 pb-3 border-b border-neutral-100">
+              <FileText className="w-4 h-4 text-neutral-900" />
+              <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">Generate Daily Sleep Report</h3>
             </div>
             
-            <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-4 max-w-lg">
-              <div className="flex-1 space-y-1.5 w-full">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Target Date</label>
+            <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
+              <div className="flex-1 space-y-1 w-full">
+                <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Target Date</label>
                 <input
                   type="date"
                   required
                   value={generateDate}
                   onChange={(e) => setGenerateDate(e.target.value)}
-                  className="block w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-sans"
+                  className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
                 />
               </div>
               <button
                 type="submit"
                 disabled={generatingReport}
-                className="flex items-center justify-center space-x-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-colors shadow-sm disabled:opacity-60 w-full sm:w-auto"
+                className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
               >
-                <Play className="w-4 h-4 fill-white" />
-                <span>{generatingReport ? 'Generating...' : 'Generate'}</span>
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>{generatingReport ? 'Generating...' : 'Generate Report'}</span>
               </button>
             </form>
 
             {/* Banner feedbacks */}
             {genSuccessMsg && (
-              <div className="p-3.5 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-700 text-xs font-semibold">
+              <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
                 {genSuccessMsg}
               </div>
             )}
             {genErrorMsg && (
-              <div className="p-3.5 bg-rose-50 border border-rose-100 rounded-xl text-rose-700 text-xs font-semibold flex items-center space-x-2">
-                <AlertCircle className="w-4 h-4" />
+              <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 text-neutral-900" />
                 <span>{genErrorMsg}</span>
               </div>
             )}
@@ -296,14 +295,17 @@ const Reports = () => {
 
           {/* Daily reports list */}
           <div className="space-y-4">
-            <h3 className="text-lg font-bold text-gray-900">Sleep Records Log</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">Historical Daily Reports</h3>
+              <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} ENTRIES</span>
+            </div>
             {dailyReports.length === 0 ? (
               <EmptyState 
                 title="No Reports Generated" 
                 description="Use the generator above to run reports for days that have completed sleep sessions."
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {[...dailyReports]
                   .sort((a, b) => new Date(b.date) - new Date(a.date))
                   .map((rep) => (
@@ -316,29 +318,29 @@ const Reports = () => {
       ) : (
         <div className="space-y-6">
           {/* Monthly Month/Year navigation bar */}
-          <div className="bg-white border border-gray-100 px-6 py-4.5 rounded-3xl shadow-sm flex items-center justify-between">
+          <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
             <button
               onClick={handlePrevMonth}
-              className="p-2 bg-slate-50 hover:bg-slate-100 border border-gray-100 rounded-xl transition-all"
+              className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
               aria-label="Previous month"
             >
-              <ChevronLeft className="w-4 h-4 text-gray-600" />
+              <ChevronLeft className="w-4 h-4 text-neutral-700" />
             </button>
-            <h3 className="font-extrabold text-gray-900 text-base md:text-lg">
-              {monthNames[selectedMonth - 1]} {selectedYear}
+            <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
+              {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
             </h3>
             <button
               onClick={handleNextMonth}
               disabled={selectedYear === 2026 && selectedMonth === 8}
-              className="p-2 bg-slate-50 hover:bg-slate-100 border border-gray-100 rounded-xl transition-all disabled:opacity-40 disabled:hover:bg-slate-50"
+              className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
               aria-label="Next month"
             >
-              <ChevronRight className="w-4 h-4 text-gray-600" />
+              <ChevronRight className="w-4 h-4 text-neutral-700" />
             </button>
           </div>
 
           {loadingMonthly ? (
-            <div className="p-12 bg-white rounded-3xl border border-gray-100 shadow-sm flex items-center justify-center">
+            <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
               <Loading size="md" />
             </div>
           ) : monthlyReport && monthlyReport.daysWithSleepData > 0 ? (
@@ -347,12 +349,12 @@ const Reports = () => {
               <MonthlyReportCard report={monthlyReport} />
 
               {/* Monthly Charts */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Sleep durations chart */}
-                <div className="bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-4">
-                  <div className="flex items-center space-x-2 pb-2 border-b border-gray-50">
-                    <Calendar className="w-5 h-5 text-indigo-600" />
-                    <h4 className="font-bold text-gray-950 text-base">Sleep Duration (Hours/Day)</h4>
+                <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                  <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
+                    <Calendar className="w-4 h-4 text-neutral-900" />
+                    <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Duration (Hours / Day)</h4>
                   </div>
                   <SleepDurationChart 
                     dailyReports={currentMonthDailyReports} 
@@ -362,10 +364,10 @@ const Reports = () => {
                 </div>
 
                 {/* Sleep efficiency chart */}
-                <div className="bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-4">
-                  <div className="flex items-center space-x-2 pb-2 border-b border-gray-50">
-                    <Compass className="w-5 h-5 text-emerald-600" />
-                    <h4 className="font-bold text-gray-950 text-base">Sleep Efficiency Trend (%)</h4>
+                <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                  <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
+                    <BarChart2 className="w-4 h-4 text-neutral-900" />
+                    <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Efficiency Trend (%)</h4>
                   </div>
                   <SleepEfficiencyChart 
                     dailyReports={currentMonthDailyReports} 

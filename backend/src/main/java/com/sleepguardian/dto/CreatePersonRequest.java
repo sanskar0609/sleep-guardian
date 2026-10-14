@@ -4,6 +4,8 @@ import jakarta.validation.constraints.*;
 
 public class CreatePersonRequest {
 
+    private String id;
+
     @NotBlank(message = "Name cannot be blank")
     @Size(max = 100, message = "Name must not exceed 100 characters")
     private String name;
@@ -39,6 +41,14 @@ public class CreatePersonRequest {
         this.bed = bed;
         this.guardianName = guardianName;
         this.guardianContact = guardianContact;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getName() {

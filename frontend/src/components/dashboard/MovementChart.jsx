@@ -11,7 +11,6 @@ import {
 import { formatTime } from '../../utils/formatDate';
 
 const MovementChart = ({ movements = [] }) => {
-  // Sort and map movements
   const chartData = [...movements]
     .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
     .map(log => ({
@@ -22,7 +21,7 @@ const MovementChart = ({ movements = [] }) => {
 
   if (chartData.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-gray-50 border border-dashed border-gray-200 rounded-2xl text-gray-400 text-sm font-medium">
+      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
         No movement data logged during this session.
       </div>
     );
@@ -31,10 +30,10 @@ const MovementChart = ({ movements = [] }) => {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl text-xs space-y-1">
-          <p className="font-bold">{payload[0].payload.time}</p>
-          <p className="text-rose-400 font-semibold">Movement Score: {payload[0].value}</p>
-          <p className="text-slate-400 font-medium capitalize">Type: {payload[0].payload.type.replace('-', ' ')}</p>
+        <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1 font-sans">
+          <p className="font-mono font-bold">{payload[0].payload.time}</p>
+          <p className="font-mono font-bold text-neutral-900">Score: {payload[0].value}</p>
+          <p className="text-neutral-500 capitalize text-[11px]">{payload[0].payload.type.replace('-', ' ')}</p>
         </div>
       );
     }
@@ -50,19 +49,19 @@ const MovementChart = ({ movements = [] }) => {
         >
           <defs>
             <linearGradient id="colorMovement" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.25}/>
-              <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.01}/>
+              <stop offset="5%" stopColor="#0A0A0A" stopOpacity={0.15}/>
+              <stop offset="95%" stopColor="#0A0A0A" stopOpacity={0.01}/>
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
           <XAxis 
             dataKey="time" 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
             axisLine={false}
             tickLine={false}
             domain={[0, 'auto']}
@@ -71,8 +70,8 @@ const MovementChart = ({ movements = [] }) => {
           <Area 
             type="monotone" 
             dataKey="score" 
-            stroke="#f43f5e" 
-            strokeWidth={2}
+            stroke="#0A0A0A" 
+            strokeWidth={1.5}
             fillOpacity={1} 
             fill="url(#colorMovement)" 
           />

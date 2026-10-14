@@ -1,74 +1,81 @@
 import React from 'react';
-import { Clock, Ban, Activity, Compass, Calendar } from 'lucide-react';
+import { Moon, Sun, Ban, Activity, Compass, Calendar } from 'lucide-react';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatDate } from '../../utils/formatDate';
 
 const DailyReportCard = ({ report }) => {
-  const { date, durationMinutes, interruptions, movementAvg, efficiencyPct } = report;
-
-  // Color code sleep efficiency
-  const getEfficiencyColor = (pct) => {
-    if (pct >= 90) return 'text-emerald-600 bg-emerald-50 border-emerald-100';
-    if (pct >= 75) return 'text-indigo-600 bg-indigo-50 border-indigo-100';
-    if (pct >= 50) return 'text-amber-600 bg-amber-50 border-amber-100';
-    return 'text-rose-600 bg-rose-50 border-rose-100';
-  };
+  const { date, durationMinutes, interruptions, movementAvg, efficiencyPct, awakeMinutes: reportAwake } = report;
+  const awakeMinutes = reportAwake != null ? reportAwake : Math.max(0, 1440 - (durationMinutes || 0));
 
   return (
-    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+    <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs hover:border-neutral-400 transition-all overflow-hidden font-sans">
       {/* Date Header */}
-      <div className="px-5 py-4 border-b border-gray-50 bg-slate-50/40 flex items-center justify-between">
-        <div className="flex items-center space-x-2 text-gray-700">
-          <Calendar className="w-4.5 h-4.5 text-gray-400" />
-          <span className="font-bold text-gray-900 text-sm tracking-tight">
+      <div className="px-4 py-3 border-b border-neutral-100 bg-neutral-50/60 flex items-center justify-between">
+        <div className="flex items-center space-x-2 text-neutral-800">
+          <Calendar className="w-3.5 h-3.5 text-neutral-500" />
+          <span className="font-bold text-neutral-900 text-xs tracking-tight">
             {formatDate(date)}
           </span>
         </div>
-        <span className="text-[10px] text-gray-400 font-mono">{date}</span>
+        <span className="text-[10px] text-neutral-400 font-mono">{date}</span>
       </div>
 
-      {/* Grid Stats */}
-      <div className="p-5 grid grid-cols-2 gap-4">
+      {/* Primary Timing Dual Bar */}
+      <div className="p-3 bg-neutral-50/40 border-b border-neutral-100 grid grid-cols-2 gap-2 text-xs">
         {/* Sleep Duration */}
-        <div className="space-y-1">
-          <div className="flex items-center space-x-1.5 text-gray-400 text-xs font-semibold">
-            <Clock className="w-3.5 h-3.5" />
+        <div className="p-2.5 bg-white border border-neutral-200 rounded-xl space-y-0.5 shadow-2xs">
+          <div className="flex items-center space-x-1 text-neutral-500 text-[10px] font-mono font-bold uppercase">
+            <Moon className="w-3 h-3 text-neutral-800" />
             <span>Sleep Duration</span>
           </div>
-          <p className="text-base font-bold text-gray-900">
+          <p className="text-sm font-extrabold font-mono text-neutral-900">
             {formatDuration(durationMinutes)}
           </p>
         </div>
 
+        {/* Awake Timing */}
+        <div className="p-2.5 bg-white border border-neutral-200 rounded-xl space-y-0.5 shadow-2xs">
+          <div className="flex items-center space-x-1 text-neutral-500 text-[10px] font-mono font-bold uppercase">
+            <Sun className="w-3 h-3 text-amber-600" />
+            <span>Awake Timing</span>
+          </div>
+          <p className="text-sm font-extrabold font-mono text-neutral-900">
+            {formatDuration(awakeMinutes)}
+          </p>
+        </div>
+      </div>
+
+      {/* Grid Stats */}
+      <div className="p-4 grid grid-cols-3 gap-2.5">
         {/* Efficiency */}
-        <div className="space-y-1">
-          <div className="flex items-center space-x-1.5 text-gray-400 text-xs font-semibold">
-            <Compass className="w-3.5 h-3.5" />
+        <div className="space-y-0.5">
+          <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
+            <Compass className="w-2.5 h-2.5 text-neutral-500" />
             <span>Efficiency</span>
           </div>
-          <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold border ${getEfficiencyColor(efficiencyPct)}`}>
+          <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
             {efficiencyPct ? `${Math.round(efficiencyPct)}%` : '0%'}
           </span>
         </div>
 
         {/* Interruptions */}
-        <div className="space-y-1">
-          <div className="flex items-center space-x-1.5 text-gray-400 text-xs font-semibold">
-            <Ban className="w-3.5 h-3.5" />
+        <div className="space-y-0.5">
+          <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
+            <Ban className="w-2.5 h-2.5 text-neutral-500" />
             <span>Interruptions</span>
           </div>
-          <p className="text-base font-bold text-gray-900">
+          <p className="text-xs font-bold font-mono text-neutral-900">
             {interruptions !== undefined && interruptions !== null ? interruptions : 0}
           </p>
         </div>
 
         {/* Movement Average */}
-        <div className="space-y-1">
-          <div className="flex items-center space-x-1.5 text-gray-400 text-xs font-semibold">
-            <Activity className="w-3.5 h-3.5" />
-            <span>Movement Avg</span>
+        <div className="space-y-0.5">
+          <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
+            <Activity className="w-2.5 h-2.5 text-neutral-500" />
+            <span>Movement</span>
           </div>
-          <p className="text-base font-bold text-gray-900">
+          <p className="text-xs font-bold font-mono text-neutral-900">
             {movementAvg !== undefined && movementAvg !== null ? movementAvg.toFixed(3) : '0.000'}
           </p>
         </div>

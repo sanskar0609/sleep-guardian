@@ -7,54 +7,51 @@ const Profile = () => {
   const { user, role } = useAuth();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       <PageHeader 
-        title="Profile Settings" 
-        description="View your user credentials, operational roles, and permissions scope."
+        category="OPERATOR CREDENTIALS"
+        title="Account & Security" 
+        description="Inspect operator credentials, operational roles, and surveillance authorization scope."
       />
 
-      <div className="max-w-xl bg-white border border-gray-100 rounded-3xl p-8 shadow-sm flex flex-col items-center sm:items-start sm:flex-row gap-6">
+      <div className="max-w-xl bg-white border border-neutral-200 rounded-2xl p-6 shadow-2xs flex flex-col items-center sm:items-start sm:flex-row gap-5">
         {/* Avatar */}
-        <div className="w-20 h-20 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-inner flex-shrink-0">
-          <User className="w-10 h-10" />
+        <div className="w-16 h-16 rounded-xl bg-neutral-900 text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+          <User className="w-8 h-8" />
         </div>
 
         {/* User parameters */}
-        <div className="flex-1 space-y-5 text-center sm:text-left">
+        <div className="flex-1 space-y-4 text-center sm:text-left w-full">
           <div>
-            <h3 className="text-xl font-bold text-gray-950 tracking-tight">{user?.name || 'SleepGuardian User'}</h3>
-            <span className="text-xs text-gray-400 font-medium">Monitoring Operator</span>
+            <h3 className="text-base font-bold text-neutral-900 tracking-tight">{user?.name || 'SleepGuardian Operator'}</h3>
+            <span className="text-[11px] font-mono text-neutral-400 block mt-0.5">Surveillance & Caretaker Suite</span>
           </div>
 
-          <div className="w-full h-px bg-gray-100"></div>
+          <div className="w-full h-px bg-neutral-100"></div>
 
-          <div className="space-y-3.5 text-sm text-gray-700">
+          <div className="space-y-3 text-xs text-neutral-700">
             {/* Email */}
             <div className="flex flex-col sm:flex-row sm:justify-between items-center sm:items-start gap-1">
-              <span className="text-gray-400 font-semibold flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-gray-400" /> Email Address
+              <span className="text-neutral-400 font-medium flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-neutral-400" /> Account Email
               </span>
-              <span className="font-bold text-gray-900">{user?.email || 'N/A'}</span>
+              <span className="font-mono font-bold text-neutral-900">{user?.email || 'operator@sleepguardian.ai'}</span>
             </div>
 
             {/* Role */}
             <div className="flex flex-col sm:flex-row sm:justify-between items-center sm:items-start gap-1">
-              <span className="text-gray-400 font-semibold flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-gray-400" /> Account Privilege
+              <span className="text-neutral-400 font-medium flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-neutral-400" /> Access Privilege
               </span>
-              <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
-                role === 'ADMIN' 
-                  ? 'text-indigo-700 bg-indigo-50 border-indigo-100' 
-                  : 'text-sky-700 bg-sky-50 border-sky-100'
-              }`}>
+              <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-neutral-100 text-neutral-900 border border-neutral-200 uppercase">
                 {role === 'ADMIN' ? (
                   <>
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <ShieldCheck className="w-3 h-3 text-neutral-700" />
                     <span>Administrator</span>
                   </>
                 ) : (
                   <>
-                    <UserCheck className="w-3.5 h-3.5" />
+                    <UserCheck className="w-3 h-3 text-neutral-700" />
                     <span>Caretaker</span>
                   </>
                 )}

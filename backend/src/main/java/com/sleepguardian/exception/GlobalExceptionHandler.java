@@ -67,7 +67,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleAllExceptions(Exception ex) {
-        ApiResponse<Object> error = new ApiResponse<>(false, "An unexpected error occurred", null);
+        ex.printStackTrace();
+        ApiResponse<Object> error = new ApiResponse<>(false, "An unexpected error occurred: " + ex.getMessage(), null);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 }

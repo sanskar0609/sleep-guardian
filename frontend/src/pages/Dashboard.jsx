@@ -79,78 +79,93 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-8 font-sans">
+      {/* Header matching Reference Image 2 */}
       <PageHeader
-        title={`Welcome Back, ${user?.name || 'User'}`}
-        description="Here is the live monitoring overview of your assigned residents."
-      />
+        category="SYSTEM OVERVIEW"
+        title="Sleep Overview"
+        description="Real-time CCTV posture monitoring, nocturnal telemetry, and automated hazard surveillance."
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold text-neutral-500 bg-white border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
+            {stats.total} RESIDENTS
+          </span>
+          <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>{stats.activeCameras} LIVE CAM</span>
+          </span>
+        </div>
+      </PageHeader>
 
       {/* Emergency Active Threat Banner */}
       {alerts && alerts.filter(a => a.status === 'OPEN').length > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-600 p-4 rounded-2xl shadow-sm flex items-center justify-between animate-pulse">
+        <div className="bg-white border border-neutral-300 p-4 rounded-2xl shadow-xs flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-red-600 rounded-xl text-white">
-              <ShieldAlert className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center relative">
+              <ShieldAlert className="w-4.5 h-4.5" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-ping"></span>
             </div>
             <div>
-              <p className="text-sm font-extrabold text-red-955">Active Threats Detected!</p>
-              <p className="text-xs text-red-750 font-medium">Please check the notifications dropdown or resolve active alerts.</p>
+              <p className="text-xs font-bold text-neutral-950 uppercase tracking-wider">Active Threat Hazards Detected</p>
+              <p className="text-xs text-neutral-500 font-normal mt-0.5">Automated visual/audio safety events require caretaker acknowledgement.</p>
             </div>
           </div>
-          <span className="bg-red-600 text-white font-extrabold text-xs px-3 py-1.5 rounded-full uppercase tracking-wider">
-            {alerts.filter(a => a.status === 'OPEN').length} Alert(s)
+          <span className="bg-neutral-900 text-white font-mono font-bold text-[10px] px-3 py-1.5 rounded-full uppercase tracking-wider">
+            {alerts.filter(a => a.status === 'OPEN').length} Alert(s) Active
           </span>
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         <StatCard
           title="Total Residents"
           value={stats.total}
           icon={Users}
-          color="indigo"
         />
         <StatCard
           title="Sleeping Now"
           value={stats.sleeping}
           icon={Moon}
-          color="green"
         />
         <StatCard
           title="Awake Now"
           value={stats.awake}
           icon={Sun}
-          color="blue"
         />
         <StatCard
           title="Active Cameras"
           value={stats.activeCameras}
           icon={Video}
-          color="amber"
         />
       </div>
 
       {/* Main Grid: Weekly Chart & Recent Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Weekly sleep trend */}
-        <div className="lg:col-span-2 bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-gray-50">
+        <div className="lg:col-span-2 bg-white border border-neutral-200 p-6 rounded-2xl shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
             <div className="flex items-center space-x-2">
-              <Calendar className="w-5 h-5 text-indigo-600" />
-              <h3 className="font-bold text-gray-900 text-base">Weekly Sleep Averages</h3>
+              <Calendar className="w-4 h-4 text-neutral-800" />
+              <h3 className="font-bold text-neutral-950 text-sm tracking-tight">Weekly Sleep Averages</h3>
             </div>
-            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Average Sleep (Hours)</span>
+            <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider">
+              Avg Sleep (Hours / Day)
+            </span>
           </div>
           <WeeklySleepChart dailyReports={aggregatedDailyReports} />
         </div>
 
         {/* Live Event Stream */}
-        <div className="bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-4">
-          <div className="flex items-center space-x-2 pb-2 border-b border-gray-50">
-            <Activity className="w-5 h-5 text-rose-600 animate-pulse" />
-            <h3 className="font-bold text-gray-900 text-base">Recent Events Feed</h3>
+        <div className="bg-white border border-neutral-200 p-6 rounded-2xl shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <div className="flex items-center space-x-2">
+              <Activity className="w-4 h-4 text-neutral-800" />
+              <h3 className="font-bold text-neutral-950 text-sm tracking-tight">Recent Events Feed</h3>
+            </div>
+            <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider">
+              LIVE DISPATCH
+            </span>
           </div>
           <div className="max-h-72 overflow-y-auto pr-1">
             <RecentEvents residents={residents} alerts={alerts} />
@@ -158,14 +173,18 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Resident status grids */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <HeartPulse className="w-5 h-5 text-emerald-600" />
-            <h3 className="font-bold text-gray-900 text-lg">Active Resident Monitoring</h3>
+      {/* Resident status grids matching Reference Image 2 Video Library Grid */}
+      <div className="space-y-4 pt-2">
+        <div className="flex items-end justify-between pb-3 border-b border-neutral-200">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-0.5">
+              CARE SUITE TELEMETRY
+            </p>
+            <h3 className="font-extrabold text-neutral-950 text-xl tracking-tight">Active Resident Monitoring</h3>
           </div>
-          <span className="text-xs font-semibold text-gray-400">Updates live every 7s</span>
+          <span className="text-xs font-mono font-semibold text-neutral-400">
+            {residents.length} ACTIVE ROOMS
+          </span>
         </div>
 
         {residents.length === 0 ? (

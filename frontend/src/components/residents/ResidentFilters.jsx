@@ -11,18 +11,18 @@ const ResidentFilters = ({
   rooms = []
 }) => {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Icon label */}
-      <div className="flex items-center space-x-1.5 text-gray-500 text-sm font-semibold">
-        <Filter className="w-4 h-4" />
-        <span>Filters:</span>
+    <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex items-center space-x-1 text-neutral-400 text-xs font-mono font-bold uppercase">
+        <Filter className="w-3.5 h-3.5" />
+        <span>Filter:</span>
       </div>
 
       {/* Status Filter */}
       <select
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        className="px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+        aria-label="Filter by Status"
+        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
         <option value="ALL">All Statuses</option>
         <option value="SLEEPING">Sleeping</option>
@@ -35,7 +35,8 @@ const ResidentFilters = ({
       <select
         value={gender}
         onChange={(e) => onGenderChange(e.target.value)}
-        className="px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+        aria-label="Filter by Gender"
+        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
         <option value="ALL">All Genders</option>
         <option value="MALE">Male</option>
@@ -47,7 +48,8 @@ const ResidentFilters = ({
       <select
         value={room}
         onChange={(e) => onRoomChange(e.target.value)}
-        className="px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+        aria-label="Filter by Room"
+        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
         <option value="ALL">All Rooms</option>
         {rooms.filter(r => r !== 'ALL').map((rm) => (

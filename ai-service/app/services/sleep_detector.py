@@ -49,6 +49,13 @@ class SleepRuleEngine:
         # track_id -> timestamp when wake conditions started being met
         self.wake_attempt_timestamps: Dict[int, float] = {}
 
+        # track_id -> timestamp when person became awake
+        self.awake_start_timestamps: Dict[int, float] = {}
+        # track_id -> last recorded awake duration in seconds
+        self.last_awake_durations: Dict[int, float] = {}
+        # track_id -> last recorded sleep duration in seconds
+        self.last_sleep_durations: Dict[int, float] = {}
+
         # Internal list of generated events
         self.emitted_events: List[dict] = []
         
@@ -76,6 +83,10 @@ class SleepRuleEngine:
         if track_id not in self.track_states:
             self.track_states[track_id] = SleepState.AWAKE
             self.track_positions[track_id] = deque(maxlen=300)  # ~10 seconds history at 30 FPS
+            self.awake_start_timestamps[track_id] = current_time
+
+        if track_id not in self.awake_start_timestamps and self.track_states.get(track_id) != SleepState.SLEEPING:
+            self.awake_start_timestamps[track_id] = current_time
 
         posture = "unknown"
         spine_angle = 90.0
@@ -181,6 +192,10 @@ class SleepRuleEngine:
         # Emit events on transitions
         if new_state == SleepState.SLEEPING and previous_state != SleepState.SLEEPING:
             # Transition to SLEEPING -> sleep-start
+            if track_id in self.awake_start_timestamps:
+                self.last_awake_durations[track_id] = max(0.0, current_time - self.awake_start_timestamps[track_id])
+                self.awake_start_timestamps.pop(track_id, None)
+
             iso_timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
             event = {
                 "event": "sleep-start",
@@ -195,6 +210,8 @@ class SleepRuleEngine:
             # Transition from SLEEPING to AWAKE -> wake-up
             sleep_start_ts = self.sleep_confirmed_timestamps.get(track_id, current_time)
             sleep_duration = current_time - sleep_start_ts
+            self.last_sleep_durations[track_id] = max(0.0, sleep_duration)
+            self.awake_start_timestamps[track_id] = current_time
             
             sleep_start_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(sleep_start_ts))
             wake_time_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
@@ -219,6 +236,26 @@ class SleepRuleEngine:
             self.last_sleep_condition_met_timestamps.pop(track_id, None)
 
         return new_state, event
+
+    def get_sleep_duration(self, track_id: int, current_time: Optional[float] = None) -> float:
+        if current_time is None:
+            current_time = time.time()
+        st = self.track_states.get(track_id)
+        if st in [SleepState.SLEEPING, SleepState.POSSIBLY_SLEEPING]:
+            start_ts = self.sleep_start_timestamps.get(track_id)
+            if start_ts:
+                return max(0.0, current_time - start_ts)
+        return float(self.last_sleep_durations.get(track_id, 0.0))
+
+    def get_awake_duration(self, track_id: int, current_time: Optional[float] = None) -> float:
+        if current_time is None:
+            current_time = time.time()
+        st = self.track_states.get(track_id)
+        if st == SleepState.AWAKE:
+            start_ts = self.awake_start_timestamps.get(track_id)
+            if start_ts:
+                return max(0.0, current_time - start_ts)
+        return float(self.last_awake_durations.get(track_id, 0.0))
 
     def _calculate_movement(self, history: deque, current_time: float) -> float:
         """

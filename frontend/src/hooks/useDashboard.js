@@ -76,7 +76,7 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
             console.error(`Error fetching sessions for person ${person.id}:`, err);
             return {
               ...person,
-              status: 'UNKNOWN',
+              status: 'AWAKE',
               currentSleepDuration: null,
               sessions: [],
               lastSession: null,
@@ -143,6 +143,30 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
       }
     };
   }, [fetchData, refreshIntervalMs]);
+
+  // 1-second tick timer to actively increment sleep timing in real-time
+  useEffect(() => {
+    const secTimer = setInterval(() => {
+      setData((prev) => {
+        const hasSleeping = prev.residents.some((r) => r.status === 'SLEEPING' && r.lastSession?.sleepStart);
+        if (!hasSleeping) return prev;
+
+        const updatedResidents = prev.residents.map((r) => {
+          if (r.status === 'SLEEPING' && r.lastSession?.sleepStart) {
+            const start = new Date(r.lastSession.sleepStart);
+            const now = new Date();
+            const dur = Math.max(0, Math.floor((now - start) / 1000));
+            return { ...r, currentSleepDuration: dur };
+          }
+          return r;
+        });
+
+        return { ...prev, residents: updatedResidents };
+      });
+    }, 1000);
+
+    return () => clearInterval(secTimer);
+  }, []);
 
   const refresh = useCallback(() => {
     fetchData();

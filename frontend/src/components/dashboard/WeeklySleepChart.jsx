@@ -37,7 +37,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
 
   if (chartData.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-gray-50 border border-dashed border-gray-200 rounded-2xl text-gray-400 text-sm font-medium">
+      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono">
         No weekly sleep data available.
       </div>
     );
@@ -47,9 +47,9 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl text-xs space-y-1">
-          <p className="font-bold">{payload[0].payload.date}</p>
-          <p className="text-indigo-400 font-semibold">Sleep: {payload[0].value} hours</p>
+        <div className="bg-white text-neutral-900 p-2.5 rounded-xl border border-neutral-200 shadow-sm text-xs space-y-0.5 font-mono">
+          <p className="font-bold text-neutral-950">{payload[0].payload.date}</p>
+          <p className="text-neutral-600 font-medium">Sleep: {payload[0].value} hours</p>
         </div>
       );
     }
@@ -63,26 +63,26 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
           data={chartData}
           margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
           <XAxis 
             dataKey="date" 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 11, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 11, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             domain={[0, 12]}
             unit="h"
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#F5F5F4' }} />
           <Bar 
             dataKey="hours" 
-            fill="#6366f1" 
-            radius={[6, 6, 0, 0]}
-            maxBarSize={40}
+            fill="#0A0A0A" 
+            radius={[4, 4, 0, 0]}
+            maxBarSize={32}
           />
         </BarChart>
       </ResponsiveContainer>

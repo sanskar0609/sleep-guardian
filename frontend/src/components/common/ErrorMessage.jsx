@@ -3,16 +3,18 @@ import { AlertCircle } from 'lucide-react';
 
 const ErrorMessage = ({ message, onRetry }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-8 bg-red-50 border border-red-100 rounded-xl max-w-lg mx-auto my-8">
-      <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-      <h3 className="text-lg font-semibold text-red-950 mb-2">Error Occurred</h3>
-      <p className="text-red-700 text-center text-sm mb-6">{message || "An unexpected error occurred."}</p>
+    <div className="flex flex-col items-center justify-center p-8 bg-white border border-neutral-200 rounded-2xl max-w-md mx-auto my-8 shadow-2xs text-center font-sans">
+      <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-800 mb-4">
+        <AlertCircle className="w-5 h-5 text-neutral-900" />
+      </div>
+      <h3 className="text-sm font-bold text-neutral-900 uppercase tracking-wider font-mono mb-1.5">System Notice</h3>
+      <p className="text-neutral-500 text-xs leading-relaxed mb-5">{message || "An unexpected error occurred during processing."}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg text-sm transition-colors shadow-sm"
+          className="px-5 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs"
         >
-          Try Again
+          Retry Connection
         </button>
       )}
     </div>

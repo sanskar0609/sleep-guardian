@@ -15,6 +15,7 @@ public class MonthlyReportResponse {
     private Double averageMovement;
     private Double averageEfficiencyPct;
     private String trend;
+    private Double averageAwakeMinutes;
 
     public MonthlyReportResponse() {}
 
@@ -148,5 +149,16 @@ public class MonthlyReportResponse {
 
     public void setTrend(String trend) {
         this.trend = trend;
+    }
+
+    public Double getAverageAwakeMinutes() {
+        if (averageAwakeMinutes != null) {
+            return averageAwakeMinutes;
+        }
+        return averageSleepMinutes != null ? Math.max(0.0, 1440.0 - averageSleepMinutes) : 1440.0;
+    }
+
+    public void setAverageAwakeMinutes(Double averageAwakeMinutes) {
+        this.averageAwakeMinutes = averageAwakeMinutes;
     }
 }

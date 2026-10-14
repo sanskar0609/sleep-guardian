@@ -105,3 +105,9 @@ ai-service/model_testing/output.txt
 !ai-service/model_testing/test1.jpg
 !ai-service/videos/john_doe.jpg
 
+# Ignore heavy video streams / test videos > 100MB
+videos/test1.mp4
+ai-service/videos/*.mp4
+!ai-service/videos/test2.mp4
+
+

@@ -11,13 +11,13 @@ import ResidentCard from '../components/residents/ResidentCard';
 import Loading from '../components/common/Loading';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
-import { Plus, X, UserPlus, Save, AlertTriangle } from 'lucide-react';
+import { Plus, X, UserPlus, Save, AlertTriangle, Fingerprint, RefreshCw, Copy, CheckCircle } from 'lucide-react';
 
 const Residents = () => {
   const { role } = useAuth();
   const isAdmin = role === 'ADMIN';
 
-  // 1. Fetch live residents data (which derives statuses)
+  // 1. Fetch live residents data
   const { residents, loading, error, refresh } = useDashboard(10000);
 
   // 2. Search & filter hooks
@@ -34,12 +34,24 @@ const Residents = () => {
     filteredResidents
   } = useResidents(residents);
 
+  // Unique ID Generator
+  const generateUniqueId = () => {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let rand = '';
+    for (let i = 0; i < 6; i++) {
+      rand += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return `RES-${rand}`;
+  };
+
   // 3. Modal management
   const [modalOpen, setModalOpen] = useState(false);
   const [editingResident, setEditingResident] = useState(null);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [uniqueId, setUniqueId] = useState(generateUniqueId());
+  const [copied, setCopied] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -54,6 +66,8 @@ const Residents = () => {
 
   const openAddModal = () => {
     setEditingResident(null);
+    setUniqueId(generateUniqueId());
+    setCopied(false);
     setFormData({
       name: '',
       age: '',
@@ -70,6 +84,8 @@ const Residents = () => {
 
   const openEditModal = (resident) => {
     setEditingResident(resident);
+    setUniqueId(resident.id || generateUniqueId());
+    setCopied(false);
     setFormData({
       name: resident.name || '',
       age: resident.age || '',
@@ -118,6 +134,7 @@ const Residents = () => {
 
     try {
       const payload = {
+        id: uniqueId,
         ...formData,
         age: parseInt(formData.age)
       };
@@ -126,7 +143,7 @@ const Residents = () => {
         await personApi.updatePerson(editingResident.id, payload);
       } else {
         const res = await personApi.createPerson(payload);
-        const personId = res.data?.id;
+        const personId = res.data?.id || uniqueId;
 
         if (personId && selectedFiles.length > 0) {
           const formDataObj = new FormData();
@@ -154,25 +171,31 @@ const Residents = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       {/* Header */}
       <PageHeader
-        title="Residents"
-        description="Monitor current states, view details, or update sleep profiles."
+        category="CARE SUITE DIRECTORY"
+        title="Resident Registry"
+        description="Monitor resident profiles, inspect live sleep states, and manage biometric face bindings."
       >
-        {isAdmin && (
-          <button
-            onClick={openAddModal}
-            className="flex items-center space-x-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20 active:scale-98"
-          >
-            <Plus className="w-4.5 h-4.5" />
-            <span>Add Resident</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
+            {residents.length} REGISTERED
+          </span>
+          {isAdmin && (
+            <button
+              onClick={openAddModal}
+              className="flex items-center gap-1.5 px-4 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Register Resident</span>
+            </button>
+          )}
+        </div>
       </PageHeader>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-50 border border-gray-100 p-5 rounded-2xl flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <ResidentSearch value={searchTerm} onChange={setSearchTerm} />
         <ResidentFilters
           status={statusFilter}
@@ -193,7 +216,7 @@ const Residents = () => {
         />
       ) : (
         <>
-          {/* Responsive Layouts: Table for md and above, Cards for small screens */}
+          {/* Table for md and above, Cards for small screens */}
           <div className="hidden md:block">
             <ResidentTable
               residents={filteredResidents}
@@ -201,7 +224,7 @@ const Residents = () => {
               onDelete={handleDelete}
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:hidden">
             {filteredResidents.map((res) => (
               <ResidentCard
                 key={res.id}
@@ -216,22 +239,27 @@ const Residents = () => {
 
       {/* Add/Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs px-4">
-          <div className="bg-white border border-gray-100 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs px-4">
+          <div className="bg-white border border-neutral-200 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="px-6 py-5 border-b border-gray-100 bg-slate-50/50 flex justify-between items-center">
-              <div className="flex items-center space-x-2">
-                <UserPlus className="w-5.5 h-5.5 text-indigo-600" />
-                <h3 className="font-bold text-gray-900 text-lg">
-                  {editingResident ? 'Edit Resident Profile' : 'Register New Resident'}
-                </h3>
+            <div className="px-6 py-5 border-b border-neutral-100 flex justify-between items-center bg-neutral-50/50">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center">
+                  <UserPlus className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-neutral-900 text-sm">
+                    {editingResident ? 'Edit Resident Profile' : 'Register New Resident'}
+                  </h3>
+                  <span className="font-mono text-[10px] text-neutral-400 block">AI Biometrics Binding</span>
+                </div>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors"
+                className="text-neutral-400 hover:text-neutral-900 p-1 rounded-lg hover:bg-neutral-100 transition"
                 aria-label="Close modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -239,29 +267,71 @@ const Residents = () => {
             <form onSubmit={handleFormSubmit}>
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                 {formError && (
-                  <div className="p-4 bg-rose-50 border border-rose-100 rounded-xl flex items-start space-x-2 text-rose-700 text-xs font-semibold">
-                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                  <div className="p-3.5 bg-neutral-100 border border-neutral-300 rounded-xl flex items-start space-x-2 text-neutral-900 text-xs font-medium">
+                    <AlertTriangle className="w-4 h-4 flex-shrink-0 text-neutral-900" />
                     <span>{formError}</span>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-4">
+                  {/* Generated Unique ID */}
+                  <div className="col-span-2 p-4 bg-neutral-50 border border-neutral-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-neutral-900 text-white rounded-xl flex-shrink-0">
+                        <Fingerprint className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">Unique Resident ID</span>
+                          <span className="px-1.5 py-0.2 bg-neutral-200 text-neutral-800 text-[9px] font-mono font-bold rounded">AI Linked</span>
+                        </div>
+                        <p className="text-base font-bold font-mono text-neutral-900 tracking-wide mt-0.5">{uniqueId}</p>
+                      </div>
+                    </div>
+                    {!editingResident && (
+                      <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setUniqueId(generateUniqueId())}
+                          className="px-2.5 py-1.5 text-xs font-bold text-neutral-900 bg-white hover:bg-neutral-100 border border-neutral-200 rounded-lg flex items-center space-x-1.5 transition shadow-2xs"
+                          title="Generate a new Unique ID"
+                        >
+                          <RefreshCw className="w-3 h-3 text-neutral-600" />
+                          <span>Generate New</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(uniqueId);
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 2000);
+                          }}
+                          className="px-2.5 py-1.5 text-xs font-bold text-neutral-900 bg-white hover:bg-neutral-100 border border-neutral-200 rounded-lg flex items-center space-x-1.5 transition shadow-2xs"
+                          title="Copy Unique ID to clipboard"
+                        >
+                          <Copy className="w-3 h-3 text-neutral-600" />
+                          <span>{copied ? 'Copied!' : 'Copy'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Name */}
-                  <div className="col-span-2 space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Full Name</label>
+                  <div className="col-span-2 space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Full Name</label>
                     <input
                       type="text"
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Rahul Sharma"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition"
                     />
                   </div>
 
                   {/* Age */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Age (Years)</label>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Age</label>
                     <input
                       type="number"
                       required
@@ -270,17 +340,17 @@ const Residents = () => {
                       placeholder="72"
                       min="0"
                       max="130"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition font-mono"
                     />
                   </div>
 
                   {/* Gender */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Gender</label>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Gender</label>
                     <select
                       value={formData.gender}
                       onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200 font-medium"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition"
                     >
                       <option value="MALE">Male</option>
                       <option value="FEMALE">Female</option>
@@ -289,72 +359,76 @@ const Residents = () => {
                   </div>
 
                   {/* Room */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Room Number</label>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Room Number</label>
                     <input
                       type="text"
                       required
                       value={formData.room}
                       onChange={(e) => setFormData({ ...formData, room: e.target.value })}
                       placeholder="101"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition font-mono"
                     />
                   </div>
 
                   {/* Bed */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Bed Designation</label>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Bed Designation</label>
                     <input
                       type="text"
                       required
                       value={formData.bed}
                       onChange={(e) => setFormData({ ...formData, bed: e.target.value })}
                       placeholder="A"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition font-mono"
                     />
                   </div>
 
                   {/* Guardian Name */}
-                  <div className="col-span-2 space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Guardian Name</label>
+                  <div className="col-span-2 space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Guardian Name</label>
                     <input
                       type="text"
                       required
                       value={formData.guardianName}
                       onChange={(e) => setFormData({ ...formData, guardianName: e.target.value })}
                       placeholder="Amit Sharma"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition"
                     />
                   </div>
 
                   {/* Guardian Contact */}
-                  <div className="col-span-2 space-y-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">Guardian Contact (Phone)</label>
+                  <div className="col-span-2 space-y-1">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Guardian Contact</label>
                     <input
                       type="text"
                       required
                       value={formData.guardianContact}
                       onChange={(e) => setFormData({ ...formData, guardianContact: e.target.value })}
                       placeholder="+919876543210"
-                      className="block w-full px-3.5 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200"
+                      className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition font-mono"
                     />
                   </div>
 
                   {/* Face Photo Registration */}
                   {!editingResident && (
-                    <div className="col-span-2 space-y-2">
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wide">
-                        Face Registration Photos (Required: Exactly 5 photos)
-                      </label>
-                      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 border-dashed rounded-2xl bg-slate-50 hover:bg-slate-100/50 hover:border-slate-300 transition-colors cursor-pointer relative">
+                    <div className="col-span-2 space-y-2 pt-2 border-t border-neutral-100">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">
+                          Face Registration (5 Images)
+                        </label>
+                        <span className="text-[10px] font-mono font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded flex items-center gap-1">
+                          <CheckCircle className="w-3 h-3 text-neutral-700" />
+                          Binding to: {uniqueId}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-dashed border-neutral-300 rounded-2xl bg-neutral-50 hover:bg-neutral-100/60 transition cursor-pointer relative">
                         <div className="space-y-1 text-center pointer-events-none">
-                          <svg className="mx-auto h-10 w-10 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                          <div className="flex text-xs text-slate-650 justify-center">
-                            <span className="font-semibold text-indigo-600">Click to upload face images</span>
+                          <Fingerprint className="mx-auto h-8 w-8 text-neutral-400" />
+                          <div className="flex text-xs text-neutral-800 justify-center">
+                            <span className="font-bold underline underline-offset-2">Click to select face images</span>
                           </div>
-                          <p className="text-[10px] text-slate-400">PNG, JPG, JPEG (Exactly 5 files)</p>
+                          <p className="text-[10px] text-neutral-400 font-mono">PNG, JPG, JPEG (Select 5 angles)</p>
                         </div>
                         <input
                           id="face-photos"
@@ -364,6 +438,7 @@ const Residents = () => {
                           onChange={(e) => {
                             const files = Array.from(e.target.files);
                             setSelectedFiles(files);
+                            if (!uniqueId) setUniqueId(generateUniqueId());
                           }}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
@@ -371,11 +446,11 @@ const Residents = () => {
 
                       {selectedFiles.length > 0 && (
                         <div className="space-y-1.5 pt-1">
-                          <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                            <span>Selected Files ({selectedFiles.length} of 5)</span>
+                          <div className="flex justify-between items-center text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">
+                            <span>Selected ({selectedFiles.length} of 5)</span>
                             {selectedFiles.length !== 5 && (
-                              <span className="text-amber-500 font-extrabold flex items-center gap-1 normal-case tracking-normal">
-                                <AlertTriangle className="w-3.5 h-3.5" /> Please select exactly 5 images.
+                              <span className="text-neutral-900 font-bold flex items-center gap-1">
+                                <AlertTriangle className="w-3.5 h-3.5 text-neutral-700" /> Exactly 5 required
                               </span>
                             )}
                           </div>
@@ -383,7 +458,7 @@ const Residents = () => {
                             {selectedFiles.map((file, idx) => {
                               const url = URL.createObjectURL(file);
                               return (
-                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-slate-100 bg-slate-100 shadow-inner group">
+                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 shadow-2xs group">
                                   <img src={url} alt={`preview ${idx}`} className="w-full h-full object-cover" />
                                   <button
                                     type="button"
@@ -391,7 +466,7 @@ const Residents = () => {
                                       const files = selectedFiles.filter((_, i) => i !== idx);
                                       setSelectedFiles(files);
                                     }}
-                                    className="absolute top-1 right-1 p-0.5 bg-slate-900/60 rounded-full text-white hover:bg-slate-900 transition-colors"
+                                    className="absolute top-1 right-1 p-0.5 bg-black/70 rounded-full text-white hover:bg-black transition"
                                   >
                                     <X className="w-3 h-3" />
                                   </button>
@@ -407,21 +482,21 @@ const Residents = () => {
               </div>
 
               {/* Modal Footer */}
-              <div className="px-6 py-4.5 bg-slate-50 border-t border-gray-100 flex justify-end space-x-3">
+              <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-100 flex justify-end space-x-2.5">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 font-bold rounded-xl text-xs bg-white hover:bg-gray-55 transition-colors"
+                  className="px-4 py-2 border border-neutral-300 text-neutral-700 font-bold rounded-xl text-xs uppercase tracking-wider bg-white hover:bg-neutral-100 transition shadow-2xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs transition-colors shadow-sm disabled:opacity-60"
+                  className="flex items-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50"
                 >
-                  <Save className="w-4 h-4" />
-                  <span>{submitting ? 'Saving...' : 'Save Profile'}</span>
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{submitting ? 'Registering...' : 'Save Profile'}</span>
                 </button>
               </div>
             </form>

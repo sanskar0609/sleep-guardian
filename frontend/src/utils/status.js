@@ -9,7 +9,7 @@
  */
 export const deriveResidentStatus = (sessions, cameraMap = {}) => {
   if (!sessions || sessions.length === 0) {
-    return { status: 'UNKNOWN', session: null };
+    return { status: 'AWAKE', session: null };
   }
   
   // Since sessions are ordered by sleepStart descending, the first one is the most recent

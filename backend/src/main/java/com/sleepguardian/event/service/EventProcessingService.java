@@ -34,8 +34,9 @@ public class EventProcessingService {
     private PersonRepository personRepository;
 
     public void processEvent(AiEvent event) {
-        if (event.getPersonId() != null && !event.getPersonId().trim().isEmpty()) {
-            Optional<Person> personOpt = personRepository.findByAiPersonId(event.getPersonId());
+        if (event.getPersonId() != null && !event.getPersonId().trim().isEmpty() && !event.getPersonId().equalsIgnoreCase("Unknown")) {
+            Optional<Person> personOpt = personRepository.findByAiPersonId(event.getPersonId())
+                    .or(() -> personRepository.findById(event.getPersonId()));
             if (personOpt.isPresent()) {
                 String mongoId = personOpt.get().getId();
                 logger.info("Resolved AI Person ID '{}' to MongoDB Person ID '{}'", event.getPersonId(), mongoId);
@@ -51,6 +52,16 @@ public class EventProcessingService {
         } catch (IllegalArgumentException e) {
             logger.error("Unknown event type received: {}", event.getEventType());
             return;
+        }
+
+        if ((event.getPersonId() == null || event.getPersonId().trim().isEmpty() || event.getPersonId().equalsIgnoreCase("Unknown"))
+                && (type == AiEventType.SLEEP_START || type == AiEventType.WAKE_UP)) {
+            var allPersons = personRepository.findAll();
+            if (!allPersons.isEmpty()) {
+                String fallbackId = allPersons.get(0).getId();
+                logger.info("Auto-associated event {} without recognized person to registered resident: {}", type, fallbackId);
+                event.setPersonId(fallbackId);
+            }
         }
 
         switch (type) {

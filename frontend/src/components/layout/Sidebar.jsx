@@ -35,23 +35,24 @@ const Sidebar = ({ isOpen, onClose }) => {
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#102a43] text-slate-100 w-64 shadow-xl border-r border-[#243b53]">
+    <div className="flex flex-col h-full bg-white text-neutral-900 w-64 border-r border-neutral-200">
       {/* Brand Header */}
-      <div className="flex items-center justify-between p-6 border-b border-[#243b53] bg-[#0b1f33]">
+      <div className="flex items-center justify-between p-5 border-b border-neutral-200 bg-white">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-teal-600 rounded-lg text-white shadow-md shadow-teal-950/20">
-            <Moon className="w-5 h-5" />
+          {/* Logo badge matching MEGA reference [M] */}
+          <div className="w-8 h-8 bg-black rounded-lg text-white flex items-center justify-center font-black text-xs tracking-tighter">
+            SG
           </div>
           <div>
-            <h1 className="font-bold text-lg leading-tight tracking-tight">SleepGuardian</h1>
-            <span className="text-[10px] text-teal-300 font-semibold tracking-wider uppercase">AI Monitor</span>
+            <h1 className="font-bold text-sm tracking-tight text-neutral-900">SleepGuardian</h1>
+            <p className="text-[10px] text-neutral-400 font-semibold uppercase tracking-wider">AI Platform</p>
           </div>
         </div>
         {/* Mobile close button */}
         {onClose && (
           <button
             onClick={onClose}
-            className="md:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-[#243b53]"
+            className="md:hidden text-neutral-400 hover:text-neutral-900 p-1 rounded-md hover:bg-neutral-100"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -60,7 +61,10 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div>
 
       {/* Nav links */}
-      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+          Navigation
+        </div>
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -69,13 +73,14 @@ const Sidebar = ({ isOpen, onClose }) => {
               to={item.path}
               onClick={() => onClose && onClose()}
               className={({ isActive }) =>
-                `flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${isActive
-                  ? 'bg-teal-600 text-white shadow-lg shadow-teal-950/25'
-                  : 'text-slate-400 hover:bg-[#243b53]/70 hover:text-slate-100'
+                `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
+                  isActive
+                    ? 'bg-neutral-900 text-white shadow-xs'
+                    : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900'
                 }`
               }
             >
-              <Icon className="w-5 h-5 flex-shrink-0" />
+              <Icon className="w-4 h-4 flex-shrink-0" />
               <span>{item.name}</span>
             </NavLink>
           );
@@ -83,19 +88,19 @@ const Sidebar = ({ isOpen, onClose }) => {
       </nav>
 
       {/* Footer Info */}
-      <div className="p-4 border-t border-[#243b53] bg-[#0b1f33]/50">
-        <div className="px-4 py-2 mb-4 bg-[#243b53]/60 rounded-lg">
-          <p className="text-xs text-slate-500 font-medium">Logged in as</p>
-          <p className="text-sm font-semibold text-slate-300 truncate">
-            {role === 'ADMIN' ? 'Administrator' : 'Caretaker'}
+      <div className="p-4 border-t border-neutral-200 bg-neutral-50/50 space-y-2">
+        <div className="px-3 py-2 bg-white border border-neutral-200 rounded-xl">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Authenticated Role</p>
+          <p className="text-xs font-bold text-neutral-800 truncate mt-0.5">
+            {role === 'ADMIN' ? 'System Administrator' : 'Care Provider'}
           </p>
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center space-x-3.5 w-full px-4 py-3 rounded-xl font-medium text-sm text-rose-300 hover:bg-rose-950/20 hover:text-rose-200 transition-all duration-200"
+          className="flex items-center space-x-2.5 w-full px-3 py-2 rounded-xl text-xs font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
         >
-          <LogOut className="w-5 h-5 flex-shrink-0" />
-          <span>Logout</span>
+          <LogOut className="w-4 h-4 flex-shrink-0" />
+          <span>Sign Out</span>
         </button>
       </div>
     </div>

@@ -1,43 +1,18 @@
 import React from 'react';
 
-const StatCard = ({ title, value, icon: Icon, color = 'indigo' }) => {
-  const colorMaps = {
-    indigo: {
-      bg: 'bg-teal-50 border-teal-100/50',
-      text: 'text-teal-700',
-    },
-    green: {
-      bg: 'bg-emerald-50 border-emerald-100/50',
-      text: 'text-emerald-600',
-    },
-    blue: {
-      bg: 'bg-sky-50 border-sky-100/50',
-      text: 'text-sky-600',
-    },
-    amber: {
-      bg: 'bg-amber-50 border-amber-100/50',
-      text: 'text-amber-600',
-    },
-    gray: {
-      bg: 'bg-slate-50 border-slate-100/50',
-      text: 'text-slate-600',
-    }
-  };
-
-  const scheme = colorMaps[color] || colorMaps.indigo;
-
+const StatCard = ({ title, value, icon: Icon }) => {
   return (
-    <div className="flex items-center justify-between p-6 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-      <div className="space-y-2">
-        <span className="text-sm font-semibold text-gray-500 tracking-wide uppercase block">
+    <div className="flex items-center justify-between p-5 bg-white border border-neutral-200 rounded-2xl hover:border-neutral-400 transition-colors shadow-xs">
+      <div className="space-y-1.5">
+        <span className="text-[10px] font-bold text-neutral-400 tracking-widest uppercase block">
           {title}
         </span>
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+        <h2 className="text-3xl font-extrabold text-neutral-950 tracking-tight font-mono">
           {value !== undefined && value !== null ? value : 0}
         </h2>
       </div>
-      <div className={`flex items-center justify-center w-12 h-12 rounded-xl border ${scheme.bg} ${scheme.text} shadow-sm`}>
-        <Icon className="w-5.5 h-5.5" />
+      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-800">
+        <Icon className="w-5 h-5" />
       </div>
     </div>
   );

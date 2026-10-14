@@ -10,22 +10,21 @@ import {
 } from 'recharts';
 
 const SleepDurationChart = ({ dailyReports = [], year, month }) => {
-  // Filter reports that belong to the selected year & month
-  // and map them to day numbers (1-31)
   const daysInMonth = new Date(year, month, 0).getDate();
   
-  // Create an array for all days in the month to ensure continuous X-axis
   const chartData = Array.from({ length: daysInMonth }, (_, idx) => {
     const day = idx + 1;
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const report = dailyReports.find(r => r.date === dateStr);
     
+    const sleepMins = report?.durationMinutes;
+    const awakeMins = report ? (report.awakeMinutes != null ? report.awakeMinutes : Math.max(0, 1440 - (report.durationMinutes || 0))) : null;
+
     return {
       day: day,
       dateLabel: `${day} ${new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short' })}`,
-      hours: report && report.durationMinutes 
-        ? parseFloat((report.durationMinutes / 60).toFixed(1)) 
-        : null // null so Recharts can handle empty days or break the line, or 0
+      sleepHours: sleepMins != null ? parseFloat((sleepMins / 60).toFixed(1)) : null,
+      awakeHours: awakeMins != null ? parseFloat((awakeMins / 60).toFixed(1)) : null
     };
   });
 
@@ -36,18 +35,28 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
 
   if (!hasData) {
     return (
-      <div className="flex items-center justify-center h-64 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-medium">
+      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
         No daily sleep records logged for this month.
       </div>
     );
   }
 
   const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length && payload[0].value !== null) {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
       return (
-        <div className="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl text-xs space-y-1">
-          <p className="font-bold">{payload[0].payload.dateLabel}</p>
-          <p className="text-indigo-400 font-semibold">Sleep: {payload[0].value} hours</p>
+        <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1.5 font-sans min-w-[140px]">
+          <p className="font-mono font-bold text-neutral-500 border-b border-neutral-100 pb-1">{data.dateLabel}</p>
+          <div className="space-y-1 font-mono text-[11px]">
+            <p className="font-bold text-neutral-900 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-neutral-900"></span>Sleep:</span>
+              <span>{data.sleepHours !== null ? `${data.sleepHours} hrs` : 'N/A'}</span>
+            </p>
+            <p className="font-semibold text-neutral-600 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full border border-neutral-500 bg-neutral-200"></span>Awake:</span>
+              <span>{data.awakeHours !== null ? `${data.awakeHours} hrs` : 'N/A'}</span>
+            </p>
+          </div>
         </div>
       );
     }
@@ -55,44 +64,72 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
   };
 
   return (
-    <div className="w-full h-72">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart
-          data={chartData}
-          margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-        >
-          <defs>
-            <linearGradient id="colorMonthlySleep" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2}/>
-              <stop offset="95%" stopColor="#6366f1" stopOpacity={0.01}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-          <XAxis 
-            dataKey="day" 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
-            axisLine={false}
-            tickLine={false}
-            domain={[0, 12]}
-            unit="h"
-          />
-          <Tooltip content={<CustomTooltip />} />
-          <Area 
-            type="monotone" 
-            dataKey="hours" 
-            stroke="#6366f1" 
-            strokeWidth={2}
-            fillOpacity={1} 
-            fill="url(#colorMonthlySleep)" 
-            connectNulls
-          />
-        </AreaChart>
-      </ResponsiveContainer>
+    <div className="space-y-3 font-sans">
+      {/* Chart Legend */}
+      <div className="flex items-center justify-end space-x-4 text-[10px] font-mono font-bold">
+        <span className="flex items-center gap-1.5 text-neutral-900">
+          <span className="w-2 h-2 rounded-full bg-neutral-900"></span>
+          <span>Sleep Duration (hrs)</span>
+        </span>
+        <span className="flex items-center gap-1.5 text-neutral-500">
+          <span className="w-2 h-2 rounded-full border border-neutral-400 bg-neutral-200"></span>
+          <span>Awake Timing (hrs)</span>
+        </span>
+      </div>
+
+      <div className="w-full h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={chartData}
+            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="colorMonthlySleep" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#0A0A0A" stopOpacity={0.2}/>
+                <stop offset="95%" stopColor="#0A0A0A" stopOpacity={0.02}/>
+              </linearGradient>
+              <linearGradient id="colorMonthlyAwake" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#737373" stopOpacity={0.12}/>
+                <stop offset="95%" stopColor="#737373" stopOpacity={0.01}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+            <XAxis 
+              dataKey="day" 
+              tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis 
+              tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
+              axisLine={false}
+              tickLine={false}
+              domain={[0, 24]}
+              unit="h"
+            />
+            <Tooltip content={<CustomTooltip />} />
+            <Area 
+              type="monotone" 
+              dataKey="awakeHours" 
+              stroke="#737373" 
+              strokeWidth={1.5}
+              strokeDasharray="3 3"
+              fillOpacity={1} 
+              fill="url(#colorMonthlyAwake)" 
+              connectNulls
+            />
+            <Area 
+              type="monotone" 
+              dataKey="sleepHours" 
+              stroke="#0A0A0A" 
+              strokeWidth={1.8}
+              fillOpacity={1} 
+              fill="url(#colorMonthlySleep)" 
+              connectNulls
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 };

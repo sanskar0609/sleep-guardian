@@ -33,8 +33,8 @@ public class SafetyEventService {
 
     @Transactional
     public SafetyEvent createEvent(SafetyEventRequest request) {
-        // Enforce supported types
-        if (!isSupportedWeaponType(request.getEventType(), request.getObjectType())) {
+        // Enforce supported safety types
+        if (!isSupportedSafetyType(request.getEventType(), request.getObjectType())) {
             log.warn("Ignored unsupported safety event type: {} for object: {}", request.getEventType(),
                     request.getObjectType());
             return null; // Or throw exception depending on strictness
@@ -81,10 +81,18 @@ public class SafetyEventService {
                 .orElseThrow(() -> new IllegalArgumentException("SafetyEvent not found with ID: " + id));
     }
 
-    private boolean isSupportedWeaponType(String eventType, String objectType) {
-        if ("PISTOL_DETECTED".equals(eventType) || "KNIFE_DETECTED".equals(eventType)) {
-            return true;
-        }
-        return false;
+    public SafetyEvent updateStatus(String id, String status) {
+        SafetyEvent event = getEventById(id);
+        event.setStatus(status);
+        return repository.save(event);
+    }
+
+    private boolean isSupportedSafetyType(String eventType, String objectType) {
+        if (eventType == null) return false;
+        String upper = eventType.toUpperCase();
+        return upper.contains("PISTOL") || upper.contains("KNIFE") || upper.contains("WEAPON") || upper.contains("GUN")
+                || upper.contains("FALL") || upper.contains("FIGHT") || upper.contains("SHOUT")
+                || upper.contains("UNKNOWN") || upper.contains("INTRUDER") || upper.contains("THREAT")
+                || upper.contains("EMERGENCY");
     }
 }

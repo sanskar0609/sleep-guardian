@@ -14,18 +14,20 @@ import Profile from './pages/Profile';
 import SafetyAlerts from './pages/SafetyAlerts';
 import LiveCamera from './pages/LiveCamera';
 
+import Landing from './pages/Landing';
+
 function AuthenticatedLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
+    <div className="flex h-screen bg-[#FAFAF9] overflow-hidden font-sans">
       {/* Sidebar Navigation */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main Panel Content */}
       <div className="flex flex-col flex-1 overflow-hidden">
         <Navbar onMenuToggle={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 lg:p-10">
           <div className="max-w-7xl mx-auto">
             <Routes>
               <Route path="dashboard" element={<Dashboard />} />
@@ -50,6 +52,7 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route
             path="/*"

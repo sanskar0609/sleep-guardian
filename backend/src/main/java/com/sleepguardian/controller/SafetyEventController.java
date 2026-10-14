@@ -51,4 +51,14 @@ public class SafetyEventController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<?> updateEventStatus(@PathVariable String id, @RequestBody java.util.Map<String, String> body) {
+        String status = body != null && body.containsKey("status") ? body.get("status") : "RESOLVED";
+        try {
+            return ResponseEntity.ok(safetyEventService.updateStatus(id, status));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
 }

@@ -10,6 +10,7 @@ public class DailyReportResponse {
     private Long interruptions;
     private Double movementAvg;
     private Double efficiencyPct;
+    private Long awakeMinutes;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -82,6 +83,17 @@ public class DailyReportResponse {
 
     public void setEfficiencyPct(Double efficiencyPct) {
         this.efficiencyPct = efficiencyPct;
+    }
+
+    public Long getAwakeMinutes() {
+        if (awakeMinutes != null) {
+            return awakeMinutes;
+        }
+        return durationMinutes != null ? Math.max(0L, 1440L - durationMinutes) : 1440L;
+    }
+
+    public void setAwakeMinutes(Long awakeMinutes) {
+        this.awakeMinutes = awakeMinutes;
     }
 
     public Instant getCreatedAt() {

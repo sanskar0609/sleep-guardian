@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Video, Clock, History } from 'lucide-react';
+import { Eye, Video, Clock, History, Sun, Moon } from 'lucide-react';
 import SleepStatusBadge from './SleepStatusBadge';
 import { formatDuration } from '../../utils/formatDuration';
 
@@ -18,87 +18,94 @@ const ResidentStatusCard = ({ resident }) => {
     lastEvent
   } = resident;
 
+  const awakeDurationSeconds = (status === 'AWAKE' && lastSession?.wakeTime)
+    ? Math.max(0, Math.floor((new Date() - new Date(lastSession.wakeTime)) / 1000))
+    : null;
+
   return (
-    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between h-full">
-      {/* Header Info */}
-      <div className="p-5 border-b border-gray-50 bg-slate-50/30 flex items-start justify-between">
-        <div>
-          <h3 className="font-bold text-gray-900 text-base tracking-tight truncate max-w-[150px]">{name}</h3>
-          <span className="text-xs text-gray-500 font-medium">
-            Room {room} • Bed {bed}
+    <div className="bg-white border border-neutral-200 rounded-2xl hover:border-neutral-400 transition-colors overflow-hidden flex flex-col justify-between h-full shadow-xs group">
+      {/* Visual Thumbnail Area matching Reference Image 2 */}
+      <div className="bg-neutral-50 aspect-[16/10] flex items-center justify-center relative border-b border-neutral-100 p-4">
+        {/* Subtle Bed / Resident Icon */}
+        <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-400 group-hover:scale-105 group-hover:text-neutral-800 transition-all shadow-2xs">
+          <Video className="w-5 h-5" />
+        </div>
+
+        {/* Room / Bed Monospace Tag */}
+        <div className="absolute top-3 left-3">
+          <span className="font-mono text-[10px] font-bold text-neutral-500 bg-white/90 px-2 py-0.5 rounded-md border border-neutral-200">
+            R-{room || '00'} · B-{bed || '0'}
           </span>
         </div>
-        <SleepStatusBadge status={status} />
+
+        {/* Status Pill on Top Right */}
+        <div className="absolute top-3 right-3">
+          <SleepStatusBadge status={status} />
+        </div>
       </div>
 
-      {/* Body Info */}
-      <div className="p-5 space-y-4 flex-1">
-        {/* Age and Gender */}
-        <div className="flex justify-between items-center text-xs">
-          <span className="text-gray-500 font-medium">Demographics</span>
-          <span className="font-semibold text-gray-800 uppercase tracking-wide">
-            {age} yrs • {gender}
-          </span>
+      {/* Card Info Body */}
+      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="font-bold text-neutral-950 text-sm tracking-tight truncate">
+            {name}
+          </h3>
+          <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+            {age} yrs · {gender} · Camera #{lastSession?.cameraId || '01'}
+          </p>
         </div>
 
-        {/* Live Sleep Duration (if active session) */}
-        {status === 'SLEEPING' && currentSleepDuration !== null && (
-          <div className="flex items-center justify-between p-3 bg-emerald-50/50 border border-emerald-100/50 rounded-xl">
-            <div className="flex items-center space-x-2 text-emerald-700">
-              <Clock className="w-4 h-4" />
-              <span className="text-xs font-semibold">Sleeping Duration</span>
+        {/* Dynamic Timing Boxes (Sleep & Awake) */}
+        {status === 'SLEEPING' && currentSleepDuration !== null ? (
+          <div className="flex items-center justify-between p-2.5 bg-neutral-900 text-white rounded-xl shadow-2xs">
+            <div className="flex items-center space-x-1.5 text-neutral-300 text-[11px] font-semibold">
+              <Moon className="w-3.5 h-3.5 text-neutral-200" />
+              <span>Active Sleep</span>
             </div>
-            <span className="text-sm font-bold text-emerald-800">
+            <span className="font-mono text-xs font-bold text-white">
               {formatDuration(currentSleepDuration, 's')}
             </span>
           </div>
-        )}
-
-        {/* Last Completed Sleep Session duration */}
-        {status === 'AWAKE' && lastSession && lastSession.durationSeconds && (
-          <div className="flex items-center justify-between p-3 bg-indigo-50/30 border border-indigo-100/20 rounded-xl">
-            <div className="flex items-center space-x-2 text-indigo-700">
-              <Clock className="w-4 h-4" />
-              <span className="text-xs font-semibold">Last Session</span>
+        ) : status === 'AWAKE' && awakeDurationSeconds !== null ? (
+          <div className="flex items-center justify-between p-2.5 bg-white border border-neutral-300 rounded-xl shadow-2xs">
+            <div className="flex items-center space-x-1.5 text-neutral-700 text-[11px] font-semibold">
+              <Sun className="w-3.5 h-3.5 text-amber-600" />
+              <span>Active Awake</span>
             </div>
-            <span className="text-sm font-bold text-indigo-900">
+            <span className="font-mono text-xs font-bold text-neutral-900">
+              {formatDuration(awakeDurationSeconds, 's')}
+            </span>
+          </div>
+        ) : lastSession?.durationSeconds ? (
+          <div className="flex items-center justify-between p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl">
+            <div className="flex items-center space-x-1.5 text-neutral-500 text-[11px] font-medium">
+              <History className="w-3.5 h-3.5" />
+              <span>Last Sleep</span>
+            </div>
+            <span className="font-mono text-xs font-bold text-neutral-800">
               {formatDuration(lastSession.durationSeconds, 's')}
             </span>
           </div>
+        ) : (
+          <div className="flex items-center justify-between p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl">
+            <span className="text-[11px] text-neutral-400 font-medium">Monitoring status</span>
+            <span className="font-mono text-[11px] font-bold text-neutral-600">AWAKE / CALM</span>
+          </div>
         )}
 
-        {/* Camera Info */}
-        <div className="flex items-center justify-between text-xs pt-1">
-          <div className="flex items-center space-x-1.5 text-gray-500 font-medium">
-            <Video className="w-3.5 h-3.5" />
-            <span>Camera ID</span>
-          </div>
-          <span className="font-mono font-semibold text-gray-700">
-            {lastSession?.cameraId || 'None'}
+        {/* Action Row */}
+        <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-xs">
+          <span className="font-mono text-[10px] text-neutral-400 truncate max-w-[130px]">
+            {lastEvent || 'No alerts'}
           </span>
+          <Link
+            to={`/residents/${id}`}
+            className="font-bold text-neutral-900 hover:text-black flex items-center gap-1 group/btn"
+          >
+            <span>Profile</span>
+            <Eye className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+          </Link>
         </div>
-
-        {/* Last Event */}
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center space-x-1.5 text-gray-500 font-medium">
-            <History className="w-3.5 h-3.5" />
-            <span>Last Log</span>
-          </div>
-          <span className="font-semibold text-gray-700">
-            {lastEvent || 'N/A'}
-          </span>
-        </div>
-      </div>
-
-      {/* Action Footer */}
-      <div className="p-4 bg-gray-50/50 border-t border-gray-100 flex justify-end">
-        <Link
-          to={`/residents/${id}`}
-          className="flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-white hover:bg-gray-100 border border-gray-200 px-3.5 py-2 rounded-xl transition-all shadow-sm"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>View Profile</span>
-        </Link>
       </div>
     </div>
   );

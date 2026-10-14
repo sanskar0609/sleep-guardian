@@ -33,7 +33,7 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
 
   if (!hasData) {
     return (
-      <div className="flex items-center justify-center h-64 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-medium">
+      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
         No daily efficiency records logged for this month.
       </div>
     );
@@ -42,9 +42,9 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length && payload[0].value !== null) {
       return (
-        <div className="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl text-xs space-y-1">
-          <p className="font-bold">{payload[0].payload.dateLabel}</p>
-          <p className="text-emerald-400 font-semibold">Efficiency: {payload[0].value}%</p>
+        <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1 font-sans">
+          <p className="font-mono font-bold text-neutral-500">{payload[0].payload.dateLabel}</p>
+          <p className="font-mono font-bold text-neutral-900 text-sm">Efficiency: {payload[0].value}%</p>
         </div>
       );
     }
@@ -60,19 +60,19 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
         >
           <defs>
             <linearGradient id="colorMonthlyEff" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.2}/>
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0.01}/>
+              <stop offset="5%" stopColor="#0A0A0A" stopOpacity={0.15}/>
+              <stop offset="95%" stopColor="#0A0A0A" stopOpacity={0.01}/>
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
           <XAxis 
             dataKey="day" 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis 
-            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
             axisLine={false}
             tickLine={false}
             domain={[0, 100]}
@@ -82,8 +82,8 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
           <Area 
             type="monotone" 
             dataKey="efficiency" 
-            stroke="#10b981" 
-            strokeWidth={2}
+            stroke="#0A0A0A" 
+            strokeWidth={1.5}
             fillOpacity={1} 
             fill="url(#colorMonthlyEff)" 
             connectNulls

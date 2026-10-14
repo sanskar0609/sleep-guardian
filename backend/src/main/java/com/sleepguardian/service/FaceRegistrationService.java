@@ -28,7 +28,14 @@ public class FaceRegistrationService {
         // 1. Validation checks
         validateFiles(files);
 
-        logger.info("Face registration started for person ID: {}, AI ID: {}", person.getId(), person.getAiPersonId());
+        // Ensure canonical ID is consistent between person.id and person.aiPersonId
+        String canonicalPersonId = (person.getId() != null && !person.getId().isBlank()) ? person.getId() : person.getAiPersonId();
+        if (canonicalPersonId == null || canonicalPersonId.isBlank()) {
+            canonicalPersonId = java.util.UUID.randomUUID().toString();
+        }
+        person.setAiPersonId(canonicalPersonId);
+
+        logger.info("Face registration started for person ID: {}, AI ID: {}", person.getId(), canonicalPersonId);
         
         // Transition status to REGISTERING
         person.setFaceRegistrationStatus(FaceRegistrationStatus.REGISTERING.name());
@@ -40,13 +47,13 @@ public class FaceRegistrationService {
 
         for (int i = 0; i < files.length; i++) {
             MultipartFile file = files[i];
-            logger.info("Registering image {}/5 for person ID: {}", (i + 1), person.getId());
+            logger.info("Registering image {}/5 for person ID: {}", (i + 1), canonicalPersonId);
             try {
-                boolean success = aiServiceClient.registerFace(person.getAiPersonId(), file);
+                boolean success = aiServiceClient.registerFace(canonicalPersonId, file);
                 if (success) {
                     processedCount++;
                 } else {
-                    logger.error("AI service returned success = false for image {}/5 for person ID: {}", (i + 1), person.getId());
+                    logger.error("AI service returned success = false for image {}/5 for person ID: {}", (i + 1), canonicalPersonId);
                     allSucceeded = false;
                     break;
                 }

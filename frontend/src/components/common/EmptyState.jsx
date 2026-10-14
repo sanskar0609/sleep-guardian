@@ -8,12 +8,12 @@ const EmptyState = ({
   actionButton 
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-12 bg-white border border-gray-100 rounded-2xl shadow-sm text-center max-w-md mx-auto my-8">
-      <div className="flex items-center justify-center w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-full text-indigo-600 mb-5 animate-pulse">
-        <Icon className="w-6 h-6" />
+    <div className="flex flex-col items-center justify-center p-10 bg-white border border-neutral-200 rounded-2xl shadow-2xs text-center max-w-md mx-auto my-8 font-sans">
+      <div className="flex items-center justify-center w-12 h-12 bg-neutral-100 border border-neutral-200 rounded-xl text-neutral-800 mb-4">
+        <Icon className="w-5 h-5 text-neutral-800" />
       </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
-      <p className="text-sm text-gray-500 leading-relaxed mb-6">{description}</p>
+      <h3 className="text-sm font-bold text-neutral-900 mb-1.5 font-mono uppercase tracking-wide">{title}</h3>
+      <p className="text-xs text-neutral-500 leading-relaxed mb-5">{description}</p>
       {actionButton && (
         <div className="flex justify-center">
           {actionButton}

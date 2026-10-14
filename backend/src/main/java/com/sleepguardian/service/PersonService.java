@@ -72,7 +72,11 @@ public class PersonService {
         person.setGuardianContact(request.getGuardianContact());
         person.setCaretakerId(caretakerId);
         person.setFaceRegistrationStatus(FaceRegistrationStatus.PENDING.name());
-        person.setAiPersonId("person-" + UUID.randomUUID().toString());
+        String targetId = (request.getId() != null && !request.getId().trim().isEmpty())
+                ? request.getId().trim()
+                : new org.bson.types.ObjectId().toHexString();
+        person.setId(targetId);
+        person.setAiPersonId(targetId);
         person.setFaceImageCount(0);
         person.setCreatedAt(Instant.now());
         person.setUpdatedAt(Instant.now());

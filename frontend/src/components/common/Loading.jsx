@@ -2,20 +2,20 @@ import React from 'react';
 
 const Loading = ({ fullPage, size = 'md' }) => {
   const sizeClasses = {
-    sm: 'w-6 h-6 border-2',
-    md: 'w-10 h-10 border-4',
-    lg: 'w-16 h-16 border-4',
+    sm: 'w-5 h-5 border-2',
+    md: 'w-8 h-8 border-2',
+    lg: 'w-12 h-12 border-3',
   };
 
   const containerClasses = fullPage 
-    ? 'flex items-center justify-center min-h-screen bg-gray-50' 
+    ? 'flex items-center justify-center min-h-screen bg-[#FAFAF9]' 
     : 'flex items-center justify-center p-8';
 
   return (
     <div className={containerClasses}>
-      <div className="flex flex-col items-center space-y-4">
-        <div className={`animate-spin rounded-full border-indigo-200 border-t-indigo-600 ${sizeClasses[size]}`}></div>
-        {fullPage && <p className="text-gray-500 font-medium animate-pulse">Loading SleepGuardian...</p>}
+      <div className="flex flex-col items-center space-y-3 font-sans">
+        <div className={`animate-spin rounded-full border-neutral-200 border-t-black ${sizeClasses[size]}`}></div>
+        {fullPage && <p className="text-neutral-400 font-mono text-xs uppercase tracking-wider animate-pulse">Initializing Telemetry...</p>}
       </div>
     </div>
   );

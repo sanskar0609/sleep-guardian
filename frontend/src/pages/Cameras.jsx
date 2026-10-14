@@ -5,7 +5,7 @@ import Loading from '../components/common/Loading';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
 import { useAuth } from '../hooks/useAuth';
-import { Video, Play, Square, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
+import { Video, Play, Square, RefreshCw, Cpu, Activity } from 'lucide-react';
 
 const Cameras = () => {
   const { role } = useAuth();
@@ -41,7 +41,6 @@ const Cameras = () => {
               statuses[cam.id] = aiRes.data;
             }
           } catch (e) {
-            // Camera might not have active AI status if it is stopped
             statuses[cam.id] = {
               status: cam.status || 'STOPPED',
               fps: 0.0,
@@ -77,9 +76,8 @@ const Cameras = () => {
   const handleStart = async (cameraId) => {
     setActingCameraId(cameraId);
     try {
-      // Prompt for source file if admin starts, or defaults
-      const source = window.prompt('Enter camera stream/file source:', 'videos/test1.mp4');
-      if (source === null) return; // cancelled
+      const source = window.prompt('Enter camera stream/file source (e.g. videos/test2.mp4 or IP URL):', 'videos/test2.mp4');
+      if (source === null) return;
       
       await cameraApi.startCamera(cameraId, source);
       fetchCamerasAndStatuses();
@@ -104,36 +102,6 @@ const Cameras = () => {
     }
   };
 
-  const getCameraBadge = (statusStr) => {
-    const status = String(statusStr || 'UNKNOWN').toUpperCase();
-    if (status === 'RUNNING' || status === 'ONLINE') {
-      return {
-        dot: 'bg-emerald-500 ring-emerald-400/35',
-        badge: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-        label: 'Running'
-      };
-    }
-    if (status === 'ERROR') {
-      return {
-        dot: 'bg-rose-500 ring-rose-400/35',
-        badge: 'bg-rose-50 text-rose-700 border-rose-100',
-        label: 'Error'
-      };
-    }
-    if (status === 'STARTING') {
-      return {
-        dot: 'bg-amber-500 ring-amber-400/35',
-        badge: 'bg-amber-50 text-amber-700 border-amber-100',
-        label: 'Starting'
-      };
-    }
-    return {
-      dot: 'bg-slate-400 ring-slate-400/35',
-      badge: 'bg-slate-50 text-slate-600 border-slate-200',
-      label: 'Stopped'
-    };
-  };
-
   if (loading && cameras.length === 0) {
     return <Loading fullPage />;
   }
@@ -142,12 +110,25 @@ const Cameras = () => {
     return <ErrorMessage message={error} onRetry={fetchCamerasAndStatuses} />;
   }
 
+  const runningCount = cameras.filter(cam => {
+    const s = (aiStatuses[cam.id]?.status || cam.status || '').toUpperCase();
+    return s === 'RUNNING' || s === 'ONLINE';
+  }).length;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       <PageHeader 
-        title="Cameras Dashboard" 
-        description="Inspect hardware state, verify real-time processing FPS, and start/stop AI models."
-      />
+        category="HARDWARE & FEED TELEMETRY"
+        title="Networked Surveillance Nodes" 
+        description="Inspect hardware state, verify real-time processing FPS, and start or halt AI pipelines."
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
+            <span className={`w-1.5 h-1.5 rounded-full ${runningCount > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'}`}></span>
+            <span>{runningCount} / {cameras.length} NODES RUNNING</span>
+          </span>
+        </div>
+      </PageHeader>
 
       {cameras.length === 0 ? (
         <EmptyState 
@@ -156,74 +137,94 @@ const Cameras = () => {
           icon={Video}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {cameras.map((cam) => {
             const aiStatus = aiStatuses[cam.id] || {};
-            const activeStatus = aiStatus.status || cam.status || 'STOPPED';
-            const badge = getCameraBadge(activeStatus);
+            const activeStatus = String(aiStatus.status || cam.status || 'STOPPED').toUpperCase();
+            const isRunning = activeStatus === 'RUNNING' || activeStatus === 'ONLINE';
             const isWorking = actingCameraId === cam.id;
 
             return (
-              <div key={cam.id} className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition-all duration-300">
-                {/* Header */}
-                <div className="flex justify-between items-start pb-4 border-b border-gray-50 mb-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-600">
-                      <Video className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 text-sm leading-none">{cam.name || 'CCTV Stream'}</h4>
-                      <span className="font-mono text-[10px] text-gray-400 block mt-1">ID: {cam.id}</span>
-                    </div>
-                  </div>
-                  <span className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${badge.badge}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ring-2 ${badge.dot}`}></span>
-                    <span>{badge.label}</span>
-                  </span>
-                </div>
+              <div 
+                key={cam.id} 
+                className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs hover:border-neutral-400 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  {/* Aspect Video Plate matching reference collection card */}
+                  <div className="w-full aspect-video rounded-xl bg-neutral-950 border border-neutral-800 relative overflow-hidden flex flex-col justify-between p-3.5 mb-4 group">
+                    {/* Top status bar in plate */}
+                    <div className="flex items-center justify-between z-10">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-xs text-[10px] font-mono font-bold text-white border border-white/10">
+                        <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 animate-pulse' : 'bg-neutral-500'}`}></span>
+                        <span>{isRunning ? 'STREAM ONLINE' : 'FEED IDLE'}</span>
+                      </span>
 
-                {/* AI specs */}
-                <div className="space-y-3.5 text-xs text-gray-600 mb-6">
-                  <div className="flex justify-between">
-                    <span className="font-medium text-gray-400">Stream Source</span>
-                    <span className="font-semibold text-gray-800 truncate max-w-[150px]" title={cam.source || 'Default File'}>
-                      {cam.source || 'Default File'}
-                    </span>
+                      <span className="font-mono text-[10px] text-neutral-400 bg-black/60 px-2 py-0.5 rounded border border-white/5">
+                        CAM-{cam.id}
+                      </span>
+                    </div>
+
+                    {/* Center Icon */}
+                    <div className="flex items-center justify-center my-auto">
+                      <Video className={`w-8 h-8 ${isRunning ? 'text-neutral-400 animate-pulse' : 'text-neutral-600'}`} />
+                    </div>
+
+                    {/* Bottom plate caption */}
+                    <div className="z-10 bg-gradient-to-t from-black/90 to-transparent -mx-3.5 -mb-3.5 p-3 pt-4">
+                      <p className="text-white font-bold text-xs truncate">{cam.name || `Surveillance Node ${cam.id}`}</p>
+                      <p className="text-neutral-400 font-mono text-[10px] truncate mt-0.5">{cam.source || 'Default Stream'}</p>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="font-medium text-gray-400">Processing FPS</span>
-                    <span className="font-bold text-gray-800 font-mono">
-                      {aiStatus.fps !== undefined ? Number(aiStatus.fps).toFixed(1) : '0.0'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-medium text-gray-400">Frames Analyzed</span>
-                    <span className="font-bold text-gray-800 font-mono">
-                      {aiStatus.frame_count || 0}
-                    </span>
+
+                  {/* Node Metrics */}
+                  <div className="space-y-2.5 text-xs text-neutral-600 mb-5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-neutral-400 font-medium">Pipeline Rate</span>
+                      <span className="font-mono font-bold text-neutral-900">
+                        {aiStatus.fps !== undefined ? Number(aiStatus.fps).toFixed(1) : '0.0'} <span className="text-[10px] text-neutral-400 font-normal">fps</span>
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-neutral-400 font-medium">Frames Evaluated</span>
+                      <span className="font-mono font-bold text-neutral-900">
+                        {aiStatus.frame_count ? aiStatus.frame_count.toLocaleString() : '0'}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-neutral-400 font-medium">Processing State</span>
+                      <span className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md uppercase border ${
+                        isRunning
+                          ? 'bg-neutral-900 text-white border-neutral-900'
+                          : 'bg-neutral-100 text-neutral-600 border-neutral-200'
+                      }`}>
+                        {activeStatus}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 {/* Actions */}
                 {isAdmin && (
-                  <div className="pt-4 border-t border-gray-50 flex space-x-2">
-                    {activeStatus === 'RUNNING' || activeStatus === 'ONLINE' ? (
+                  <div className="pt-3 border-t border-neutral-100">
+                    {isRunning ? (
                       <button
                         onClick={() => handleStop(cam.id)}
                         disabled={isWorking}
-                        className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-xs border border-rose-200 transition-colors shadow-xs"
+                        className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 font-bold rounded-xl text-xs uppercase tracking-wider border border-neutral-300 transition shadow-2xs disabled:opacity-50"
                       >
-                        <Square className="w-3.5 h-3.5 fill-rose-700" />
-                        <span>Stop Stream</span>
+                        <Square className="w-3.5 h-3.5" />
+                        <span>Halt Stream</span>
                       </button>
                     ) : (
                       <button
                         onClick={() => handleStart(cam.id)}
                         disabled={isWorking}
-                        className="flex-1 flex items-center justify-center space-x-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs shadow-sm hover:shadow transition-colors"
+                        className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
-                        <span>Start Stream</span>
+                        <span>Initialize AI</span>
                       </button>
                     )}
                   </div>
