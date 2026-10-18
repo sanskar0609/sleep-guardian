@@ -2,6 +2,7 @@ package com.sleepguardian.controller;
 
 import com.sleepguardian.dto.ApiResponse;
 import com.sleepguardian.dto.DailyReportResponse;
+import com.sleepguardian.dto.FacilityDailyReportResponse;
 import com.sleepguardian.service.DailyReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,20 @@ public class DailyReportController {
 
     @Value("${sleepguardian.timezone:Asia/Kolkata}")
     private String timezone;
+
+    @GetMapping("/reports/daily")
+    public ResponseEntity<ApiResponse<FacilityDailyReportResponse>> getFacilityDailyReport(
+            @RequestParam(required = false) String date) {
+        FacilityDailyReportResponse response = dailyReportService.getFacilityDailyReport(date);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Facility daily report retrieved successfully", response));
+    }
+
+    @PostMapping("/reports/daily/generate")
+    public ResponseEntity<ApiResponse<FacilityDailyReportResponse>> generateFacilityDailyReport(
+            @RequestParam(required = false) String date) {
+        FacilityDailyReportResponse response = dailyReportService.generateFacilityDailyReport(date);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Facility daily reports generated successfully", response));
+    }
 
     @GetMapping("/persons/{personId}/reports")
     public ResponseEntity<ApiResponse<List<DailyReportResponse>>> getReportsForPerson(@PathVariable String personId) {

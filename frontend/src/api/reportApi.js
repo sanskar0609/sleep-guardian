@@ -26,5 +26,26 @@ export const reportApi = {
   getMonthlyReportByPath: async (personId, year, month) => {
     const response = await api.get(`/api/persons/${personId}/monthly-reports/${year}/${month}`);
     return response.data;
+  },
+
+  getFacilityDailyReport: async (date) => {
+    const response = await api.get('/api/reports/daily', {
+      params: date ? { date } : {}
+    });
+    return response.data;
+  },
+
+  generateFacilityDailyReport: async (date) => {
+    const response = await api.post('/api/reports/daily/generate', null, {
+      params: date ? { date } : {}
+    });
+    return response.data;
+  },
+
+  getFacilityMonthlyReport: async (year, month) => {
+    const response = await api.get('/api/reports/monthly', {
+      params: { year, month }
+    });
+    return response.data;
   }
 };

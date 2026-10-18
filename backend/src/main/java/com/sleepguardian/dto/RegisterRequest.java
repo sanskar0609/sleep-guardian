@@ -20,6 +20,8 @@ public class RegisterRequest {
     @NotBlank(message = "Role cannot be blank")
     private String role; // validated in AuthService matches Role enum
 
+    private String otp;
+
     public RegisterRequest() {}
 
     public RegisterRequest(String name, String email, String password, String role) {
@@ -27,6 +29,14 @@ public class RegisterRequest {
         this.email = email;
         this.password = password;
         this.role = role;
+    }
+
+    public RegisterRequest(String name, String email, String password, String role, String otp) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.otp = otp;
     }
 
     public String getName() {
@@ -59,5 +69,13 @@ public class RegisterRequest {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getOtp() {
+        return otp;
+    }
+
+    public void setOtp(String otp) {
+        this.otp = otp;
     }
 }

@@ -12,4 +12,9 @@ public interface DailyReportRepository extends MongoRepository<DailyReport, Stri
 
     @Query("{ 'personId' : ?0, 'date' : { '$gte' : ?1, '$lte' : ?2 } }")
     List<DailyReport> findByPersonIdAndDateBetween(String personId, String startDate, String endDate);
+
+    List<DailyReport> findByDate(String date);
+
+    @Query("{ 'personId' : { '$in' : ?0 }, 'date' : ?1 }")
+    List<DailyReport> findByPersonIdInAndDate(List<String> personIds, String date);
 }

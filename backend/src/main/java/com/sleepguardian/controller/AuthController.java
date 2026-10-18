@@ -16,9 +16,15 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    @PostMapping("/send-otp")
+    public ResponseEntity<ApiResponse<Void>> sendOtp(@Valid @RequestBody SendOtpRequest request) {
+        ApiResponse<Void> response = authService.sendRegistrationOtp(request);
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        ApiResponse<UserResponse> response = authService.register(request);
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
+        ApiResponse<AuthResponse> response = authService.register(request);
         return ResponseEntity.ok(response);
     }
 

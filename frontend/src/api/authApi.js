@@ -6,8 +6,13 @@ export const authApi = {
     return response.data;
   },
   
-  register: async (name, email, password, role) => {
-    const response = await api.post('/api/auth/register', { name, email, password, role });
+  sendOtp: async (name, email, role) => {
+    const response = await api.post('/api/auth/send-otp', { name, email, role });
+    return response.data;
+  },
+
+  register: async (name, email, password, role, otp) => {
+    const response = await api.post('/api/auth/register', { name, email, password, role, otp });
     return response.data;
   }
 };

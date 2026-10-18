@@ -24,9 +24,40 @@ public class AuthService {
     @Autowired
     private JwtService jwtService;
 
-    public ApiResponse<UserResponse> register(RegisterRequest request) {
+    @Autowired
+    private OtpService otpService;
+
+    @Autowired
+    private EmailService emailService;
+
+    public ApiResponse<Void> sendRegistrationOtp(SendOtpRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ResourceAlreadyExistsException("Email is already registered");
+            throw new ResourceAlreadyExistsException("Email is already registered. Please sign in instead.");
+        }
+
+        String roleStr = request.getRole().toUpperCase();
+        try {
+            Role.valueOf(roleStr);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid role. Role must be ADMIN or CARETAKER");
+        }
+
+        String otp = otpService.generateAndSaveOtp(request.getEmail());
+
+        // Send OTP to sanskarsontakke06@gmail.com as explicitly requested
+        emailService.sendRegistrationOtp("sanskarsontakke06@gmail.com", otp, request.getName(), request.getEmail(), roleStr);
+
+        // If registered email is distinct, also send to that email
+        if (!"sanskarsontakke06@gmail.com".equalsIgnoreCase(request.getEmail().trim())) {
+            emailService.sendRegistrationOtp(request.getEmail().trim(), otp, request.getName(), request.getEmail(), roleStr);
+        }
+
+        return new ApiResponse<>(true, "Verification OTP has been sent to sanskarsontakke06@gmail.com", null);
+    }
+
+    public ApiResponse<AuthResponse> register(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new ResourceAlreadyExistsException("Email is already registered. Please sign in instead.");
         }
 
         // Validate role string
@@ -35,6 +66,16 @@ public class AuthService {
             Role.valueOf(roleStr);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid role. Role must be ADMIN or CARETAKER");
+        }
+
+        // Validate OTP
+        if (request.getOtp() == null || request.getOtp().isBlank()) {
+            throw new InvalidCredentialsException("OTP verification code is required to create an account");
+        }
+
+        boolean isValid = otpService.validateOtp(request.getEmail(), request.getOtp());
+        if (!isValid) {
+            throw new InvalidCredentialsException("Invalid or expired OTP code. Please request a new verification code.");
         }
 
         User user = new User();
@@ -47,6 +88,8 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
+        String token = jwtService.generateToken(savedUser.getEmail(), savedUser.getRole());
+
         UserResponse userResponse = new UserResponse(
                 savedUser.getId(),
                 savedUser.getName(),
@@ -54,7 +97,8 @@ public class AuthService {
                 savedUser.getRole()
         );
 
-        return new ApiResponse<>(true, "User registered successfully", userResponse);
+        AuthResponse authResponse = new AuthResponse(token, userResponse);
+        return new ApiResponse<>(true, "Account created successfully with authority " + roleStr, authResponse);
     }
 
     public ApiResponse<AuthResponse> login(LoginRequest request) {

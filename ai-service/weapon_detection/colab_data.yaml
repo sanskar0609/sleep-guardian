@@ -1,0 +1,16 @@
+# SleepGuardian Weapon Detection - Google Colab Dataset YAML
+path: /content/dataset
+train: train/images
+val: val/images
+test: test/images
+
+names:
+  0: pistol
+  1: smartphone
+  2: knife
+  3: monedero
+  4: billete
+  5: tarjeta
+
+nc: 6
+

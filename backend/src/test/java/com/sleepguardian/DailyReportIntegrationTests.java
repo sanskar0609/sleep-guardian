@@ -310,4 +310,45 @@ public class DailyReportIntegrationTests {
         List<DailyReport> allReports = dailyReportRepository.findAll();
         assertEquals(2, allReports.size()); // Created default empty reports for person and otherPerson
     }
+
+    @Test
+    void testFacilityDailyReportsEndpoint() throws Exception {
+        String dateStr = "2026-08-13";
+        DailyReport r1 = new DailyReport(null, person.getId(), dateStr, 480L, 2L, 0.20, 95.0, Instant.now(), Instant.now());
+        DailyReport r2 = new DailyReport(null, otherPerson.getId(), dateStr, 360L, 4L, 0.30, 85.0, Instant.now(), Instant.now());
+        dailyReportRepository.saveAll(List.of(r1, r2));
+
+        // 1. Caretaker One accesses facility daily reports -> only sees their managed Person A
+        mockMvc.perform(get("/api/reports/daily")
+                        .param("date", dateStr)
+                        .header("Authorization", "Bearer " + caretakerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.data.totalResidents", is(1)))
+                .andExpect(jsonPath("$.data.monitoredResidents", is(1)))
+                .andExpect(jsonPath("$.data.averageSleepMinutes", is(480.0)))
+                .andExpect(jsonPath("$.data.residents[0].personId", is(person.getId())));
+
+        // 2. Admin accesses facility daily reports -> sees both Person A and Person B
+        mockMvc.perform(get("/api/reports/daily")
+                        .param("date", dateStr)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.data.totalResidents", is(2)))
+                .andExpect(jsonPath("$.data.monitoredResidents", is(2)))
+                .andExpect(jsonPath("$.data.averageSleepMinutes", is(420.0))) // (480 + 360) / 2
+                .andExpect(jsonPath("$.data.averageEfficiencyPct", is(90.0))); // (95 + 85) / 2
+
+        // 3. Batch generate facility daily reports
+        mockMvc.perform(post("/api/reports/daily/generate")
+                        .param("date", dateStr)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)));
+
+        // 4. Unauthorized
+        mockMvc.perform(get("/api/reports/daily").param("date", dateStr))
+                .andExpect(status().isUnauthorized());
+    }
 }

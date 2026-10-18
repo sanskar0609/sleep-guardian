@@ -1,6 +1,8 @@
 package com.sleepguardian.service;
 
 import com.sleepguardian.dto.DailyReportResponse;
+import com.sleepguardian.dto.FacilityDailyReportResponse;
+import com.sleepguardian.dto.ResidentDailyReportItem;
 import com.sleepguardian.entity.*;
 import com.sleepguardian.exception.*;
 import com.sleepguardian.repository.*;
@@ -12,6 +14,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -33,6 +36,9 @@ public class DailyReportService {
 
     @Autowired
     private PersonRepository personRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private SleepSessionService sleepSessionService;
@@ -245,6 +251,118 @@ public class DailyReportService {
 
         List<DailyReport> reports = dailyReportRepository.findByPersonId(personId);
         return reports.stream().map(this::mapToResponse).collect(Collectors.toList());
+    }
+
+    public List<Person> getAccessiblePersons() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
+            return personRepository.findAll();
+        }
+        if (authentication != null && authentication.getPrincipal() instanceof String) {
+            String email = (String) authentication.getPrincipal();
+            Optional<User> userOpt = userRepository.findByEmail(email);
+            if (userOpt.isPresent()) {
+                return personRepository.findByCaretakerId(userOpt.get().getId());
+            }
+        }
+        return personRepository.findAll();
+    }
+
+    public FacilityDailyReportResponse getFacilityDailyReport(String dateStr) {
+        if (dateStr == null || dateStr.isBlank()) {
+            ZoneId zoneId = ZoneId.of(timezone);
+            dateStr = LocalDate.now(zoneId).minusDays(1).toString();
+        }
+        try {
+            LocalDate.parse(dateStr);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date format. Expected YYYY-MM-DD: " + dateStr);
+        }
+
+        List<Person> accessiblePersons = getAccessiblePersons();
+        List<String> personIds = accessiblePersons.stream().map(Person::getId).collect(Collectors.toList());
+
+        List<DailyReport> existingReports = personIds.isEmpty() ? Collections.emptyList() : dailyReportRepository.findByPersonIdInAndDate(personIds, dateStr);
+        Map<String, DailyReport> reportMap = existingReports.stream()
+                .collect(Collectors.toMap(DailyReport::getPersonId, r -> r, (r1, r2) -> r1));
+
+        List<ResidentDailyReportItem> items = new ArrayList<>();
+        long totalSleepMinutes = 0;
+        long totalAwakeMinutes = 0;
+        double totalEfficiency = 0.0;
+        long totalInterruptions = 0;
+        int monitoredCount = 0;
+
+        for (Person person : accessiblePersons) {
+            DailyReport rep = reportMap.get(person.getId());
+            boolean hasData = rep != null && rep.getDurationMinutes() != null && rep.getDurationMinutes() > 0;
+            Long dur = rep != null ? rep.getDurationMinutes() : 0L;
+            Long awake = (dur != null) ? Math.max(0L, 1440L - dur) : 1440L;
+            Long interruptions = rep != null ? rep.getInterruptions() : 0L;
+            Double movement = rep != null ? rep.getMovementAvg() : 0.0;
+            Double efficiency = rep != null ? rep.getEfficiencyPct() : 0.0;
+
+            if (hasData) {
+                monitoredCount++;
+                totalSleepMinutes += dur;
+                totalAwakeMinutes += awake;
+                totalEfficiency += (efficiency != null ? efficiency : 0.0);
+                totalInterruptions += (interruptions != null ? interruptions : 0L);
+            }
+
+            ResidentDailyReportItem item = new ResidentDailyReportItem(
+                    person.getId(),
+                    person.getName(),
+                    person.getRoom(),
+                    person.getBed(),
+                    dur,
+                    awake,
+                    interruptions,
+                    movement,
+                    efficiency,
+                    hasData
+            );
+            items.add(item);
+        }
+
+        Double avgSleep = monitoredCount > 0 ? (double) totalSleepMinutes / monitoredCount : 0.0;
+        Double avgAwake = monitoredCount > 0 ? (double) totalAwakeMinutes / monitoredCount : 1440.0;
+        Double avgEfficiency = monitoredCount > 0 ? totalEfficiency / monitoredCount : 0.0;
+
+        return new FacilityDailyReportResponse(
+                dateStr,
+                accessiblePersons.size(),
+                monitoredCount,
+                Math.round(avgSleep * 10.0) / 10.0,
+                Math.round(avgAwake * 10.0) / 10.0,
+                Math.round(avgEfficiency * 10.0) / 10.0,
+                totalInterruptions,
+                items
+        );
+    }
+
+    public FacilityDailyReportResponse generateFacilityDailyReport(String dateStr) {
+        if (dateStr == null || dateStr.isBlank()) {
+            ZoneId zoneId = ZoneId.of(timezone);
+            dateStr = LocalDate.now(zoneId).minusDays(1).toString();
+        }
+        try {
+            LocalDate.parse(dateStr);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date format. Expected YYYY-MM-DD: " + dateStr);
+        }
+
+        List<Person> accessiblePersons = getAccessiblePersons();
+        for (Person person : accessiblePersons) {
+            try {
+                generateReport(person.getId(), dateStr);
+            } catch (Exception ex) {
+                logger.error("Failed to generate report for person {}: {}", person.getId(), ex.getMessage());
+            }
+        }
+
+        return getFacilityDailyReport(dateStr);
     }
 
     public DailyReportResponse mapToResponse(DailyReport report) {

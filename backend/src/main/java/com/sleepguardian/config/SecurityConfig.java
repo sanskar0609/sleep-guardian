@@ -52,7 +52,7 @@ public class SecurityConfig {
                                 .cors(Customizer.withDefaults())
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/api/auth/register", "/api/auth/login",
+                                                .requestMatchers("/api/auth/**",
                                                                 "/api/ai/events/**", "/api/v1/safety/events/**")
                                                 .permitAll()
                                                 .anyRequest().authenticated())

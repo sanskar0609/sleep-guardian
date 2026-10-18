@@ -9,30 +9,52 @@ import SleepEfficiencyChart from '../components/reports/SleepEfficiencyChart';
 import Loading from '../components/common/Loading';
 import ErrorMessage from '../components/common/ErrorMessage';
 import EmptyState from '../components/common/EmptyState';
+import { formatDuration } from '../utils/formatDuration';
+import { formatDate } from '../utils/formatDate';
+import {
+  exportIndividualDailyReport,
+  exportIndividualMonthlyReport,
+  exportFacilityDailyReport,
+  exportFacilityMonthlyReport
+} from '../utils/csvExport';
 import { 
   FileText, 
   Calendar, 
   User, 
+  Users, 
+  Building, 
   ChevronLeft, 
   ChevronRight, 
   Play, 
   TrendingUp, 
+  TrendingDown, 
   AlertCircle,
-  BarChart2
+  BarChart2,
+  Download,
+  Search,
+  Moon,
+  Sun,
+  Activity,
+  Compass,
+  CheckCircle2,
+  Clock
 } from 'lucide-react';
 
 const Reports = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Selector lists
+  // Scope: 'individual' (Person-Wise) or 'facility' (All Residents / Whole Facility)
+  const [scope, setScope] = useState('individual');
+
+  // Tab: 'daily' or 'monthly'
+  const [activeTab, setActiveTab] = useState('daily');
+
+  // Resident selection
   const [residents, setResidents] = useState([]);
   const [selectedPersonId, setSelectedPersonId] = useState('');
 
-  // Tabs: 'daily' or 'monthly'
-  const [activeTab, setActiveTab] = useState('daily');
-
-  // Daily Reports State
+  // Daily State (Person-Wise)
   const [dailyReports, setDailyReports] = useState([]);
   const [generateDate, setGenerateDate] = useState(() => {
     const d = new Date();
@@ -43,13 +65,36 @@ const Reports = () => {
   const [genSuccessMsg, setGenSuccessMsg] = useState('');
   const [genErrorMsg, setGenErrorMsg] = useState('');
 
-  // Monthly Report State
+  // Monthly State (Person-Wise)
   const [selectedYear, setSelectedYear] = useState(2026);
   const [selectedMonth, setSelectedMonth] = useState(8); // 1-indexed (8 = August)
   const [monthlyReport, setMonthlyReport] = useState(null);
   const [loadingMonthly, setLoadingMonthly] = useState(false);
 
-  // Fetch all accessible residents
+  // Facility-Wide State
+  const [facilityDailyDate, setFacilityDailyDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().split('T')[0];
+  });
+  const [facilityDaily, setFacilityDaily] = useState(null);
+  const [loadingFacilityDaily, setLoadingFacilityDaily] = useState(false);
+  const [generatingFacilityDaily, setGeneratingFacilityDaily] = useState(false);
+  const [facilityDailySuccessMsg, setFacilityDailySuccessMsg] = useState('');
+  const [facilityDailyErrorMsg, setFacilityDailyErrorMsg] = useState('');
+
+  const [facilityMonthly, setFacilityMonthly] = useState(null);
+  const [loadingFacilityMonthly, setLoadingFacilityMonthly] = useState(false);
+
+  // Search filter for facility tables
+  const [tableSearch, setTableSearch] = useState('');
+
+  // Currently selected resident object
+  const selectedResident = useMemo(() => {
+    return residents.find(r => r.id === selectedPersonId) || null;
+  }, [residents, selectedPersonId]);
+
+  // Fetch all accessible residents on mount
   useEffect(() => {
     const fetchResidents = async () => {
       try {
@@ -70,8 +115,8 @@ const Reports = () => {
     fetchResidents();
   }, []);
 
-  // Fetch daily and monthly reports for selected resident
-  const fetchReportsData = useCallback(async () => {
+  // Fetch individual reports when resident or month changes
+  const fetchIndividualReports = useCallback(async () => {
     if (!selectedPersonId) return;
     setLoading(true);
     setError(null);
@@ -90,7 +135,7 @@ const Reports = () => {
         setLoadingMonthly(false);
       }
     } catch (err) {
-      console.error('Error fetching reports:', err);
+      console.error('Error fetching individual reports:', err);
       setError('Failed to load sleep reports.');
     } finally {
       setLoading(false);
@@ -98,30 +143,52 @@ const Reports = () => {
   }, [selectedPersonId, selectedYear, selectedMonth]);
 
   useEffect(() => {
-    if (selectedPersonId) {
-      fetchReportsData();
+    if (scope === 'individual' && selectedPersonId) {
+      fetchIndividualReports();
     }
-  }, [selectedPersonId, fetchReportsData]);
+  }, [scope, selectedPersonId, fetchIndividualReports]);
 
-  // Fetch monthly report when month/year changes
+  // Fetch Facility Daily Report
+  const fetchFacilityDaily = useCallback(async (date) => {
+    setLoadingFacilityDaily(true);
+    setFacilityDailyErrorMsg('');
+    try {
+      const res = await reportApi.getFacilityDailyReport(date);
+      setFacilityDaily(res.data || null);
+    } catch (err) {
+      console.error('Error fetching facility daily report:', err);
+      setFacilityDailyErrorMsg('Failed to load facility daily report.');
+    } finally {
+      setLoadingFacilityDaily(false);
+    }
+  }, []);
+
+  // Fetch Facility Monthly Report
+  const fetchFacilityMonthly = useCallback(async (year, month) => {
+    setLoadingFacilityMonthly(true);
+    try {
+      const res = await reportApi.getFacilityMonthlyReport(year, month);
+      setFacilityMonthly(res.data || null);
+    } catch (err) {
+      console.error('Error fetching facility monthly report:', err);
+      setFacilityMonthly(null);
+    } finally {
+      setLoadingFacilityMonthly(false);
+    }
+  }, []);
+
+  // Trigger facility fetches when switching to facility scope
   useEffect(() => {
-    if (!selectedPersonId) return;
-    const fetchMonthly = async () => {
-      setLoadingMonthly(true);
-      try {
-        const res = await reportApi.getMonthlyReport(selectedPersonId, selectedYear, selectedMonth);
-        setMonthlyReport(res.data || null);
-      } catch (err) {
-        console.error('Error fetching monthly report:', err);
-        setMonthlyReport(null);
-      } finally {
-        setLoadingMonthly(false);
+    if (scope === 'facility') {
+      if (activeTab === 'daily') {
+        fetchFacilityDaily(facilityDailyDate);
+      } else {
+        fetchFacilityMonthly(selectedYear, selectedMonth);
       }
-    };
-    fetchMonthly();
-  }, [selectedPersonId, selectedYear, selectedMonth]);
+    }
+  }, [scope, activeTab, facilityDailyDate, selectedYear, selectedMonth, fetchFacilityDaily, fetchFacilityMonthly]);
 
-  // Handle daily report generation
+  // Handle individual daily report generation
   const handleGenerateReport = async (e) => {
     e.preventDefault();
     if (!selectedPersonId || !generateDate) return;
@@ -140,6 +207,27 @@ const Reports = () => {
       setGenErrorMsg(err.response?.data?.message || 'Failed to generate report. Make sure sleep sessions exist.');
     } finally {
       setGeneratingReport(false);
+    }
+  };
+
+  // Handle facility-wide daily report batch generation
+  const handleGenerateFacilityDaily = async (e) => {
+    e.preventDefault();
+    if (!facilityDailyDate) return;
+
+    setGeneratingFacilityDaily(true);
+    setFacilityDailySuccessMsg('');
+    setFacilityDailyErrorMsg('');
+
+    try {
+      const res = await reportApi.generateFacilityDailyReport(facilityDailyDate);
+      setFacilityDaily(res.data || null);
+      setFacilityDailySuccessMsg(`Successfully generated facility reports for all residents on ${facilityDailyDate}!`);
+    } catch (err) {
+      console.error('Error generating facility daily reports:', err);
+      setFacilityDailyErrorMsg('Failed to generate facility reports. Make sure sleep sessions exist.');
+    } finally {
+      setGeneratingFacilityDaily(false);
     }
   };
 
@@ -176,12 +264,65 @@ const Reports = () => {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
+  // Filtered resident list in facility tables
+  const filteredFacilityDailyResidents = useMemo(() => {
+    if (!facilityDaily?.residents) return [];
+    if (!tableSearch.trim()) return facilityDaily.residents;
+    const q = tableSearch.toLowerCase();
+    return facilityDaily.residents.filter(r => 
+      (r.personName && r.personName.toLowerCase().includes(q)) ||
+      (r.room && r.room.toLowerCase().includes(q)) ||
+      (r.bed && r.bed.toLowerCase().includes(q))
+    );
+  }, [facilityDaily, tableSearch]);
+
+  const filteredFacilityMonthlyResidents = useMemo(() => {
+    if (!facilityMonthly?.residents) return [];
+    if (!tableSearch.trim()) return facilityMonthly.residents;
+    const q = tableSearch.toLowerCase();
+    return facilityMonthly.residents.filter(r => 
+      (r.personName && r.personName.toLowerCase().includes(q)) ||
+      (r.room && r.room.toLowerCase().includes(q)) ||
+      (r.bed && r.bed.toLowerCase().includes(q))
+    );
+  }, [facilityMonthly, tableSearch]);
+
+  // Download Handler for Individual
+  const handleDownloadIndividual = () => {
+    if (activeTab === 'daily') {
+      // Find report for target date or latest report
+      const targetRep = dailyReports.find(r => r.date === generateDate) || (dailyReports.length > 0 ? dailyReports[0] : null);
+      if (targetRep) {
+        exportIndividualDailyReport(selectedResident, targetRep);
+      } else {
+        exportIndividualDailyReport(selectedResident, { date: generateDate, durationMinutes: 0, awakeMinutes: 1440, efficiencyPct: 0, interruptions: 0, movementAvg: 0 });
+      }
+    } else {
+      if (monthlyReport) {
+        exportIndividualMonthlyReport(selectedResident, monthlyReport, currentMonthDailyReports);
+      }
+    }
+  };
+
+  // Download Handler for Facility
+  const handleDownloadFacility = () => {
+    if (activeTab === 'daily') {
+      if (facilityDaily) {
+        exportFacilityDailyReport(facilityDaily);
+      }
+    } else {
+      if (facilityMonthly) {
+        exportFacilityMonthlyReport(facilityMonthly);
+      }
+    }
+  };
+
   if (loading && residents.length === 0) {
     return <Loading fullPage />;
   }
 
   if (error && residents.length === 0) {
-    return <ErrorMessage message={error} onRetry={fetchReportsData} />;
+    return <ErrorMessage message={error} onRetry={fetchIndividualReports} />;
   }
 
   if (residents.length === 0) {
@@ -198,192 +339,766 @@ const Reports = () => {
       <PageHeader 
         category="ANALYTICS & LONGITUDINAL LOGS"
         title="Sleep Analytics & Reports" 
-        description="Audit sleep durations, movement interruptions, and longitudinal trends across all registered residents."
+        description="Audit sleep durations, awake timings, movement interruptions, and longitudinal trends across individual residents or facility-wide."
       />
 
-      {/* Selector Bar */}
-      <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
-            <User className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Resident</span>
-            <select
-              value={selectedPersonId}
-              onChange={(e) => setSelectedPersonId(e.target.value)}
-              className="font-bold text-neutral-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-xs"
-            >
-              {residents.map(r => (
-                <option key={r.id} value={r.id}>
-                  {r.name} (Room {r.room})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Tab Buttons */}
+      {/* TOP SCOPE SELECTOR: Person-Wise vs All Residents */}
+      <div className="bg-white border border-neutral-200 p-2.5 rounded-2xl shadow-2xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        {/* Scope Pills */}
         <div className="bg-neutral-100 p-1 rounded-xl border border-neutral-200/60 flex space-x-1">
           <button
-            onClick={() => setActiveTab('daily')}
-            className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
-              activeTab === 'daily'
+            onClick={() => setScope('individual')}
+            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition ${
+              scope === 'individual'
                 ? 'bg-black text-white shadow-2xs'
                 : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
-            Daily Reports
+            <User className="w-3.5 h-3.5" />
+            <span>Person-Wise Report</span>
           </button>
+
           <button
-            onClick={() => setActiveTab('monthly')}
-            className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
-              activeTab === 'monthly'
+            onClick={() => setScope('facility')}
+            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition ${
+              scope === 'facility'
                 ? 'bg-black text-white shadow-2xs'
                 : 'text-neutral-500 hover:text-neutral-900'
             }`}
           >
-            Monthly Summary
+            <Building className="w-3.5 h-3.5" />
+            <span>All Residents (Facility-Wide)</span>
+          </button>
+        </div>
+
+        {/* Sub-tab Switcher: Daily vs Monthly */}
+        <div className="flex items-center space-x-2">
+          <div className="bg-neutral-100 p-1 rounded-xl border border-neutral-200/60 flex space-x-1">
+            <button
+              onClick={() => setActiveTab('daily')}
+              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
+                activeTab === 'daily'
+                  ? 'bg-black text-white shadow-2xs'
+                  : 'text-neutral-500 hover:text-neutral-900'
+              }`}
+            >
+              Daily Reports
+            </button>
+            <button
+              onClick={() => setActiveTab('monthly')}
+              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
+                activeTab === 'monthly'
+                  ? 'bg-black text-white shadow-2xs'
+                  : 'text-neutral-500 hover:text-neutral-900'
+              }`}
+            >
+              Monthly Summary
+            </button>
+          </div>
+
+          {/* Quick Export Button in Header */}
+          <button
+            onClick={scope === 'individual' ? handleDownloadIndividual : handleDownloadFacility}
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-xl transition shadow-2xs"
+            title="Download CSV Report"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Export CSV</span>
           </button>
         </div>
       </div>
 
-      {/* Tabs panels */}
-      {activeTab === 'daily' ? (
-        <div className="space-y-6">
-          {/* Generation form */}
-          <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-            <div className="flex items-center space-x-2 pb-3 border-b border-neutral-100">
-              <FileText className="w-4 h-4 text-neutral-900" />
-              <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">Generate Daily Sleep Report</h3>
+      {/* SECONDARY SELECTOR BAR (Resident dropdown if Person-Wise, or Facility Summary Badge) */}
+      {scope === 'individual' ? (
+        <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
+              <User className="w-4 h-4" />
             </div>
-            
-            <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
-              <div className="flex-1 space-y-1 w-full">
-                <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Target Date</label>
-                <input
-                  type="date"
-                  required
-                  value={generateDate}
-                  onChange={(e) => setGenerateDate(e.target.value)}
-                  className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={generatingReport}
-                className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
+            <div>
+              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Target Resident</span>
+              <select
+                value={selectedPersonId}
+                onChange={(e) => setSelectedPersonId(e.target.value)}
+                className="font-bold text-neutral-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-sm"
               >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                <span>{generatingReport ? 'Generating...' : 'Generate Report'}</span>
-              </button>
-            </form>
-
-            {/* Banner feedbacks */}
-            {genSuccessMsg && (
-              <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
-                {genSuccessMsg}
-              </div>
-            )}
-            {genErrorMsg && (
-              <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
-                <AlertCircle className="w-4 h-4 text-neutral-900" />
-                <span>{genErrorMsg}</span>
-              </div>
-            )}
+                {residents.map(r => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} (Room {r.room || 'N/A'}, Bed {r.bed || 'N/A'})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Daily reports list */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">Historical Daily Reports</h3>
-              <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} ENTRIES</span>
-            </div>
-            {dailyReports.length === 0 ? (
-              <EmptyState 
-                title="No Reports Generated" 
-                description="Use the generator above to run reports for days that have completed sleep sessions."
-              />
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {[...dailyReports]
-                  .sort((a, b) => new Date(b.date) - new Date(a.date))
-                  .map((rep) => (
-                    <DailyReportCard key={rep.id} report={rep} />
-                  ))}
-              </div>
-            )}
+          <div className="flex items-center space-x-3 text-xs font-mono text-neutral-500">
+            <span>Room: <strong className="text-neutral-900">{selectedResident?.room || 'N/A'}</strong></span>
+            <span>•</span>
+            <span>Bed: <strong className="text-neutral-900">{selectedResident?.bed || 'N/A'}</strong></span>
+            <span>•</span>
+            <span>Guardian: <strong className="text-neutral-900">{selectedResident?.guardianName || 'N/A'}</strong></span>
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          {/* Monthly Month/Year navigation bar */}
-          <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
-            <button
-              onClick={handlePrevMonth}
-              className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
-              aria-label="Previous month"
-            >
-              <ChevronLeft className="w-4 h-4 text-neutral-700" />
-            </button>
-            <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
-              {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
-            </h3>
-            <button
-              onClick={handleNextMonth}
-              disabled={selectedYear === 2026 && selectedMonth === 8}
-              className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
-              aria-label="Next month"
-            >
-              <ChevronRight className="w-4 h-4 text-neutral-700" />
-            </button>
+        <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
+              <Building className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Scope</span>
+              <h3 className="font-bold text-neutral-900 text-sm">Facility Consolidated Sleep Overview</h3>
+            </div>
           </div>
 
-          {loadingMonthly ? (
-            <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
-              <Loading size="md" />
-            </div>
-          ) : monthlyReport && monthlyReport.daysWithSleepData > 0 ? (
+          <div className="flex items-center space-x-4 text-xs font-mono text-neutral-500">
+            <span>Total Registered Residents: <strong className="text-neutral-900 font-bold">{residents.length}</strong></span>
+            <span>•</span>
+            <span className="inline-flex items-center space-x-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-neutral-900" />
+              <span>Full Cross-Facility Audit</span>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* SCOPE 1: PERSON-WISE REPORT VIEW                             */}
+      {/* ============================================================ */}
+      {scope === 'individual' && (
+        <>
+          {activeTab === 'daily' ? (
             <div className="space-y-6">
-              {/* Monthly stats card summaries */}
-              <MonthlyReportCard report={monthlyReport} />
-
-              {/* Monthly Charts */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {/* Sleep durations chart */}
-                <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                  <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
-                    <Calendar className="w-4 h-4 text-neutral-900" />
-                    <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Duration (Hours / Day)</h4>
+              {/* Daily Report Generator Form */}
+              <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                  <div className="flex items-center space-x-2">
+                    <FileText className="w-4 h-4 text-neutral-900" />
+                    <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
+                      Generate Daily Sleep Report for {selectedResident?.name || 'Resident'}
+                    </h3>
                   </div>
-                  <SleepDurationChart 
-                    dailyReports={currentMonthDailyReports} 
-                    year={selectedYear} 
-                    month={selectedMonth} 
-                  />
+                  <button
+                    onClick={handleDownloadIndividual}
+                    className="flex items-center space-x-1.5 text-xs font-mono font-bold text-neutral-700 hover:text-black transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Report (CSV)</span>
+                  </button>
                 </div>
-
-                {/* Sleep efficiency chart */}
-                <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                  <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
-                    <BarChart2 className="w-4 h-4 text-neutral-900" />
-                    <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Efficiency Trend (%)</h4>
+                
+                <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
+                  <div className="flex-1 space-y-1 w-full">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Target Date</label>
+                    <input
+                      type="date"
+                      required
+                      value={generateDate}
+                      onChange={(e) => setGenerateDate(e.target.value)}
+                      className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
+                    />
                   </div>
-                  <SleepEfficiencyChart 
-                    dailyReports={currentMonthDailyReports} 
-                    year={selectedYear} 
-                    month={selectedMonth} 
-                  />
+                  <button
+                    type="submit"
+                    disabled={generatingReport}
+                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>{generatingReport ? 'Generating...' : 'Generate Report'}</span>
+                  </button>
+                </form>
+
+                {/* Banner Feedbacks */}
+                {genSuccessMsg && (
+                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
+                    {genSuccessMsg}
+                  </div>
+                )}
+                {genErrorMsg && (
+                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-neutral-900" />
+                    <span>{genErrorMsg}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Historical Daily Reports Grid */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
+                    Historical Daily Reports ({selectedResident?.name || 'Resident'})
+                  </h3>
+                  <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} ENTRIES</span>
                 </div>
+                {dailyReports.length === 0 ? (
+                  <EmptyState 
+                    title="No Reports Generated" 
+                    description="Use the generator above to run reports for days that have completed sleep sessions."
+                  />
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {[...dailyReports]
+                      .sort((a, b) => new Date(b.date) - new Date(a.date))
+                      .map((rep) => (
+                        <DailyReportCard 
+                          key={rep.id || rep.date} 
+                          report={rep} 
+                          onDownload={(r) => exportIndividualDailyReport(selectedResident, r)}
+                        />
+                      ))}
+                  </div>
+                )}
               </div>
             </div>
           ) : (
-            <EmptyState
-              title="No Monthly Summary"
-              description={`There are no generated daily sleep reports for ${monthNames[selectedMonth - 1]} ${selectedYear}. Make sure to generate daily sleep reports first.`}
-            />
+            <div className="space-y-6">
+              {/* Monthly Month/Year navigation bar */}
+              <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
+                <button
+                  onClick={handlePrevMonth}
+                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
+                  aria-label="Previous month"
+                >
+                  <ChevronLeft className="w-4 h-4 text-neutral-700" />
+                </button>
+                <div className="text-center">
+                  <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
+                    {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
+                  </h3>
+                  <span className="text-[11px] text-neutral-400 font-mono">
+                    {selectedResident?.name || 'Resident'}
+                  </span>
+                </div>
+                <button
+                  onClick={handleNextMonth}
+                  disabled={selectedYear === 2026 && selectedMonth === 8}
+                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
+                  aria-label="Next month"
+                >
+                  <ChevronRight className="w-4 h-4 text-neutral-700" />
+                </button>
+              </div>
+
+              {loadingMonthly ? (
+                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                  <Loading size="md" />
+                </div>
+              ) : monthlyReport && monthlyReport.daysWithSleepData > 0 ? (
+                <div className="space-y-6">
+                  {/* Monthly stats card summaries with CSV Download button */}
+                  <MonthlyReportCard 
+                    report={monthlyReport} 
+                    onDownload={() => exportIndividualMonthlyReport(selectedResident, monthlyReport, currentMonthDailyReports)}
+                  />
+
+                  {/* Monthly Charts */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    {/* Sleep durations chart */}
+                    <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                      <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
+                        <Calendar className="w-4 h-4 text-neutral-900" />
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Duration (Hours / Day)</h4>
+                      </div>
+                      <SleepDurationChart 
+                        dailyReports={currentMonthDailyReports} 
+                        year={selectedYear} 
+                        month={selectedMonth} 
+                      />
+                    </div>
+
+                    {/* Sleep efficiency chart */}
+                    <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                      <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
+                        <BarChart2 className="w-4 h-4 text-neutral-900" />
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Efficiency Trend (%)</h4>
+                      </div>
+                      <SleepEfficiencyChart 
+                        dailyReports={currentMonthDailyReports} 
+                        year={selectedYear} 
+                        month={selectedMonth} 
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No Monthly Summary"
+                  description={`There are no generated daily sleep reports for ${monthNames[selectedMonth - 1]} ${selectedYear} for ${selectedResident?.name}. Make sure to generate daily sleep reports first.`}
+                />
+              )}
+            </div>
           )}
-        </div>
+        </>
+      )}
+
+      {/* ============================================================ */}
+      {/* SCOPE 2: WHOLE FACILITY REPORT VIEW (ALL RESIDENTS)          */}
+      {/* ============================================================ */}
+      {scope === 'facility' && (
+        <>
+          {activeTab === 'daily' ? (
+            <div className="space-y-6">
+              {/* Facility Daily Generator & Date Selector */}
+              <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                  <div className="flex items-center space-x-2">
+                    <Users className="w-4 h-4 text-neutral-900" />
+                    <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
+                      Facility-Wide Daily Sleep Report
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => exportFacilityDailyReport(facilityDaily || { date: facilityDailyDate, residents: [] })}
+                    disabled={!facilityDaily}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-mono font-bold transition disabled:opacity-40"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Facility Daily (CSV)</span>
+                  </button>
+                </div>
+
+                <form onSubmit={handleGenerateFacilityDaily} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
+                  <div className="flex-1 space-y-1 w-full">
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Facility Target Date</label>
+                    <input
+                      type="date"
+                      required
+                      value={facilityDailyDate}
+                      onChange={(e) => {
+                        setFacilityDailyDate(e.target.value);
+                        fetchFacilityDaily(e.target.value);
+                      }}
+                      className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={generatingFacilityDaily}
+                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>{generatingFacilityDaily ? 'Aggregating...' : 'Generate All Reports'}</span>
+                  </button>
+                </form>
+
+                {facilityDailySuccessMsg && (
+                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
+                    {facilityDailySuccessMsg}
+                  </div>
+                )}
+                {facilityDailyErrorMsg && (
+                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-neutral-900" />
+                    <span>{facilityDailyErrorMsg}</span>
+                  </div>
+                )}
+              </div>
+
+              {loadingFacilityDaily ? (
+                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                  <Loading size="md" />
+                </div>
+              ) : facilityDaily ? (
+                <div className="space-y-6">
+                  {/* Facility Daily KPI Grid */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Residents Monitored</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Users className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {facilityDaily.monitoredResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityDaily.totalResidents}</span>
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Active on {facilityDaily.date}</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Sleep</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Moon className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {formatDuration(facilityDaily.averageSleepMinutes)}
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Across monitored beds</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Awake</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {formatDuration(facilityDaily.averageAwakeMinutes)}
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Awake duration</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Avg Efficiency</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Compass className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {Math.round(facilityDaily.averageEfficiencyPct || 0)}%
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Total Interruptions: {facilityDaily.totalInterruptions || 0}</p>
+                    </div>
+                  </div>
+
+                  {/* Consolidated Table of All Residents */}
+                  <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs overflow-hidden">
+                    <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                      <div>
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
+                          Consolidated Resident Daily Telemetry ({facilityDaily.residents?.length || 0} Residents)
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 font-mono">All registered residents monitored on {facilityDaily.date}</p>
+                      </div>
+
+                      {/* Search in table */}
+                      <div className="relative w-full sm:w-64">
+                        <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Filter resident or room..."
+                          value={tableSearch}
+                          onChange={(e) => setTableSearch(e.target.value)}
+                          className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs font-sans">
+                        <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
+                          <tr>
+                            <th className="py-3 px-4">Resident</th>
+                            <th className="py-3 px-4">Room / Bed</th>
+                            <th className="py-3 px-4">Sleep Duration</th>
+                            <th className="py-3 px-4">Awake Timing</th>
+                            <th className="py-3 px-4">Efficiency</th>
+                            <th className="py-3 px-4">Interruptions</th>
+                            <th className="py-3 px-4">Movement</th>
+                            <th className="py-3 px-4">Status</th>
+                            <th className="py-3 px-4 text-right">Export</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100 font-mono">
+                          {filteredFacilityDailyResidents.length === 0 ? (
+                            <tr>
+                              <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
+                                No residents match the current search filter.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredFacilityDailyResidents.map((res) => {
+                              const dur = res.durationMinutes || 0;
+                              const awake = res.awakeMinutes != null ? res.awakeMinutes : Math.max(0, 1440 - dur);
+                              return (
+                                <tr key={res.personId} className="hover:bg-neutral-50/80 transition">
+                                  <td className="py-3 px-4">
+                                    <div className="font-bold text-neutral-900 font-sans">{res.personName || 'Resident'}</div>
+                                    <span className="text-[10px] text-neutral-400">{res.personId}</span>
+                                  </td>
+                                  <td className="py-3 px-4 text-neutral-600">
+                                    Room {res.room || 'N/A'} • Bed {res.bed || 'N/A'}
+                                  </td>
+                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                    {res.hasData ? formatDuration(dur) : <span className="text-neutral-400 font-normal">--</span>}
+                                  </td>
+                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                    {res.hasData ? formatDuration(awake) : <span className="text-neutral-400 font-normal">--</span>}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {res.hasData ? (
+                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
+                                        {Math.round(res.efficiencyPct || 0)}%
+                                      </span>
+                                    ) : (
+                                      <span className="text-neutral-400">--</span>
+                                    )}
+                                  </td>
+                                  <td className="py-3 px-4 text-neutral-700">
+                                    {res.hasData ? (res.interruptions || 0) : '--'}
+                                  </td>
+                                  <td className="py-3 px-4 text-neutral-700">
+                                    {res.hasData && res.movementAvg !== undefined ? Number(res.movementAvg).toFixed(3) : '--'}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {res.hasData ? (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-300">
+                                        MONITORED
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-50 text-neutral-400 border border-neutral-200">
+                                        NO DATA
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    <button
+                                      onClick={() => exportIndividualDailyReport({ name: res.personName, room: res.room, bed: res.bed }, { date: facilityDaily.date, ...res })}
+                                      title="Download Resident Daily CSV"
+                                      className="p-1.5 hover:bg-neutral-200/60 text-neutral-600 hover:text-black rounded-lg transition inline-flex items-center justify-center"
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No Facility Daily Data"
+                  description="Click 'Generate All Reports' above to compute sleep telemetry for all registered residents."
+                />
+              )}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Monthly Navigator for Facility */}
+              <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
+                <button
+                  onClick={handlePrevMonth}
+                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
+                  aria-label="Previous month"
+                >
+                  <ChevronLeft className="w-4 h-4 text-neutral-700" />
+                </button>
+                <div className="text-center">
+                  <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
+                    {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
+                  </h3>
+                  <span className="text-[11px] text-neutral-400 font-mono">
+                    All Residents Consolidated Monthly Summary
+                  </span>
+                </div>
+                <button
+                  onClick={handleNextMonth}
+                  disabled={selectedYear === 2026 && selectedMonth === 8}
+                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
+                  aria-label="Next month"
+                >
+                  <ChevronRight className="w-4 h-4 text-neutral-700" />
+                </button>
+              </div>
+
+              {loadingFacilityMonthly ? (
+                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                  <Loading size="md" />
+                </div>
+              ) : facilityMonthly ? (
+                <div className="space-y-6">
+                  {/* Facility Monthly KPI Grid */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Active Monitored</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Users className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {facilityMonthly.activeResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityMonthly.totalResidents}</span>
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">With sleep logs in {facilityMonthly.monthName}</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Sleep</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Moon className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {formatDuration(facilityMonthly.averageSleepMinutes)}
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Facility-wide average</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Awake</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {formatDuration(facilityMonthly.averageAwakeMinutes)}
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Awake duration</p>
+                    </div>
+
+                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Efficiency</span>
+                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                          <Compass className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                        {Math.round(facilityMonthly.averageEfficiencyPct || 0)}%
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-mono">Mean sleep efficiency</p>
+                    </div>
+                  </div>
+
+                  {/* Consolidated Monthly Resident Table */}
+                  <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs overflow-hidden">
+                    <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                      <div>
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
+                          Consolidated Monthly Resident Summaries ({facilityMonthly.residents?.length || 0} Residents)
+                        </h4>
+                        <p className="text-[11px] text-neutral-400 font-mono">{facilityMonthly.monthName} {facilityMonthly.year}</p>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        {/* Search in table */}
+                        <div className="relative w-full sm:w-60">
+                          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            placeholder="Filter resident or room..."
+                            value={tableSearch}
+                            onChange={(e) => setTableSearch(e.target.value)}
+                            className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
+                          />
+                        </div>
+
+                        {/* Export Facility Monthly */}
+                        <button
+                          onClick={() => exportFacilityMonthlyReport(facilityMonthly)}
+                          className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-xl transition shadow-2xs flex-shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download Monthly CSV</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs font-sans">
+                        <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
+                          <tr>
+                            <th className="py-3 px-4">Resident</th>
+                            <th className="py-3 px-4">Room / Bed</th>
+                            <th className="py-3 px-4">Days Logged</th>
+                            <th className="py-3 px-4">Avg Sleep</th>
+                            <th className="py-3 px-4">Avg Awake</th>
+                            <th className="py-3 px-4">Peak / Min</th>
+                            <th className="py-3 px-4">Avg Efficiency</th>
+                            <th className="py-3 px-4">Trend</th>
+                            <th className="py-3 px-4 text-right">Export</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100 font-mono">
+                          {filteredFacilityMonthlyResidents.length === 0 ? (
+                            <tr>
+                              <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
+                                No residents match the current search filter.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredFacilityMonthlyResidents.map((res) => {
+                              const hasData = res.daysWithSleepData > 0;
+                              const isImproving = res.trend === 'IMPROVING';
+                              const isDeclining = res.trend === 'DECLINING';
+                              return (
+                                <tr key={res.personId} className="hover:bg-neutral-50/80 transition">
+                                  <td className="py-3 px-4">
+                                    <div className="font-bold text-neutral-900 font-sans">{res.personName || 'Resident'}</div>
+                                    <span className="text-[10px] text-neutral-400">{res.personId}</span>
+                                  </td>
+                                  <td className="py-3 px-4 text-neutral-600">
+                                    Room {res.room || 'N/A'} • Bed {res.bed || 'N/A'}
+                                  </td>
+                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                    {res.daysWithSleepData} days
+                                  </td>
+                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                    {hasData ? formatDuration(res.averageSleepMinutes) : <span className="text-neutral-400 font-normal">--</span>}
+                                  </td>
+                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                    {hasData ? formatDuration(res.averageAwakeMinutes) : <span className="text-neutral-400 font-normal">--</span>}
+                                  </td>
+                                  <td className="py-3 px-4 text-neutral-600 text-[11px]">
+                                    {hasData ? (
+                                      <span>{formatDuration(res.maximumSleepMinutes)} / {formatDuration(res.minimumSleepMinutes)}</span>
+                                    ) : '--'}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {hasData ? (
+                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
+                                        {Math.round(res.averageEfficiencyPct || 0)}%
+                                      </span>
+                                    ) : '--'}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {hasData ? (
+                                      <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        isImproving
+                                          ? 'bg-neutral-100 text-neutral-900 border-neutral-300'
+                                          : isDeclining
+                                          ? 'bg-neutral-50 text-neutral-600 border-neutral-200'
+                                          : 'bg-neutral-50 text-neutral-800 border-neutral-200'
+                                      }`}>
+                                        {isImproving && <TrendingUp className="w-2.5 h-2.5" />}
+                                        {isDeclining && <TrendingDown className="w-2.5 h-2.5" />}
+                                        <span>{res.trend}</span>
+                                      </span>
+                                    ) : (
+                                      <span className="text-neutral-400">NO DATA</span>
+                                    )}
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    <button
+                                      onClick={() => exportIndividualMonthlyReport(
+                                        { name: res.personName, room: res.room, bed: res.bed },
+                                        { monthName: facilityMonthly.monthName, year: facilityMonthly.year, ...res },
+                                        []
+                                      )}
+                                      title="Download Resident Monthly CSV"
+                                      className="p-1.5 hover:bg-neutral-200/60 text-neutral-600 hover:text-black rounded-lg transition inline-flex items-center justify-center"
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <EmptyState
+                  title="No Facility Monthly Data"
+                  description={`No monthly reports available for ${monthNames[selectedMonth - 1]} ${selectedYear}. Generate daily reports for residents first.`}
+                />
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

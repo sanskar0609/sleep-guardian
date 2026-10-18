@@ -64,7 +64,7 @@ const Landing = () => {
                   Sign In
                 </Link>
                 <Link
-                  to="/login"
+                  to="/register"
                   className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
                 >
                   <span>Get Started</span>
@@ -105,7 +105,7 @@ const Landing = () => {
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
-                onClick={() => navigate(user ? '/dashboard' : '/login')}
+                onClick={() => navigate(user ? '/dashboard' : '/register')}
                 className="px-7 py-3.5 bg-black hover:bg-neutral-800 text-white rounded-full text-sm font-semibold transition-all flex items-center gap-2 shadow-sm hover:translate-y-[-1px]"
               >
                 <span>Get Started</span>
@@ -365,6 +365,7 @@ const Landing = () => {
 
           <div className="flex items-center space-x-6 text-xs text-neutral-500 font-medium">
             <Link to="/login" className="hover:text-black transition-colors">Dashboard Login</Link>
+            <Link to="/register" className="hover:text-black transition-colors font-bold text-neutral-900">Create Account</Link>
             <a href="#live-monitoring" className="hover:text-black transition-colors">Surveillance</a>
             <a href="#features" className="hover:text-black transition-colors">Architecture</a>
           </div>

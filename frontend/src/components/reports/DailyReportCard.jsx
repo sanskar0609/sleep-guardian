@@ -1,9 +1,9 @@
 import React from 'react';
-import { Moon, Sun, Ban, Activity, Compass, Calendar } from 'lucide-react';
+import { Moon, Sun, Ban, Activity, Compass, Calendar, Download } from 'lucide-react';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatDate } from '../../utils/formatDate';
 
-const DailyReportCard = ({ report }) => {
+const DailyReportCard = ({ report, onDownload }) => {
   const { date, durationMinutes, interruptions, movementAvg, efficiencyPct, awakeMinutes: reportAwake } = report;
   const awakeMinutes = reportAwake != null ? reportAwake : Math.max(0, 1440 - (durationMinutes || 0));
 
@@ -17,7 +17,22 @@ const DailyReportCard = ({ report }) => {
             {formatDate(date)}
           </span>
         </div>
-        <span className="text-[10px] text-neutral-400 font-mono">{date}</span>
+        <div className="flex items-center space-x-2">
+          <span className="text-[10px] text-neutral-400 font-mono">{date}</span>
+          {onDownload && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDownload(report);
+              }}
+              title="Download Daily Report"
+              className="p-1 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-200/60 rounded-md transition"
+            >
+              <Download className="w-3 h-3" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Primary Timing Dual Bar */}

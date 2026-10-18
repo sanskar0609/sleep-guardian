@@ -122,11 +122,22 @@ const Login = () => {
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+        <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+          <span>Don't have an account?</span>
+          <button
+            type="button"
+            onClick={() => navigate('/register')}
+            className="font-bold text-neutral-900 hover:underline"
+          >
+            Create an Account →
+          </button>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-neutral-100/60 flex items-center justify-between text-xs text-neutral-400">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="hover:text-black transition-colors"
+            className="hover:text-black transition-colors text-[11px]"
           >
             ← Back to Home
           </button>

@@ -267,4 +267,33 @@ public class MonthlyReportIntegrationTests {
         mockMvc.perform(get("/api/persons/" + person.getId() + "/monthly-reports/2026/8"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void testFacilityMonthlyReportsEndpoint() throws Exception {
+        DailyReport r1 = new DailyReport(null, person.getId(), "2026-08-05", 420L, 2L, 0.20, 95.0, Instant.now(), Instant.now());
+        DailyReport r2 = new DailyReport(null, otherPerson.getId(), "2026-08-05", 480L, 1L, 0.15, 90.0, Instant.now(), Instant.now());
+        dailyReportRepository.saveAll(List.of(r1, r2));
+
+        // Caretaker One only sees Person A
+        mockMvc.perform(get("/api/reports/monthly")
+                        .param("year", "2026")
+                        .param("month", "8")
+                        .header("Authorization", "Bearer " + caretakerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.data.totalResidents", is(1)))
+                .andExpect(jsonPath("$.data.activeResidents", is(1)))
+                .andExpect(jsonPath("$.data.averageSleepMinutes", is(420.0)));
+
+        // Admin sees both Person A and Person B
+        mockMvc.perform(get("/api/reports/monthly")
+                        .param("year", "2026")
+                        .param("month", "8")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.data.totalResidents", is(2)))
+                .andExpect(jsonPath("$.data.activeResidents", is(2)))
+                .andExpect(jsonPath("$.data.averageSleepMinutes", is(450.0))); // (420 + 480) / 2
+    }
 }

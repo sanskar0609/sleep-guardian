@@ -46,4 +46,34 @@ public class EmailService {
             log.error("Failed to send email alert: {}", e.getMessage());
         }
     }
+
+    @Async
+    public void sendRegistrationOtp(String targetEmail, String otp, String name, String accountEmail, String role) {
+        log.info("Sending registration verification OTP to destination: {}", targetEmail);
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(senderEmail);
+            message.setTo(targetEmail);
+            message.setSubject("[SleepGuardian] Account Verification Code: " + otp);
+            message.setText(String.format(
+                    "Hello %s,\n\n" +
+                    "A request has been initiated to create a SleepGuardian account with the following details:\n\n" +
+                    "• Full Name / Username: %s\n" +
+                    "• Account Email: %s\n" +
+                    "• Requested Authority / Role: %s\n\n" +
+                    "Your One-Time Password (OTP) for account verification is:\n" +
+                    "=========================================\n" +
+                    "               %s\n" +
+                    "=========================================\n\n" +
+                    "This verification code will expire in 10 minutes.\n" +
+                    "If you did not request this registration, please disregard this email.\n\n" +
+                    "— SleepGuardian Security Team",
+                    name, name, accountEmail, role, otp
+            ));
+            emailSender.send(message);
+            log.info("Successfully sent registration OTP email to {}", targetEmail);
+        } catch (Exception e) {
+            log.error("Failed to send registration OTP email to {}: {}. Note: OTP [{}] is recorded in server log.", targetEmail, e.getMessage(), otp);
+        }
+    }
 }

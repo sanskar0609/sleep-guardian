@@ -1,6 +1,7 @@
 package com.sleepguardian.controller;
 
 import com.sleepguardian.dto.ApiResponse;
+import com.sleepguardian.dto.FacilityMonthlyReportResponse;
 import com.sleepguardian.dto.MonthlyReportResponse;
 import com.sleepguardian.service.MonthlyReportService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,14 @@ public class MonthlyReportController {
 
     @Autowired
     private MonthlyReportService monthlyReportService;
+
+    @GetMapping("/reports/monthly")
+    public ResponseEntity<ApiResponse<FacilityMonthlyReportResponse>> getFacilityMonthlySummary(
+            @RequestParam int year,
+            @RequestParam int month) {
+        FacilityMonthlyReportResponse response = monthlyReportService.getFacilityMonthlySummary(year, month);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Facility monthly report summary retrieved successfully", response));
+    }
 
     @GetMapping("/persons/{personId}/monthly-reports")
     public ResponseEntity<ApiResponse<MonthlyReportResponse>> getMonthlySummary(

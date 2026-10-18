@@ -10,11 +10,12 @@ import {
   Compass, 
   TrendingUp, 
   TrendingDown, 
-  AlertCircle 
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { formatDuration } from '../../utils/formatDuration';
 
-const MonthlyReportCard = ({ report }) => {
+const MonthlyReportCard = ({ report, onDownload }) => {
   const {
     averageSleepMinutes = 0,
     maximumSleepMinutes = 0,
@@ -114,9 +115,21 @@ const MonthlyReportCard = ({ report }) => {
             <p className="text-[11px] text-neutral-400 font-mono">Calculated from 30-day sleep duration stability</p>
           </div>
         </div>
-        <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1 rounded-lg uppercase">
-          {trendConfig.label}
-        </span>
+        <div className="flex items-center space-x-2">
+          <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1 rounded-lg uppercase">
+            {trendConfig.label}
+          </span>
+          {onDownload && (
+            <button
+              type="button"
+              onClick={onDownload}
+              className="flex items-center space-x-1 px-3 py-1 bg-black hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-lg transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export CSV</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Grid items */}

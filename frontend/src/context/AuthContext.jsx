@@ -70,6 +70,37 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const register = async (name, email, password, role, otp) => {
+    setLoading(true);
+    try {
+      const res = await authApi.register(name, email, password, role, otp);
+      if (res.success && res.data) {
+        const { token: jwtToken, user: userData } = res.data;
+        const { role: userRole, email: userEmail, name: userName } = userData || {};
+
+        if (jwtToken) {
+          localStorage.setItem('sg_token', jwtToken);
+          localStorage.setItem('sg_role', userRole);
+          localStorage.setItem('sg_user', JSON.stringify({ email: userEmail, name: userName }));
+
+          setToken(jwtToken);
+          setRole(userRole);
+          setUser({ email: userEmail, name: userName });
+        }
+        return { success: true, message: res.message, data: res.data };
+      }
+      return { success: false, message: res.message || 'Registration failed' };
+    } catch (err) {
+      let errMsg = 'Unable to complete registration.';
+      if (err.response) {
+        errMsg = err.response.data?.message || errMsg;
+      }
+      return { success: false, message: errMsg };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('sg_token');
     localStorage.removeItem('sg_user');
@@ -85,6 +116,7 @@ export const AuthProvider = ({ children }) => {
     role,
     loading,
     login,
+    register,
     logout,
     isAuthenticated: !!token,
   };
