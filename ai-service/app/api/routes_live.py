@@ -182,24 +182,37 @@ async def live_camera_status(camera_id: str = "android"):
 
         # 1. Read real-time track sleep states from the running worker
         if hasattr(worker, "sleep_detector") and worker.sleep_detector:
-            # Check for any sleeping track
-            is_sleeping = False
-            for trk_id, st in worker.sleep_detector.track_states.items():
-                if st in ["SLEEPING", "POSSIBLY_SLEEPING"]:
-                    is_sleeping = True
-                    sleep_state = "SLEEPING"
-                    sleep_duration = int(worker.sleep_detector.get_sleep_duration(trk_id))
-                    awake_duration = int(worker.sleep_detector.last_awake_durations.get(trk_id, 0))
-                    break
+            # Only consider tracks that were updated very recently. A track that has
+            # disappeared (ByteTrack ID switch / person left frame) must not keep the
+            # global sleep timer running.
+            import time as _time
+            now_ts = _time.time()
+            last_updates = getattr(worker.sleep_detector, "last_update_timestamps", {})
+            active_states = {
+                tid: st for tid, st in worker.sleep_detector.track_states.items()
+                if now_ts - last_updates.get(tid, 0.0) <= 5.0
+            }
+
+            # Prefer the most recently updated sleeping track
+            sleeping_tracks = [
+                tid for tid, st in active_states.items()
+                if st in ["SLEEPING", "POSSIBLY_SLEEPING"]
+            ]
+            is_sleeping = bool(sleeping_tracks)
+            if is_sleeping:
+                trk_id = max(sleeping_tracks, key=lambda t: last_updates.get(t, 0.0))
+                sleep_state = "SLEEPING"
+                sleep_duration = int(worker.sleep_detector.get_sleep_duration(trk_id))
+                awake_duration = int(worker.sleep_detector.last_awake_durations.get(trk_id, 0))
 
             if not is_sleeping:
-                # Active awake track
+                # Active awake track (most recent)
                 sleep_state = "AWAKE"
-                for trk_id, st in worker.sleep_detector.track_states.items():
-                    if st == "AWAKE":
-                        awake_duration = int(worker.sleep_detector.get_awake_duration(trk_id))
-                        sleep_duration = int(worker.sleep_detector.last_sleep_durations.get(trk_id, 0))
-                        break
+                awake_tracks = [tid for tid, st in active_states.items() if st == "AWAKE"]
+                if awake_tracks:
+                    trk_id = max(awake_tracks, key=lambda t: last_updates.get(t, 0.0))
+                    awake_duration = int(worker.sleep_detector.get_awake_duration(trk_id))
+                    sleep_duration = int(worker.sleep_detector.last_sleep_durations.get(trk_id, 0))
 
             # Find detected resident name and canonical ID
             for trk_id, raw_name in worker.track_identities.items():

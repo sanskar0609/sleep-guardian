@@ -18,9 +18,9 @@ class WeaponDetector:
         results = self.model.track(frame_img, tracker="bytetrack.yaml", persist=True, conf=0.25, iou=0.45, verbose=False)
         
         objects = []
-        if len(results) > 0 and results[0].boxes and results[0].boxes.id is not None:
+        if len(results) > 0 and results[0].boxes and len(results[0].boxes) > 0:
             boxes = results[0].boxes
-            track_ids = boxes.id.int().cpu().tolist()
+            track_ids = boxes.id.int().cpu().tolist() if boxes.id is not None else list(range(1, len(boxes) + 1))
             confidences = boxes.conf.cpu().tolist()
             class_ids = boxes.cls.int().cpu().tolist()
             xyxys = boxes.xyxy.cpu().tolist()

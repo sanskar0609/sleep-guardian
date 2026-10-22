@@ -62,6 +62,9 @@ class SleepRuleEngine:
         # track_id -> last calculated movement score
         self.last_movement_scores: Dict[int, float] = {}
 
+        # track_id -> timestamp of the last frame this track was updated
+        self.last_update_timestamps: Dict[int, float] = {}
+
     def update(
         self,
         track_id: int,
@@ -132,7 +135,7 @@ class SleepRuleEngine:
         if midpoint:
             history = self.track_positions[track_id]
             history.append((current_time, midpoint[0], midpoint[1]))
-            movement_score = self._calculate_movement(history, current_time)
+            movement_score = self._calculate_movement(history, current_time, crop_height)
         self.last_movement_scores[track_id] = movement_score
 
         # 3. Rule Evaluation
@@ -188,6 +191,7 @@ class SleepRuleEngine:
                     self.sleep_start_timestamps.pop(track_id, None)
 
         self.track_states[track_id] = new_state
+        self.last_update_timestamps[track_id] = current_time
 
         # Emit events on transitions
         if new_state == SleepState.SLEEPING and previous_state != SleepState.SLEEPING:
@@ -237,6 +241,38 @@ class SleepRuleEngine:
 
         return new_state, event
 
+    def prune_stale_tracks(self, current_time: Optional[float] = None, max_age_seconds: float = 5.0) -> List[int]:
+        """
+        Removes track state that has not been updated for `max_age_seconds`.
+
+        Without this, when ByteTrack assigns a new ID to a person (or a looping video
+        restarts), the previous track stays frozen in SLEEPING forever and its sleep
+        timer keeps increasing even though the person is now awake. Returns the pruned IDs.
+        """
+        if current_time is None:
+            current_time = time.time()
+
+        stale = [
+            tid for tid, ts in self.last_update_timestamps.items()
+            if current_time - ts > max_age_seconds
+        ]
+
+        for tid in stale:
+            self.track_states.pop(tid, None)
+            self.track_positions.pop(tid, None)
+            self.sleep_start_timestamps.pop(tid, None)
+            self.sleep_confirmed_timestamps.pop(tid, None)
+            self.last_sleep_condition_met_timestamps.pop(tid, None)
+            self.wake_attempt_timestamps.pop(tid, None)
+            self.awake_start_timestamps.pop(tid, None)
+            self.last_movement_scores.pop(tid, None)
+            self.last_update_timestamps.pop(tid, None)
+            # Keep last_sleep_durations / last_awake_durations for reporting continuity
+
+        if stale:
+            logger.debug(f"Pruned {len(stale)} stale sleep track(s): {stale}")
+        return stale
+
     def get_sleep_duration(self, track_id: int, current_time: Optional[float] = None) -> float:
         if current_time is None:
             current_time = time.time()
@@ -257,29 +293,45 @@ class SleepRuleEngine:
                 return max(0.0, current_time - start_ts)
         return float(self.last_awake_durations.get(track_id, 0.0))
 
-    def _calculate_movement(self, history: deque, current_time: float) -> float:
+    def _calculate_movement(self, history: deque, current_time: float, scale: float = 1.0) -> float:
         """
-        Calculates the average distance moved per second over a 10-second rolling window.
-        Distances are in pixel units of the cropped bounding box.
+        Calculates the average distance moved per second over a 10-second rolling window,
+        normalised by the person's height (crop height) so the score is independent of
+        how large the person appears in frame.
+
+        Returns units of "person-heights per second". A causal median filter is applied
+        to suppress per-frame pose-estimation jitter which otherwise swamps true motion.
         """
-        if len(history) < 2:
+        if len(history) < 3:
             return 0.0
 
         # Filter points within a 10-second rolling window
         rolling_window_sec = 10.0
         valid_points = [pt for pt in history if current_time - pt[0] <= rolling_window_sec]
 
-        if len(valid_points) < 2:
+        if len(valid_points) < 3:
             return 0.0
+
+        # Causal median smoothing (window <= 5) over each axis to reject landmark jitter
+        win = min(5, len(valid_points))
+        xs = [p[1] for p in valid_points]
+        ys = [p[2] for p in valid_points]
+        sm_x, sm_y = [], []
+        for i in range(len(valid_points)):
+            lo = max(0, i - win + 1)
+            sx = sorted(xs[lo:i + 1])
+            sy = sorted(ys[lo:i + 1])
+            sm_x.append(sx[len(sx) // 2])
+            sm_y.append(sy[len(sy) // 2])
 
         total_distance = 0.0
         for i in range(1, len(valid_points)):
-            dx = valid_points[i][1] - valid_points[i-1][1]
-            dy = valid_points[i][2] - valid_points[i-1][2]
+            dx = sm_x[i] - sm_x[i-1]
+            dy = sm_y[i] - sm_y[i-1]
             total_distance += math.sqrt(dx*dx + dy*dy)
 
-        # Normalize by window duration
+        # Normalize by window duration and person height
         dt = valid_points[-1][0] - valid_points[0][0]
         if dt > 0.0:
-            return total_distance / dt
+            return total_distance / dt / max(1.0, float(scale))
         return 0.0

@@ -511,6 +511,20 @@ class CameraWorker:
                 # 6. Movement detection
                 self._calculate_and_emit_movement(track_id, person_id, x1, y1, x2, y2)
 
+        # Prune tracks that have not been seen recently. This prevents a ghost track
+        # (left behind after a ByteTrack ID switch or a looping video) from staying in
+        # SLEEPING forever and inflating the global sleep timer while the live person
+        # is shown as AWAKE.
+        removed = self.sleep_detector.prune_stale_tracks(time.time(), max_age_seconds=5.0)
+        for tid in removed:
+            self.track_sleep_states.pop(tid, None)
+            self.track_identities.pop(tid, None)
+            self.track_names.pop(tid, None)
+            self.track_last_recognition_frame.pop(tid, None)
+            self.track_midpoint_history.pop(tid, None)
+            self.last_movement_emitted.pop(tid, None)
+            self.emitted_unknown_tracks.discard(tid)
+
         # Draw overlays on live frame for visual feedback
         self._draw_detections(frame, detections_result)
 
@@ -690,14 +704,8 @@ class CameraWorker:
                 except Exception as ex:
                     logger.error(f"Error in shout detection: {ex}")
         else:
-            # Simulation fallback: trigger a shout event every 300 frames if a person is tracked in the room.
-            if self.frames_processed > 0 and self.frames_processed % 300 == 0:
-                try:
-                    track_people = list(self.track_identities.values())
-                    person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
-                    self._emit_shout_event(person_id, 0.85)
-                except Exception as ex:
-                    logger.error(f"Error in shout simulator: {ex}")
+            # No audio data available in video stream or file; keep silent (do not inject simulated alerts)
+            pass
 
     def _emit_fall_event(self, person_id: Optional[str], confidence: float) -> None:
         resolved_name = NameResolver.get_person_name(person_id)

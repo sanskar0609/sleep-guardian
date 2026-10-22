@@ -205,6 +205,11 @@ class VideoProcessor:
                             if event:
                                 logger.info(f"Sleep/Wake event triggered: {event}")
 
+                    removed = self.sleep_detector.prune_stale_tracks(time.time(), max_age_seconds=5.0)
+                    for tid in removed:
+                        self.track_sleep_states.pop(tid, None)
+                        self.track_identities.pop(tid, None)
+
                     self._draw_detections(frame, detections_result)
 
                 # Run face recognition periodically for tracked persons to optimize CPU load
@@ -540,14 +545,8 @@ class VideoProcessor:
                 except Exception as ex:
                     logger.error(f"Error in shout detection: {ex}")
         else:
-            # Simulation fallback: trigger a shout event every 300 frames if a person is tracked in the room.
-            if frame_count > 0 and frame_count % 300 == 0:
-                try:
-                    track_people = list(self.track_identities.values())
-                    person_id = track_people[0] if (len(track_people) > 0 and track_people[0] != "Unknown") else None
-                    self._emit_shout_event(person_id, 0.85)
-                except Exception as ex:
-                    logger.error(f"Error in shout simulator: {ex}")
+            # No audio data available in video stream or file; keep silent (do not inject simulated alerts)
+            pass
 
     def _emit_fall_event(self, person_id: Optional[str], confidence: float) -> None:
         from datetime import datetime

@@ -2,7 +2,7 @@ import time
 from typing import List, Dict
 
 class TemporalTracker:
-    def __init__(self, confidence_threshold=0.25, confirmation_frames=3, max_missing_frames=2, alert_cooldown_seconds=10.0):
+    def __init__(self, confidence_threshold=0.20, confirmation_frames=1, max_missing_frames=2, alert_cooldown_seconds=5.0):
         self.conf_thresh = confidence_threshold
         self.conf_frames = confirmation_frames
         self.max_missing = max_missing_frames
