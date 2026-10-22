@@ -203,7 +203,9 @@ async def live_camera_status(camera_id: str = "android"):
                 trk_id = max(sleeping_tracks, key=lambda t: last_updates.get(t, 0.0))
                 sleep_state = "SLEEPING"
                 sleep_duration = int(worker.sleep_detector.get_sleep_duration(trk_id))
-                awake_duration = int(worker.sleep_detector.last_awake_durations.get(trk_id, 0))
+                # Preserve the awake time accumulated before sleep onset (live during
+                # POSSIBLY_SLEEPING, frozen once SLEEPING is confirmed).
+                awake_duration = int(worker.sleep_detector.get_awake_duration(trk_id))
 
             if not is_sleeping:
                 # Active awake track (most recent)

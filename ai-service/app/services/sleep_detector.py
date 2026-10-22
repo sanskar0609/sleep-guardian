@@ -178,6 +178,13 @@ class SleepRuleEngine:
                     new_state = SleepState.SLEEPING
                     self.sleep_confirmed_timestamps[track_id] = self.sleep_start_timestamps[track_id]
                 else:
+                    # Snapshot the awake time the moment sleep conditions are first met,
+                    # so the "awake" counter freezes here instead of resetting to 0 once
+                    # sleep is confirmed.
+                    if previous_state == SleepState.AWAKE:
+                        start_ts = self.awake_start_timestamps.get(track_id)
+                        if start_ts is not None:
+                            self.last_awake_durations[track_id] = max(0.0, current_time - start_ts)
                     new_state = SleepState.POSSIBLY_SLEEPING
             else:
                 # Check debounce time to prevent flickering out of possibly sleeping state
@@ -189,6 +196,11 @@ class SleepRuleEngine:
                 else:
                     new_state = SleepState.AWAKE
                     self.sleep_start_timestamps.pop(track_id, None)
+                    if previous_state == SleepState.POSSIBLY_SLEEPING:
+                        # Sleep was never confirmed; resume the awake clock from the
+                        # snapshot so it continues counting without a jump or reset.
+                        snapshot = self.last_awake_durations.get(track_id, 0.0)
+                        self.awake_start_timestamps[track_id] = current_time - snapshot
 
         self.track_states[track_id] = new_state
         self.last_update_timestamps[track_id] = current_time
@@ -197,7 +209,10 @@ class SleepRuleEngine:
         if new_state == SleepState.SLEEPING and previous_state != SleepState.SLEEPING:
             # Transition to SLEEPING -> sleep-start
             if track_id in self.awake_start_timestamps:
-                self.last_awake_durations[track_id] = max(0.0, current_time - self.awake_start_timestamps[track_id])
+                # If sleep went through POSSIBLY_SLEEPING, the awake duration was
+                # already snapshotted at that moment; don't overwrite it here.
+                if previous_state == SleepState.AWAKE:
+                    self.last_awake_durations[track_id] = max(0.0, current_time - self.awake_start_timestamps[track_id])
                 self.awake_start_timestamps.pop(track_id, None)
 
             iso_timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(current_time))
@@ -286,10 +301,13 @@ class SleepRuleEngine:
     def get_awake_duration(self, track_id: int, current_time: Optional[float] = None) -> float:
         if current_time is None:
             current_time = time.time()
+        # While genuinely AWAKE, report the live accumulated time. Once sleep
+        # conditions are first met (POSSIBLY_SLEEPING) the duration is snapshotted
+        # and stays frozen, so the awake counter persists instead of resetting to 0.
         st = self.track_states.get(track_id)
         if st == SleepState.AWAKE:
             start_ts = self.awake_start_timestamps.get(track_id)
-            if start_ts:
+            if start_ts is not None:
                 return max(0.0, current_time - start_ts)
         return float(self.last_awake_durations.get(track_id, 0.0))
 
