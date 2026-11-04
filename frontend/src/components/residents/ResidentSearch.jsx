@@ -1,7 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
 
 const ResidentSearch = ({ value, onChange }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="relative flex-1 min-w-[220px]">
       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -11,7 +14,7 @@ const ResidentSearch = ({ value, onChange }) => {
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search resident, room, bed, ID..."
+        placeholder={t('residents.searchPlaceholder')}
         className="block w-full pl-10 pr-9 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black transition"
       />
       {value && (

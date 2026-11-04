@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { reportApi } from '../api/reportApi';
 import { personApi } from '../api/personApi';
 import PageHeader from '../components/layout/PageHeader';
@@ -41,6 +42,7 @@ import {
 } from 'lucide-react';
 
 const Reports = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -108,12 +110,12 @@ const Reports = () => {
         }
       } catch (err) {
         console.error('Error fetching persons in reports:', err);
-        setError('Failed to load residents for selection.');
+        setError(t('common.error'));
         setLoading(false);
       }
     };
     fetchResidents();
-  }, []);
+  }, [t]);
 
   // Fetch individual reports when resident or month changes
   const fetchIndividualReports = useCallback(async () => {
@@ -136,11 +138,11 @@ const Reports = () => {
       }
     } catch (err) {
       console.error('Error fetching individual reports:', err);
-      setError('Failed to load sleep reports.');
+      setError(t('common.error'));
     } finally {
       setLoading(false);
     }
-  }, [selectedPersonId, selectedYear, selectedMonth]);
+  }, [selectedPersonId, selectedYear, selectedMonth, t]);
 
   useEffect(() => {
     if (scope === 'individual' && selectedPersonId) {
@@ -157,11 +159,11 @@ const Reports = () => {
       setFacilityDaily(res.data || null);
     } catch (err) {
       console.error('Error fetching facility daily report:', err);
-      setFacilityDailyErrorMsg('Failed to load facility daily report.');
+      setFacilityDailyErrorMsg(t('common.error'));
     } finally {
       setLoadingFacilityDaily(false);
     }
-  }, []);
+  }, [t]);
 
   // Fetch Facility Monthly Report
   const fetchFacilityMonthly = useCallback(async (year, month) => {
@@ -199,12 +201,12 @@ const Reports = () => {
 
     try {
       await reportApi.generateDailyReport(selectedPersonId, generateDate);
-      setGenSuccessMsg(`Successfully generated daily report for ${generateDate}!`);
+      setGenSuccessMsg(t('common.saved'));
       const dailyRes = await reportApi.getDailyReports(selectedPersonId);
       setDailyReports(dailyRes.data || []);
     } catch (err) {
       console.error('Error generating report:', err);
-      setGenErrorMsg(err.response?.data?.message || 'Failed to generate report. Make sure sleep sessions exist.');
+      setGenErrorMsg(err.response?.data?.message || t('common.error'));
     } finally {
       setGeneratingReport(false);
     }
@@ -222,10 +224,10 @@ const Reports = () => {
     try {
       const res = await reportApi.generateFacilityDailyReport(facilityDailyDate);
       setFacilityDaily(res.data || null);
-      setFacilityDailySuccessMsg(`Successfully generated facility reports for all residents on ${facilityDailyDate}!`);
+      setFacilityDailySuccessMsg(t('common.saved'));
     } catch (err) {
       console.error('Error generating facility daily reports:', err);
-      setFacilityDailyErrorMsg('Failed to generate facility reports. Make sure sleep sessions exist.');
+      setFacilityDailyErrorMsg(t('common.error'));
     } finally {
       setGeneratingFacilityDaily(false);
     }
@@ -259,10 +261,8 @@ const Reports = () => {
     });
   }, [dailyReports, selectedYear, selectedMonth]);
 
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  // Localized month name
+  const localizedMonthName = t(`reports.months.${selectedMonth}`);
 
   // Filtered resident list in facility tables
   const filteredFacilityDailyResidents = useMemo(() => {
@@ -290,7 +290,6 @@ const Reports = () => {
   // Download Handler for Individual
   const handleDownloadIndividual = () => {
     if (activeTab === 'daily') {
-      // Find report for target date or latest report
       const targetRep = dailyReports.find(r => r.date === generateDate) || (dailyReports.length > 0 ? dailyReports[0] : null);
       if (targetRep) {
         exportIndividualDailyReport(selectedResident, targetRep);
@@ -328,8 +327,8 @@ const Reports = () => {
   if (residents.length === 0) {
     return (
       <EmptyState 
-        title="No Residents Available" 
-        description="Daily and monthly sleep reports are only available for registered residents. Add a resident first."
+        title={t('reports.noReports')} 
+        description={t('reports.noReportsDesc')}
       />
     );
   }
@@ -337,9 +336,9 @@ const Reports = () => {
   return (
     <div className="space-y-6 font-sans">
       <PageHeader 
-        category="ANALYTICS & LONGITUDINAL LOGS"
-        title="Sleep Analytics & Reports" 
-        description="Audit sleep durations, awake timings, movement interruptions, and longitudinal trends across individual residents or facility-wide."
+        category={t('reports.category')}
+        title={t('reports.title')} 
+        description={t('reports.subtitle')}
       />
 
       {/* TOP SCOPE SELECTOR: Person-Wise vs All Residents */}
@@ -355,7 +354,7 @@ const Reports = () => {
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>Person-Wise Report</span>
+            <span>{t('reports.personWise')}</span>
           </button>
 
           <button
@@ -367,7 +366,7 @@ const Reports = () => {
             }`}
           >
             <Building className="w-3.5 h-3.5" />
-            <span>All Residents (Facility-Wide)</span>
+            <span>{t('reports.facilityWide')}</span>
           </button>
         </div>
 
@@ -382,7 +381,7 @@ const Reports = () => {
                   : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
-              Daily Reports
+              {t('reports.dailyAudit')}
             </button>
             <button
               onClick={() => setActiveTab('monthly')}
@@ -392,7 +391,7 @@ const Reports = () => {
                   : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
-              Monthly Summary
+              {t('reports.monthlySummary')}
             </button>
           </div>
 
@@ -403,7 +402,7 @@ const Reports = () => {
             title="Download CSV Report"
           >
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span className="hidden sm:inline">{t('common.export')} CSV</span>
           </button>
         </div>
       </div>
@@ -416,7 +415,7 @@ const Reports = () => {
               <User className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Target Resident</span>
+              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">{t('reports.selectResident')}</span>
               <select
                 value={selectedPersonId}
                 onChange={(e) => setSelectedPersonId(e.target.value)}
@@ -424,7 +423,7 @@ const Reports = () => {
               >
                 {residents.map(r => (
                   <option key={r.id} value={r.id}>
-                    {r.name} (Room {r.room || 'N/A'}, Bed {r.bed || 'N/A'})
+                    {r.name} ({t('dashboard.room')} {r.room || 'N/A'}, {t('dashboard.bed')} {r.bed || 'N/A'})
                   </option>
                 ))}
               </select>
@@ -432,11 +431,11 @@ const Reports = () => {
           </div>
 
           <div className="flex items-center space-x-3 text-xs font-mono text-neutral-500">
-            <span>Room: <strong className="text-neutral-900">{selectedResident?.room || 'N/A'}</strong></span>
+            <span>{t('dashboard.room')}: <strong className="text-neutral-900">{selectedResident?.room || 'N/A'}</strong></span>
             <span>•</span>
-            <span>Bed: <strong className="text-neutral-900">{selectedResident?.bed || 'N/A'}</strong></span>
+            <span>{t('dashboard.bed')}: <strong className="text-neutral-900">{selectedResident?.bed || 'N/A'}</strong></span>
             <span>•</span>
-            <span>Guardian: <strong className="text-neutral-900">{selectedResident?.guardianName || 'N/A'}</strong></span>
+            <span>{t('residentDetails.guardian')}: <strong className="text-neutral-900">{selectedResident?.guardianName || 'N/A'}</strong></span>
           </div>
         </div>
       ) : (
@@ -446,17 +445,17 @@ const Reports = () => {
               <Building className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">Scope</span>
-              <h3 className="font-bold text-neutral-900 text-sm">Facility Consolidated Sleep Overview</h3>
+              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">{t('reports.facilityWide')}</span>
+              <h3 className="font-bold text-neutral-900 text-sm">{t('reports.title')}</h3>
             </div>
           </div>
 
           <div className="flex items-center space-x-4 text-xs font-mono text-neutral-500">
-            <span>Total Registered Residents: <strong className="text-neutral-900 font-bold">{residents.length}</strong></span>
+            <span>{t('reports.facilityMetrics.totalResidents')}: <strong className="text-neutral-900 font-bold">{residents.length}</strong></span>
             <span>•</span>
             <span className="inline-flex items-center space-x-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-neutral-900" />
-              <span>Full Cross-Facility Audit</span>
+              <span>{t('common.verified')}</span>
             </span>
           </div>
         </div>
@@ -475,7 +474,7 @@ const Reports = () => {
                   <div className="flex items-center space-x-2">
                     <FileText className="w-4 h-4 text-neutral-900" />
                     <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
-                      Generate Daily Sleep Report for {selectedResident?.name || 'Resident'}
+                      {t('reports.generateDailyReport')}: {selectedResident?.name || 'Resident'}
                     </h3>
                   </div>
                   <button
@@ -483,13 +482,13 @@ const Reports = () => {
                     className="flex items-center space-x-1.5 text-xs font-mono font-bold text-neutral-700 hover:text-black transition"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download Report (CSV)</span>
+                    <span>{t('reports.downloadDailyReport')}</span>
                   </button>
                 </div>
                 
                 <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
                   <div className="flex-1 space-y-1 w-full">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Target Date</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('reports.reportDate')}</label>
                     <input
                       type="date"
                       required
@@ -504,7 +503,7 @@ const Reports = () => {
                     className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
-                    <span>{generatingReport ? 'Generating...' : 'Generate Report'}</span>
+                    <span>{generatingReport ? t('reports.generating') : t('reports.generateDailyReport')}</span>
                   </button>
                 </form>
 
@@ -526,14 +525,14 @@ const Reports = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
-                    Historical Daily Reports ({selectedResident?.name || 'Resident'})
+                    {t('reports.dailyAudit')} ({selectedResident?.name || 'Resident'})
                   </h3>
-                  <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} ENTRIES</span>
+                  <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} {t('common.verified')}</span>
                 </div>
                 {dailyReports.length === 0 ? (
                   <EmptyState 
-                    title="No Reports Generated" 
-                    description="Use the generator above to run reports for days that have completed sleep sessions."
+                    title={t('reports.noReports')} 
+                    description={t('reports.noReportsDesc')}
                   />
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -563,7 +562,7 @@ const Reports = () => {
                 </button>
                 <div className="text-center">
                   <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
-                    {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
+                    {localizedMonthName.toUpperCase()} {selectedYear}
                   </h3>
                   <span className="text-[11px] text-neutral-400 font-mono">
                     {selectedResident?.name || 'Resident'}
@@ -597,7 +596,7 @@ const Reports = () => {
                     <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
                       <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
                         <Calendar className="w-4 h-4 text-neutral-900" />
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Duration (Hours / Day)</h4>
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">{t('reports.durationChartTitle')}</h4>
                       </div>
                       <SleepDurationChart 
                         dailyReports={currentMonthDailyReports} 
@@ -610,7 +609,7 @@ const Reports = () => {
                     <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
                       <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
                         <BarChart2 className="w-4 h-4 text-neutral-900" />
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">Sleep Efficiency Trend (%)</h4>
+                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">{t('reports.efficiencyChartTitle')}</h4>
                       </div>
                       <SleepEfficiencyChart 
                         dailyReports={currentMonthDailyReports} 
@@ -622,8 +621,8 @@ const Reports = () => {
                 </div>
               ) : (
                 <EmptyState
-                  title="No Monthly Summary"
-                  description={`There are no generated daily sleep reports for ${monthNames[selectedMonth - 1]} ${selectedYear} for ${selectedResident?.name}. Make sure to generate daily sleep reports first.`}
+                  title={t('reports.noReports')}
+                  description={t('reports.noReportsDesc')}
                 />
               )}
             </div>
@@ -644,7 +643,7 @@ const Reports = () => {
                   <div className="flex items-center space-x-2">
                     <Users className="w-4 h-4 text-neutral-900" />
                     <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
-                      Facility-Wide Daily Sleep Report
+                      {t('reports.downloadFacilityDaily')}
                     </h3>
                   </div>
                   <button
@@ -653,13 +652,13 @@ const Reports = () => {
                     className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-mono font-bold transition disabled:opacity-40"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download Facility Daily (CSV)</span>
+                    <span>{t('reports.downloadFacilityDaily')}</span>
                   </button>
                 </div>
 
                 <form onSubmit={handleGenerateFacilityDaily} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
                   <div className="flex-1 space-y-1 w-full">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Facility Target Date</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('reports.facilityDailyDate')}</label>
                     <input
                       type="date"
                       required
@@ -677,7 +676,7 @@ const Reports = () => {
                     className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
-                    <span>{generatingFacilityDaily ? 'Aggregating...' : 'Generate All Reports'}</span>
+                    <span>{generatingFacilityDaily ? t('reports.generating') : t('reports.generateFacilityDaily')}</span>
                   </button>
                 </form>
 
@@ -704,7 +703,7 @@ const Reports = () => {
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Residents Monitored</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Users className="w-3.5 h-3.5" />
                         </div>
@@ -712,38 +711,38 @@ const Reports = () => {
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
                         {facilityDaily.monitoredResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityDaily.totalResidents}</span>
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Active on {facilityDaily.date}</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.dailyAudit')}: {facilityDaily.date}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Sleep</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Moon className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {formatDuration(facilityDaily.averageSleepMinutes)}
+                        {formatDuration(facilityDaily.averageSleepMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Across monitored beds</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageSleep')}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Awake</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Sun className="w-3.5 h-3.5 text-amber-600" />
                         </div>
                       </div>
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {formatDuration(facilityDaily.averageAwakeMinutes)}
+                        {formatDuration(facilityDaily.averageAwakeMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Awake duration</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageAwake')}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Avg Efficiency</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Compass className="w-3.5 h-3.5" />
                         </div>
@@ -751,7 +750,7 @@ const Reports = () => {
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
                         {Math.round(facilityDaily.averageEfficiencyPct || 0)}%
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Total Interruptions: {facilityDaily.totalInterruptions || 0}</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.interruptions')}: {facilityDaily.totalInterruptions || 0}</p>
                     </div>
                   </div>
 
@@ -760,9 +759,9 @@ const Reports = () => {
                     <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                       <div>
                         <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
-                          Consolidated Resident Daily Telemetry ({facilityDaily.residents?.length || 0} Residents)
+                          {t('reports.dailyBreakdown', { count: facilityDaily.residents?.length || 0 })}
                         </h4>
-                        <p className="text-[11px] text-neutral-400 font-mono">All registered residents monitored on {facilityDaily.date}</p>
+                        <p className="text-[11px] text-neutral-400 font-mono">{facilityDaily.date}</p>
                       </div>
 
                       {/* Search in table */}
@@ -770,7 +769,7 @@ const Reports = () => {
                         <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
-                          placeholder="Filter resident or room..."
+                          placeholder={t('reports.searchFacilityTable')}
                           value={tableSearch}
                           onChange={(e) => setTableSearch(e.target.value)}
                           className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
@@ -782,22 +781,22 @@ const Reports = () => {
                       <table className="w-full text-left text-xs font-sans">
                         <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
                           <tr>
-                            <th className="py-3 px-4">Resident</th>
-                            <th className="py-3 px-4">Room / Bed</th>
-                            <th className="py-3 px-4">Sleep Duration</th>
-                            <th className="py-3 px-4">Awake Timing</th>
-                            <th className="py-3 px-4">Efficiency</th>
-                            <th className="py-3 px-4">Interruptions</th>
-                            <th className="py-3 px-4">Movement</th>
-                            <th className="py-3 px-4">Status</th>
-                            <th className="py-3 px-4 text-right">Export</th>
+                            <th className="py-3 px-4">{t('residents.table.resident')}</th>
+                            <th className="py-3 px-4">{t('residents.table.roomBed')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.sleepDuration')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.awakeTiming')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.efficiency')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.interruptions')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.movement')}</th>
+                            <th className="py-3 px-4">{t('common.status')}</th>
+                            <th className="py-3 px-4 text-right">{t('common.export')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-neutral-100 font-mono">
                           {filteredFacilityDailyResidents.length === 0 ? (
                             <tr>
                               <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
-                                No residents match the current search filter.
+                                {t('reports.noReportsDesc')}
                               </td>
                             </tr>
                           ) : (
@@ -811,13 +810,13 @@ const Reports = () => {
                                     <span className="text-[10px] text-neutral-400">{res.personId}</span>
                                   </td>
                                   <td className="py-3 px-4 text-neutral-600">
-                                    Room {res.room || 'N/A'} • Bed {res.bed || 'N/A'}
+                                    {t('dashboard.room')} {res.room || 'N/A'} • {t('dashboard.bed')} {res.bed || 'N/A'}
                                   </td>
                                   <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {res.hasData ? formatDuration(dur) : <span className="text-neutral-400 font-normal">--</span>}
+                                    {res.hasData ? formatDuration(dur, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
                                   </td>
                                   <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {res.hasData ? formatDuration(awake) : <span className="text-neutral-400 font-normal">--</span>}
+                                    {res.hasData ? formatDuration(awake, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
                                   </td>
                                   <td className="py-3 px-4">
                                     {res.hasData ? (
@@ -837,11 +836,11 @@ const Reports = () => {
                                   <td className="py-3 px-4">
                                     {res.hasData ? (
                                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-300">
-                                        MONITORED
+                                        {t('common.verified')}
                                       </span>
                                     ) : (
                                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-50 text-neutral-400 border border-neutral-200">
-                                        NO DATA
+                                        --
                                       </span>
                                     )}
                                   </td>
@@ -865,8 +864,8 @@ const Reports = () => {
                 </div>
               ) : (
                 <EmptyState
-                  title="No Facility Daily Data"
-                  description="Click 'Generate All Reports' above to compute sleep telemetry for all registered residents."
+                  title={t('reports.noReports')}
+                  description={t('reports.noReportsDesc')}
                 />
               )}
             </div>
@@ -883,10 +882,10 @@ const Reports = () => {
                 </button>
                 <div className="text-center">
                   <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
-                    {monthNames[selectedMonth - 1].toUpperCase()} {selectedYear}
+                    {localizedMonthName.toUpperCase()} {selectedYear}
                   </h3>
                   <span className="text-[11px] text-neutral-400 font-mono">
-                    All Residents Consolidated Monthly Summary
+                    {t('reports.facilityWide')} {t('reports.monthlySummary')}
                   </span>
                 </div>
                 <button
@@ -909,7 +908,7 @@ const Reports = () => {
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Active Monitored</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Users className="w-3.5 h-3.5" />
                         </div>
@@ -917,38 +916,38 @@ const Reports = () => {
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
                         {facilityMonthly.activeResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityMonthly.totalResidents}</span>
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">With sleep logs in {facilityMonthly.monthName}</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{localizedMonthName}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Sleep</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Moon className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {formatDuration(facilityMonthly.averageSleepMinutes)}
+                        {formatDuration(facilityMonthly.averageSleepMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Facility-wide average</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageSleep')}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Awake</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Sun className="w-3.5 h-3.5 text-amber-600" />
                         </div>
                       </div>
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {formatDuration(facilityMonthly.averageAwakeMinutes)}
+                        {formatDuration(facilityMonthly.averageAwakeMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Awake duration</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageAwake')}</p>
                     </div>
 
                     <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">Facility Avg Efficiency</span>
+                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
                         <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
                           <Compass className="w-3.5 h-3.5" />
                         </div>
@@ -956,7 +955,7 @@ const Reports = () => {
                       <h3 className="text-xl font-bold font-mono text-neutral-900">
                         {Math.round(facilityMonthly.averageEfficiencyPct || 0)}%
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">Mean sleep efficiency</p>
+                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.avgEfficiency')}</p>
                     </div>
                   </div>
 
@@ -965,9 +964,9 @@ const Reports = () => {
                     <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                       <div>
                         <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
-                          Consolidated Monthly Resident Summaries ({facilityMonthly.residents?.length || 0} Residents)
+                          {t('reports.monthlySummary')} ({facilityMonthly.residents?.length || 0})
                         </h4>
-                        <p className="text-[11px] text-neutral-400 font-mono">{facilityMonthly.monthName} {facilityMonthly.year}</p>
+                        <p className="text-[11px] text-neutral-400 font-mono">{localizedMonthName} {facilityMonthly.year}</p>
                       </div>
 
                       <div className="flex items-center space-x-2">
@@ -976,7 +975,7 @@ const Reports = () => {
                           <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
-                            placeholder="Filter resident or room..."
+                            placeholder={t('reports.searchFacilityTable')}
                             value={tableSearch}
                             onChange={(e) => setTableSearch(e.target.value)}
                             className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
@@ -989,7 +988,7 @@ const Reports = () => {
                           className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-xl transition shadow-2xs flex-shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
-                          <span>Download Monthly CSV</span>
+                          <span>{t('reports.downloadFacilityMonthly')}</span>
                         </button>
                       </div>
                     </div>
@@ -998,22 +997,22 @@ const Reports = () => {
                       <table className="w-full text-left text-xs font-sans">
                         <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
                           <tr>
-                            <th className="py-3 px-4">Resident</th>
-                            <th className="py-3 px-4">Room / Bed</th>
-                            <th className="py-3 px-4">Days Logged</th>
-                            <th className="py-3 px-4">Avg Sleep</th>
-                            <th className="py-3 px-4">Avg Awake</th>
-                            <th className="py-3 px-4">Peak / Min</th>
-                            <th className="py-3 px-4">Avg Efficiency</th>
-                            <th className="py-3 px-4">Trend</th>
-                            <th className="py-3 px-4 text-right">Export</th>
+                            <th className="py-3 px-4">{t('residents.table.resident')}</th>
+                            <th className="py-3 px-4">{t('residents.table.roomBed')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.trend')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.averageSleep')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.averageAwake')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.peakSleep')} / {t('reports.metrics.shortestSleep')}</th>
+                            <th className="py-3 px-4">{t('reports.metrics.avgEfficiency')}</th>
+                            <th className="py-3 px-4">{t('common.status')}</th>
+                            <th className="py-3 px-4 text-right">{t('common.export')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-neutral-100 font-mono">
                           {filteredFacilityMonthlyResidents.length === 0 ? (
                             <tr>
                               <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
-                                No residents match the current search filter.
+                                {t('reports.noReportsDesc')}
                               </td>
                             </tr>
                           ) : (
@@ -1028,20 +1027,20 @@ const Reports = () => {
                                     <span className="text-[10px] text-neutral-400">{res.personId}</span>
                                   </td>
                                   <td className="py-3 px-4 text-neutral-600">
-                                    Room {res.room || 'N/A'} • Bed {res.bed || 'N/A'}
+                                    {t('dashboard.room')} {res.room || 'N/A'} • {t('dashboard.bed')} {res.bed || 'N/A'}
                                   </td>
                                   <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {res.daysWithSleepData} days
+                                    {res.daysWithSleepData}
                                   </td>
                                   <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {hasData ? formatDuration(res.averageSleepMinutes) : <span className="text-neutral-400 font-normal">--</span>}
+                                    {hasData ? formatDuration(res.averageSleepMinutes, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
                                   </td>
                                   <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {hasData ? formatDuration(res.averageAwakeMinutes) : <span className="text-neutral-400 font-normal">--</span>}
+                                    {hasData ? formatDuration(res.averageAwakeMinutes, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
                                   </td>
                                   <td className="py-3 px-4 text-neutral-600 text-[11px]">
                                     {hasData ? (
-                                      <span>{formatDuration(res.maximumSleepMinutes)} / {formatDuration(res.minimumSleepMinutes)}</span>
+                                      <span>{formatDuration(res.maximumSleepMinutes, 'minutes', t)} / {formatDuration(res.minimumSleepMinutes, 'minutes', t)}</span>
                                     ) : '--'}
                                   </td>
                                   <td className="py-3 px-4">
@@ -1062,17 +1061,23 @@ const Reports = () => {
                                       }`}>
                                         {isImproving && <TrendingUp className="w-2.5 h-2.5" />}
                                         {isDeclining && <TrendingDown className="w-2.5 h-2.5" />}
-                                        <span>{res.trend}</span>
+                                        <span>
+                                          {isImproving
+                                            ? t('reports.trends.improving')
+                                            : isDeclining
+                                            ? t('reports.trends.declining')
+                                            : t('reports.trends.stable')}
+                                        </span>
                                       </span>
                                     ) : (
-                                      <span className="text-neutral-400">NO DATA</span>
+                                      <span className="text-neutral-400">--</span>
                                     )}
                                   </td>
                                   <td className="py-3 px-4 text-right">
                                     <button
                                       onClick={() => exportIndividualMonthlyReport(
                                         { name: res.personName, room: res.room, bed: res.bed },
-                                        { monthName: facilityMonthly.monthName, year: facilityMonthly.year, ...res },
+                                        { monthName: localizedMonthName, year: facilityMonthly.year, ...res },
                                         []
                                       )}
                                       title="Download Resident Monthly CSV"
@@ -1092,8 +1097,8 @@ const Reports = () => {
                 </div>
               ) : (
                 <EmptyState
-                  title="No Facility Monthly Data"
-                  description={`No monthly reports available for ${monthNames[selectedMonth - 1]} ${selectedYear}. Generate daily reports for residents first.`}
+                  title={t('reports.noReports')}
+                  description={t('reports.noReportsDesc')}
                 />
               )}
             </div>

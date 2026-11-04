@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Calendar, 
   Clock, 
@@ -16,6 +17,7 @@ import {
 import { formatDuration } from '../../utils/formatDuration';
 
 const MonthlyReportCard = ({ report, onDownload }) => {
+  const { t } = useTranslation();
   const {
     averageSleepMinutes = 0,
     maximumSleepMinutes = 0,
@@ -31,23 +33,23 @@ const MonthlyReportCard = ({ report, onDownload }) => {
 
   const averageAwakeMinutes = reportAvgAwake != null ? reportAvgAwake : Math.max(0, 1440 - (averageSleepMinutes || 0));
 
-  const getTrendStyle = (t) => {
-    const uppercaseTrend = String(t || '').toUpperCase();
+  const getTrendStyle = (tr) => {
+    const uppercaseTrend = String(tr || '').toUpperCase();
     if (uppercaseTrend === 'IMPROVING') {
       return {
         icon: TrendingUp,
-        label: 'Improving Trend'
+        label: t('reports.trends.improving')
       };
     }
     if (uppercaseTrend === 'DECLINING' || uppercaseTrend === 'WORSE') {
       return {
         icon: TrendingDown,
-        label: 'Declining Trend'
+        label: t('reports.trends.declining')
       };
     }
     return {
       icon: AlertCircle,
-      label: 'Stable Sleep Pattern'
+      label: t('reports.trends.stable')
     };
   };
 
@@ -56,47 +58,47 @@ const MonthlyReportCard = ({ report, onDownload }) => {
 
   const cardItems = [
     {
-      title: 'Average Sleep',
-      value: formatDuration(averageSleepMinutes),
+      title: t('reports.metrics.averageSleep'),
+      value: formatDuration(averageSleepMinutes, 'minutes', t),
       icon: Moon
     },
     {
-      title: 'Average Awake',
-      value: formatDuration(averageAwakeMinutes),
+      title: t('reports.metrics.averageAwake'),
+      value: formatDuration(averageAwakeMinutes, 'minutes', t),
       icon: Sun
     },
     {
-      title: 'Peak Sleep',
-      value: formatDuration(maximumSleepMinutes),
+      title: t('reports.metrics.peakSleep'),
+      value: formatDuration(maximumSleepMinutes, 'minutes', t),
       icon: ChevronUp
     },
     {
-      title: 'Shortest Sleep',
-      value: formatDuration(minimumSleepMinutes),
+      title: t('reports.metrics.shortestSleep'),
+      value: formatDuration(minimumSleepMinutes, 'minutes', t),
       icon: ChevronDown
     },
     {
-      title: 'Avg Efficiency',
+      title: t('reports.metrics.avgEfficiency'),
       value: `${Math.round(averageEfficiencyPct)}%`,
       icon: Compass
     },
     {
-      title: 'Avg Bedtime',
+      title: t('reports.metrics.avgBedtime'),
       value: averageSleepTime || 'N/A',
       icon: Calendar
     },
     {
-      title: 'Avg Wakeup',
+      title: t('reports.metrics.avgWakeup'),
       value: averageWakeTime || 'N/A',
       icon: Calendar
     },
     {
-      title: 'Avg Interruptions',
+      title: t('reports.metrics.avgInterruptions'),
       value: averageInterruptions !== null ? parseFloat(Number(averageInterruptions).toFixed(1)) : 0,
       icon: Activity
     },
     {
-      title: 'Avg Movement Score',
+      title: t('reports.metrics.avgMovement'),
       value: averageMovement !== null ? parseFloat(Number(averageMovement).toFixed(3)) : '0.000',
       icon: Activity
     }
@@ -111,7 +113,7 @@ const MonthlyReportCard = ({ report, onDownload }) => {
             <TrendIcon className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="font-bold text-neutral-900 text-xs">Monthly Sleep Trend Analysis</h4>
+            <h4 className="font-bold text-neutral-900 text-xs">{t('reports.metrics.trend')}</h4>
             <p className="text-[11px] text-neutral-400 font-mono">Calculated from 30-day sleep duration stability</p>
           </div>
         </div>
@@ -126,7 +128,7 @@ const MonthlyReportCard = ({ report, onDownload }) => {
               className="flex items-center space-x-1 px-3 py-1 bg-black hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-lg transition"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
+              <span>{t('common.export')} CSV</span>
             </button>
           )}
         </div>

@@ -1,28 +1,30 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Eye, Edit, Trash2, Clock } from 'lucide-react';
 import SleepStatusBadge from '../dashboard/SleepStatusBadge';
 import { formatDuration } from '../../utils/formatDuration';
 import { useAuth } from '../../hooks/useAuth';
 
 const ResidentCard = ({ resident, onEdit, onDelete }) => {
+  const { t } = useTranslation();
   const { role } = useAuth();
   const isAdmin = role === 'ADMIN';
   const { id, name, age, gender, room, bed, status, currentSleepDuration, lastSession } = resident;
 
-  let sleepDurationStr = 'N/A';
+  let sleepDurationStr = '--';
   if (status === 'SLEEPING' && currentSleepDuration !== null) {
-    sleepDurationStr = formatDuration(currentSleepDuration, 's');
+    sleepDurationStr = formatDuration(currentSleepDuration, 's', t);
   } else if (lastSession && lastSession.durationSeconds) {
-    sleepDurationStr = formatDuration(lastSession.durationSeconds, 's');
+    sleepDurationStr = formatDuration(lastSession.durationSeconds, 's', t);
   }
 
-  let awakeTimingStr = 'Active';
+  let awakeTimingStr = t('common.active');
   if (status === 'AWAKE' && lastSession && lastSession.wakeTime) {
     const elapsedSecs = Math.max(0, Math.floor((new Date() - new Date(lastSession.wakeTime)) / 1000));
-    awakeTimingStr = formatDuration(elapsedSecs, 's');
+    awakeTimingStr = formatDuration(elapsedSecs, 's', t);
   } else if (status === 'SLEEPING') {
-    awakeTimingStr = 'Asleep';
+    awakeTimingStr = t('dashboard.sleeping');
   }
 
   return (
@@ -41,18 +43,18 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
       {/* Details list */}
       <div className="p-4 space-y-2.5 flex-1 text-xs">
         <div className="flex justify-between">
-          <span className="text-neutral-400 font-medium">Age & Gender</span>
-          <span className="font-mono font-semibold text-neutral-800 capitalize">{age} yrs • {gender.toLowerCase()}</span>
+          <span className="text-neutral-400 font-medium">{t('residents.table.ageGender')}</span>
+          <span className="font-mono font-semibold text-neutral-800 capitalize">{age} {t('common.yearsShort')} • {gender.toLowerCase()}</span>
         </div>
         
         <div className="flex justify-between">
-          <span className="text-neutral-400 font-medium">Room & Bed</span>
-          <span className="font-mono font-semibold text-neutral-800">RM {room} • BED {bed}</span>
+          <span className="text-neutral-400 font-medium">{t('residents.table.roomBed')}</span>
+          <span className="font-mono font-semibold text-neutral-800">{t('dashboard.room')} {room} • {t('dashboard.bed')} {bed}</span>
         </div>
 
         <div className="flex justify-between items-center">
           <span className="text-neutral-400 font-medium flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" /> Sleep Duration
+            <Clock className="w-3.5 h-3.5 text-neutral-500" /> {t('residents.table.sleepDuration')}
           </span>
           <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded border ${
             status === 'SLEEPING'
@@ -65,7 +67,7 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
 
         <div className="flex justify-between items-center">
           <span className="text-neutral-400 font-medium flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" /> Awake Timing
+            <Clock className="w-3.5 h-3.5 text-neutral-500" /> {t('residents.table.awakeTiming')}
           </span>
           <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded border ${
             status === 'AWAKE'
@@ -84,7 +86,7 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
           className="flex items-center space-x-1 text-xs font-bold text-neutral-900 hover:text-black bg-white hover:bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-lg shadow-2xs transition"
         >
           <Eye className="w-3.5 h-3.5" />
-          <span>Profile</span>
+          <span>{t('dashboard.profile')}</span>
         </Link>
 
         {isAdmin && (
@@ -92,14 +94,14 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
             <button
               onClick={() => onEdit(resident)}
               className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-lg transition"
-              title="Edit Resident"
+              title={t('residents.table.editResident')}
             >
               <Edit className="w-4 h-4" />
             </button>
             <button
               onClick={() => onDelete(id)}
-              className="p-1.5 text-neutral-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-              title="Delete Resident"
+              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition"
+              title={t('residents.table.deleteResident')}
             >
               <Trash2 className="w-4 h-4" />
             </button>

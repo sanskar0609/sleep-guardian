@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AreaChart,
   Area,
@@ -11,18 +12,20 @@ import {
 import { formatTime } from '../../utils/formatDate';
 
 const MovementChart = ({ movements = [] }) => {
+  const { t } = useTranslation();
+
   const chartData = [...movements]
     .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
     .map(log => ({
       time: formatTime(log.timestamp),
       score: log.movementScore ? parseFloat(log.movementScore.toFixed(3)) : 0,
-      type: log.movementType || 'Body Movement'
+      type: log.movementType || t('reports.metrics.movement')
     }));
 
   if (chartData.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
-        No movement data logged during this session.
+        {t('common.noData')}
       </div>
     );
   }
@@ -32,7 +35,7 @@ const MovementChart = ({ movements = [] }) => {
       return (
         <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1 font-sans">
           <p className="font-mono font-bold">{payload[0].payload.time}</p>
-          <p className="font-mono font-bold text-neutral-900">Score: {payload[0].value}</p>
+          <p className="font-mono font-bold text-neutral-900">{t('reports.metrics.movement')}: {payload[0].value}</p>
           <p className="text-neutral-500 capitalize text-[11px]">{payload[0].payload.type.replace('-', ' ')}</p>
         </div>
       );
@@ -41,7 +44,7 @@ const MovementChart = ({ movements = [] }) => {
   };
 
   return (
-    <div className="w-full h-72">
+    <div className="w-full h-72 font-sans">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={chartData}

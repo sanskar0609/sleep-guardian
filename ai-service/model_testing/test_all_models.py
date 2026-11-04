@@ -20,7 +20,7 @@ except ImportError:
     mp = None
 
 
-IMAGE_PATH = os.path.join(TEST_DIR, "test1.jpg")
+IMAGE_PATH = os.path.join(TEST_DIR, "knife12.png")
 OUTPUT_DIR = os.path.join(TEST_DIR, "detection_results")
 
 CONFIDENCE_THRESHOLD = 0.35

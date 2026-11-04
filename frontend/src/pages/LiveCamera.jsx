@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../components/layout/PageHeader';
 import { 
     Play, 
@@ -9,18 +10,18 @@ import {
     ShieldAlert, 
     Moon, 
     Sun,
-    ActivitySquare, 
     Upload, 
     Film, 
     Radio, 
     CheckCircle, 
-    Clock, 
     User, 
     RefreshCw,
     Sparkles
 } from 'lucide-react';
 
 const LiveCamera = () => {
+    const { t } = useTranslation();
+
     // Mode: 'url' (IP Camera / Stream URL) or 'file' (Upload / Local Video)
     const [mode, setMode] = useState('url');
     const [url, setUrl] = useState('http://192.168.1.105:8080/video');
@@ -69,7 +70,7 @@ const LiveCamera = () => {
         return () => clearInterval(secTimer);
     }, [status.running, status.connected, status.sleep_state]);
 
-    // Check live inference status immediately on mount (restores video when switching back from Dashboard)
+    // Check live inference status immediately on mount
     useEffect(() => {
         let isMounted = true;
         const checkInitialStatus = async () => {
@@ -125,7 +126,7 @@ const LiveCamera = () => {
         fetchAvailable();
     }, []);
 
-    // Poll status endpoint continuously to keep telemetry, duration, and stream status synced
+    // Poll status endpoint continuously
     useEffect(() => {
         let isMounted = true;
         const intervalId = setInterval(async () => {
@@ -143,7 +144,6 @@ const LiveCamera = () => {
                         ? Math.max(serverAwake, prev.awake_duration || 0)
                         : serverAwake;
 
-                    // Reconnect video if transitioned to running
                     if (!prev.running && res.data.running) {
                         setStreamKey(Date.now());
                         setStreamError(false);
@@ -172,7 +172,7 @@ const LiveCamera = () => {
     const handleStart = async (customSource) => {
         const sourceToUse = customSource || (mode === 'url' ? url : selectedVideoPath);
         if (!sourceToUse) {
-            setError('Please provide a stream URL or select/upload a video file.');
+            setError(t('liveCamera.feedOfflineDesc'));
             return;
         }
 
@@ -182,7 +182,6 @@ const LiveCamera = () => {
             await axios.post('http://127.0.0.1:8000/api/v1/live-camera/start', { url: sourceToUse });
             setStreamKey(Date.now());
             setStreamError(false);
-            // Immediately poll once to update state
             const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
             setStatus(res.data);
         } catch (err) {
@@ -225,9 +224,8 @@ const LiveCamera = () => {
 
             const uploadedPath = res.data.file_path;
             setSelectedVideoPath(uploadedPath);
-            setUploadSuccess(`Uploaded "${res.data.filename}". Starting AI inference...`);
+            setUploadSuccess(`${t('liveCamera.uploadSuccess')} (${res.data.filename})`);
 
-            // Automatically start the uploaded video
             await handleStart(uploadedPath);
         } catch (err) {
             setError(err.response?.data?.detail || 'Failed to upload video file.');
@@ -248,21 +246,35 @@ const LiveCamera = () => {
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     };
 
+    const localizedSleepState = () => {
+        switch (status.sleep_state?.toUpperCase()) {
+            case 'SLEEPING':
+                return t('common.statuses.sleeping').toUpperCase();
+            case 'AWAKE':
+                return t('common.statuses.awake').toUpperCase();
+            case 'OFFLINE':
+                return t('common.statuses.offline').toUpperCase();
+            case 'STANDBY':
+            default:
+                return t('common.statuses.standby').toUpperCase();
+        }
+    };
+
     return (
         <div className="space-y-6 font-sans">
             {/* Page Header */}
             <PageHeader
-                category="REAL-TIME CCTV SURVEILLANCE"
-                title="Live Camera & Video Monitor"
-                description="Real-time CCTV posture monitoring, facial recognition, and multi-hazard detection."
+                category={t('liveCamera.category')}
+                title={t('liveCamera.title')}
+                description={t('liveCamera.subtitle')}
             >
                 <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
                         <span className={`w-1.5 h-1.5 rounded-full ${status.connected ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'}`}></span>
-                        <span>{status.connected ? 'CAMERA ONLINE' : 'STANDBY'}</span>
+                        <span>{status.connected ? t('liveCamera.connected') : t('common.statuses.standby').toUpperCase()}</span>
                     </span>
                     <span className="font-mono text-xs font-bold text-neutral-500 bg-white border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
-                        {status.fps.toFixed(1)} FPS
+                        {status.fps.toFixed(1)} {t('common.units.fps')}
                     </span>
                 </div>
             </PageHeader>
@@ -270,7 +282,7 @@ const LiveCamera = () => {
             {error && (
                 <div className="bg-neutral-100 border border-neutral-300 p-3.5 rounded-xl flex items-center justify-between text-neutral-900">
                     <p className="text-xs font-medium">{error}</p>
-                    <button onClick={() => setError(null)} className="text-neutral-500 hover:text-black font-bold text-xs uppercase">Dismiss</button>
+                    <button onClick={() => setError(null)} className="text-neutral-500 hover:text-black font-bold text-xs uppercase">{t('common.close')}</button>
                 </div>
             )}
 
@@ -280,7 +292,7 @@ const LiveCamera = () => {
                         <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
                         {uploadSuccess}
                     </p>
-                    <button onClick={() => setUploadSuccess('')} className="text-emerald-700 hover:text-emerald-950 font-bold text-xs uppercase">Dismiss</button>
+                    <button onClick={() => setUploadSuccess('')} className="text-emerald-700 hover:text-emerald-950 font-bold text-xs uppercase">{t('common.close')}</button>
                 </div>
             )}
 
@@ -293,7 +305,7 @@ const LiveCamera = () => {
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-wider flex items-center">
                                 <Film className="w-4 h-4 mr-2 text-neutral-800" />
-                                Video Source Setup
+                                {t('liveCamera.videoSource')}
                             </h2>
                             {/* Mode toggle */}
                             <div className="flex bg-neutral-100 p-1 rounded-xl text-xs font-semibold">
@@ -304,7 +316,7 @@ const LiveCamera = () => {
                                     }`}
                                 >
                                     <Radio className="w-3.5 h-3.5" />
-                                    <span>Stream URL</span>
+                                    <span>{t('liveCamera.ipCamera')}</span>
                                 </button>
                                 <button
                                     onClick={() => setMode('file')}
@@ -313,7 +325,7 @@ const LiveCamera = () => {
                                     }`}
                                 >
                                     <Upload className="w-3.5 h-3.5" />
-                                    <span>Upload / File</span>
+                                    <span>{t('liveCamera.uploadVideo')}</span>
                                 </button>
                             </div>
                         </div>
@@ -322,7 +334,7 @@ const LiveCamera = () => {
                             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                                 <div className="flex-1">
                                     <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1 block">
-                                        IP Camera / MJPEG Stream URL
+                                        {t('liveCamera.rtspUrl')}
                                     </label>
                                     <input
                                         disabled={status.running || loading}
@@ -340,7 +352,7 @@ const LiveCamera = () => {
                                             disabled={loading}
                                             className="px-6 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
                                         >
-                                            <Play className="w-3.5 h-3.5 mr-1.5" /> Start Stream
+                                            <Play className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
                                         </button>
                                     ) : (
                                         <button
@@ -348,7 +360,7 @@ const LiveCamera = () => {
                                             disabled={loading}
                                             className="px-6 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
                                         >
-                                            <Square className="w-3.5 h-3.5 mr-1.5" /> Stop Stream
+                                            <Square className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.stopping') : t('liveCamera.stopMonitoring')}
                                         </button>
                                     )}
                                 </div>
@@ -361,7 +373,7 @@ const LiveCamera = () => {
                                         <Upload className="w-5 h-5 text-neutral-700 mb-2" />
                                         <label className="cursor-pointer">
                                             <span className="text-xs font-bold text-neutral-900 bg-white px-3 py-1.5 rounded-lg border border-neutral-200 shadow-2xs hover:bg-neutral-50 transition">
-                                                {uploading ? 'Uploading Video...' : 'Choose Video File (.mp4)'}
+                                                {uploading ? t('liveCamera.uploadingVideo') : t('liveCamera.chooseVideoFile')}
                                             </span>
                                             <input
                                                 ref={fileInputRef}
@@ -372,13 +384,13 @@ const LiveCamera = () => {
                                                 className="hidden"
                                             />
                                         </label>
-                                        <span className="text-[10px] text-neutral-400 mt-2">Uploads directly and starts sleep AI pipeline</span>
+                                        <span className="text-[10px] text-neutral-400 mt-2">{t('liveCamera.selectVideo')}</span>
                                     </div>
 
                                     {/* Existing presets */}
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
-                                            Or Select Existing Test Video
+                                            {t('liveCamera.selectVideo')}
                                         </label>
                                         <select
                                             disabled={status.running || loading}
@@ -401,7 +413,7 @@ const LiveCamera = () => {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <option value="videos/test2.mp4">test2.mp4 (Default Sample)</option>
+                                                    <option value="videos/test2.mp4">test2.mp4 (Sample)</option>
                                                     <option value="videos/test1.mp4">test1.mp4 (Sample)</option>
                                                 </>
                                             )}
@@ -414,7 +426,7 @@ const LiveCamera = () => {
                                                     disabled={loading}
                                                     className="w-full py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
                                                 >
-                                                    <Play className="w-3.5 h-3.5 mr-1.5" /> Start Video Analysis
+                                                    <Play className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
                                                 </button>
                                             ) : (
                                                 <button
@@ -422,7 +434,7 @@ const LiveCamera = () => {
                                                     disabled={loading}
                                                     className="w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
                                                 >
-                                                    <Square className="w-3.5 h-3.5 mr-1.5" /> Stop Analysis
+                                                    <Square className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.stopping') : t('liveCamera.stopMonitoring')}
                                                 </button>
                                             )}
                                         </div>
@@ -457,7 +469,7 @@ const LiveCamera = () => {
                                 {streamError && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/85 text-white z-10 backdrop-blur-xs">
                                         <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin mb-2" />
-                                        <p className="font-bold tracking-wider uppercase text-slate-200 text-xs">Reconnecting Video Stream...</p>
+                                        <p className="font-bold tracking-wider uppercase text-slate-200 text-xs">{t('liveCamera.streamLoadError')}</p>
                                     </div>
                                 )}
 
@@ -470,12 +482,12 @@ const LiveCamera = () => {
                                     {status.sleep_state === 'SLEEPING' ? (
                                         <span className="flex items-center space-x-1.5 px-3 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-mono font-bold rounded-lg border border-neutral-700 shadow-md">
                                             <Moon className="w-3.5 h-3.5 text-neutral-300 animate-pulse" />
-                                            <span>SLEEP: {formatTimer(status.sleep_duration)}</span>
+                                            <span>{t('dashboard.activeSleep').toUpperCase()}: {formatTimer(status.sleep_duration)}</span>
                                         </span>
                                     ) : (
                                         <span className="flex items-center space-x-1.5 px-3 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-mono font-bold rounded-lg border border-neutral-700 shadow-md">
                                             <Sun className="w-3.5 h-3.5 text-amber-300" />
-                                            <span>AWAKE: {formatTimer(status.awake_duration)}</span>
+                                            <span>{t('dashboard.activeAwake').toUpperCase()}: {formatTimer(status.awake_duration)}</span>
                                         </span>
                                     )}
                                 </div>
@@ -483,13 +495,13 @@ const LiveCamera = () => {
                         ) : status.running && !status.connected ? (
                             <div className="text-center text-neutral-400">
                                 <Activity className="w-10 h-10 mx-auto mb-2 opacity-50 animate-pulse text-white" />
-                                <p className="font-mono font-semibold tracking-wider uppercase text-xs text-neutral-300">Initializing Video Processing Engine...</p>
+                                <p className="font-mono font-semibold tracking-wider uppercase text-xs text-neutral-300">{t('common.initializing')}</p>
                             </div>
                         ) : (
                             <div className="text-center text-neutral-500">
                                 <VideoOff className="w-10 h-10 mx-auto mb-2 opacity-40 text-neutral-400" />
-                                <p className="font-mono font-semibold tracking-wider uppercase text-xs text-neutral-300">Video Feed Offline (Standby)</p>
-                                <p className="text-[11px] text-neutral-500 mt-1">Start a live stream or select a video below to begin analysis</p>
+                                <p className="font-mono font-semibold tracking-wider uppercase text-xs text-neutral-300">{t('liveCamera.feedOffline')}</p>
+                                <p className="text-[11px] text-neutral-500 mt-1">{t('liveCamera.feedOfflineDesc')}</p>
                             </div>
                         )}
                     </div>
@@ -501,12 +513,12 @@ const LiveCamera = () => {
                         <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
                             <h3 className="text-xs font-mono font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-2">
                                 <Sparkles className="w-4 h-4 text-neutral-900" />
-                                Stream Telemetry
+                                {t('landing.realTimeTelemetry')}
                             </h3>
                             <span className={`px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-full uppercase border ${
                                 status.connected ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-neutral-100 text-neutral-500 border-neutral-200'
                             }`}>
-                                {status.connected ? '● ONLINE' : '○ STANDBY'}
+                                {status.connected ? `● ${t('liveCamera.connected')}` : `○ ${t('common.statuses.standby').toUpperCase()}`}
                             </span>
                         </div>
 
@@ -517,9 +529,11 @@ const LiveCamera = () => {
                                     <User className="w-4 h-4" />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider block">Detected Resident</span>
+                                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider block">
+                                        {t('liveCamera.detectedResident')}
+                                    </span>
                                     <span className="font-bold text-neutral-900 text-sm">
-                                        {status.detected_person || (status.connected ? 'Analyzing Stream...' : 'No Resident Active')}
+                                        {status.detected_person || (status.connected ? t('common.loading') : t('liveCamera.noResidentActive'))}
                                     </span>
                                 </div>
                             </div>
@@ -530,11 +544,11 @@ const LiveCamera = () => {
                             )}
                         </div>
 
-                        {/* State & Dual Timing Telemetry Card (Both Sleep & Awake) */}
+                        {/* State & Dual Timing Telemetry Card */}
                         <div className="p-5 rounded-xl border border-neutral-200 bg-neutral-50/70 space-y-3.5">
                             <div className="flex justify-between items-center mb-1">
                                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 flex items-center gap-1.5">
-                                    <Activity className="w-3.5 h-3.5 text-neutral-900" /> State & Timing
+                                    <Activity className="w-3.5 h-3.5 text-neutral-900" /> {t('liveCamera.sleepStatus')}
                                 </span>
                                 <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-full uppercase tracking-wider border ${
                                     status.sleep_state === 'SLEEPING'
@@ -543,7 +557,7 @@ const LiveCamera = () => {
                                         ? 'bg-white text-neutral-800 border-neutral-300'
                                         : 'bg-neutral-200 text-neutral-600 border-neutral-300'
                                 }`}>
-                                    {status.sleep_state}
+                                    {localizedSleepState()}
                                 </span>
                             </div>
 
@@ -557,7 +571,7 @@ const LiveCamera = () => {
                                 }`}>
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                                            <Moon className="w-3 h-3 text-neutral-800" /> Sleep Timing
+                                            <Moon className="w-3 h-3 text-neutral-800" /> {t('liveCamera.activeSleepTiming')}
                                         </span>
                                         {status.sleep_state === 'SLEEPING' && (
                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -567,7 +581,7 @@ const LiveCamera = () => {
                                         {formatTimer(status.sleep_duration)}
                                     </div>
                                     <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
-                                        {status.sleep_state === 'SLEEPING' ? 'Active Sleep' : 'Last Sleep'}
+                                        {status.sleep_state === 'SLEEPING' ? t('dashboard.activeSleep') : t('dashboard.lastSleep')}
                                     </span>
                                 </div>
 
@@ -579,7 +593,7 @@ const LiveCamera = () => {
                                 }`}>
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                                            <Sun className="w-3 h-3 text-amber-600" /> Awake Timing
+                                            <Sun className="w-3 h-3 text-amber-600" /> {t('liveCamera.activeAwakeTiming')}
                                         </span>
                                         {status.sleep_state === 'AWAKE' && status.connected && (
                                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -589,32 +603,24 @@ const LiveCamera = () => {
                                         {formatTimer(status.awake_duration)}
                                     </div>
                                     <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
-                                        {status.sleep_state === 'AWAKE' && status.connected ? 'Active Awake' : 'Prior Awake'}
+                                        {t('dashboard.activeAwake')}
                                     </span>
                                 </div>
                             </div>
-
-                            <p className="text-[11px] text-neutral-500 mt-1">
-                                {status.sleep_state === 'SLEEPING'
-                                    ? 'Sleep timer increases continuously while sleep posture conditions are sustained.'
-                                    : status.sleep_state === 'AWAKE' && status.connected
-                                    ? 'Awake timer increases continuously while resident remains awake/active.'
-                                    : 'Select a video or stream source and click Start to begin continuous telemetry.'}
-                            </p>
                         </div>
 
                         {/* Operational Stats Grid */}
                         <div className="space-y-3 text-xs">
                             <div className="flex justify-between items-center pb-2.5 border-b border-neutral-100">
-                                <span className="text-neutral-500 font-medium">Inference FPS</span>
+                                <span className="text-neutral-500 font-medium">{t('liveCamera.fps')}</span>
                                 <span className="font-bold text-neutral-900 font-mono">
-                                    {status.fps.toFixed(1)} <span className="text-[10px] text-neutral-400 font-normal">fps</span>
+                                    {status.fps.toFixed(1)} <span className="text-[10px] text-neutral-400 font-normal">{t('common.units.fps')}</span>
                                 </span>
                             </div>
 
                             <div className="flex justify-between items-center">
                                 <span className="text-neutral-500 font-medium flex items-center">
-                                    <ShieldAlert className="w-4 h-4 mr-1.5 text-neutral-700" /> Threat Status
+                                    <ShieldAlert className="w-4 h-4 mr-1.5 text-neutral-700" /> {t('liveCamera.hazardThreat')}
                                 </span>
                                 <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg uppercase border ${
                                     status.safety_alert !== 'No Alert'
@@ -634,7 +640,7 @@ const LiveCamera = () => {
                                 <div>
                                     <h4 className="font-mono font-bold uppercase tracking-wider text-xs mb-1 text-white">Hazard Alert Triggered</h4>
                                     <p className="text-neutral-300 text-xs leading-relaxed">
-                                        Hazard event ({status.safety_alert}) detected on camera stream. Caretaker dispatch active.
+                                        {status.safety_alert}
                                     </p>
                                 </div>
                             </div>

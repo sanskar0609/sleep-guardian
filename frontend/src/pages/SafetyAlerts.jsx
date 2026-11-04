@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../components/layout/PageHeader';
 import { ShieldAlert, Filter, Camera, Clock, CheckCircle, AlertTriangle, AlertCircle, Sparkles } from 'lucide-react';
 
 const SafetyAlerts = () => {
+    const { t } = useTranslation();
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -23,13 +25,13 @@ const SafetyAlerts = () => {
                 setEvents(response.data);
             } catch (err) {
                 console.error("Failed to fetch safety events:", err);
-                setError("Could not load safety events. The backend service may be offline.");
+                setError(t('common.error'));
             } finally {
                 setLoading(false);
             }
         };
         fetchEvents();
-    }, []);
+    }, [t]);
 
     const handleResolve = async (id) => {
         try {
@@ -63,27 +65,27 @@ const SafetyAlerts = () => {
 
     const getEventLabel = (eventType) => {
         const type = eventType?.toUpperCase() || '';
-        if (type.includes('PISTOL') || type.includes('GUN')) return 'Firearm Weapon Detected';
-        if (type.includes('KNIFE')) return 'Edged Weapon Detected';
-        if (type.includes('FALL')) return 'Resident Fall Event';
-        if (type.includes('FIGHT')) return 'Violence / Altercation';
-        if (type.includes('SHOUT')) return 'Audio Distress Spike';
-        if (type.includes('UNKNOWN')) return 'Unrecognized Individual';
-        return eventType.replace(/_/g, ' ');
+        if (type.includes('PISTOL') || type.includes('GUN')) return t('safety.eventLabels.pistol');
+        if (type.includes('KNIFE')) return t('safety.eventLabels.knife');
+        if (type.includes('FALL')) return t('safety.eventLabels.fall');
+        if (type.includes('FIGHT')) return t('safety.eventLabels.fight');
+        if (type.includes('SHOUT')) return t('safety.eventLabels.shout');
+        if (type.includes('UNKNOWN')) return t('safety.eventLabels.unknown');
+        return t('safety.eventLabels.default');
     };
 
     return (
         <div className="space-y-6 font-sans">
             {/* Header section */}
             <PageHeader
-                category="INCIDENT DISPATCH & AUDIT"
-                title="Safety & Threat Logs"
-                description="Real-time multi-hazard telemetry across all networked surveillance nodes (weapons, violence, falls, distress)."
+                category={t('safety.category')}
+                title={t('safety.title')}
+                description={t('safety.subtitle')}
             >
                 <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
                         <span className={`w-1.5 h-1.5 rounded-full ${activeCount > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`}></span>
-                        <span>{activeCount} ACTIVE HAZARDS</span>
+                        <span>{t('safety.activeHazards', { count: activeCount })}</span>
                     </span>
                 </div>
             </PageHeader>
@@ -100,7 +102,7 @@ const SafetyAlerts = () => {
                                 : 'text-neutral-500 hover:text-neutral-900'
                         }`}
                     >
-                        ALL ({events.length})
+                        {t('safety.allStatuses')} ({events.length})
                     </button>
                     <button
                         onClick={() => setFilterStatus('ACTIVE')}
@@ -110,7 +112,7 @@ const SafetyAlerts = () => {
                                 : 'text-neutral-500 hover:text-neutral-900'
                         }`}
                     >
-                        ACTIVE ({activeCount})
+                        {t('safety.activeOnly')} ({activeCount})
                     </button>
                     <button
                         onClick={() => setFilterStatus('RESOLVED')}
@@ -120,7 +122,7 @@ const SafetyAlerts = () => {
                                 : 'text-neutral-500 hover:text-neutral-900'
                         }`}
                     >
-                        RESOLVED ({resolvedCount})
+                        {t('safety.resolvedOnly')} ({resolvedCount})
                     </button>
                 </div>
 
@@ -134,7 +136,7 @@ const SafetyAlerts = () => {
                             aria-label="Filter by Event Type"
                             className="w-full sm:w-44 appearance-none bg-neutral-50 border border-neutral-200 text-neutral-900 py-2 px-3 pr-8 rounded-xl text-xs font-medium focus:outline-none focus:border-black"
                         >
-                            <option value="ALL">All Event Types</option>
+                            <option value="ALL">{t('safety.allTypes')}</option>
                             {uniqueTypes.map(type => <option key={type} value={type}>{type}</option>)}
                         </select>
                         <Filter className="absolute right-2.5 top-2.5 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
@@ -148,8 +150,8 @@ const SafetyAlerts = () => {
                             aria-label="Filter by Camera"
                             className="w-full sm:w-40 appearance-none bg-neutral-50 border border-neutral-200 text-neutral-900 py-2 px-3 pr-8 rounded-xl text-xs font-medium focus:outline-none focus:border-black"
                         >
-                            <option value="ALL">All Cameras</option>
-                            {uniqueCameras.map(cam => <option key={cam} value={cam.toString()}>Camera {cam}</option>)}
+                            <option value="ALL">{t('safety.allCameras')}</option>
+                            {uniqueCameras.map(cam => <option key={cam} value={cam.toString()}>{t('navbar.cam')} {cam}</option>)}
                         </select>
                         <Camera className="absolute right-2.5 top-2.5 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
                     </div>
@@ -158,7 +160,7 @@ const SafetyAlerts = () => {
 
             {loading && (
                 <div className="py-16 text-center text-xs font-mono text-neutral-400 uppercase tracking-wider">
-                    Loading incident records...
+                    {t('common.loading')}
                 </div>
             )}
 
@@ -176,7 +178,7 @@ const SafetyAlerts = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {filteredEvents.length === 0 ? (
                         <div className="col-span-full py-16 text-center bg-white rounded-2xl border border-dashed border-neutral-300 text-neutral-400 text-xs font-mono uppercase tracking-wider">
-                            No matching incident records found.
+                            {t('safety.noEventsDesc')}
                         </div>
                     ) : (
                         filteredEvents.map(event => {
@@ -212,29 +214,29 @@ const SafetyAlerts = () => {
                                                     ? 'bg-neutral-100 text-neutral-500 border-neutral-200'
                                                     : 'bg-neutral-900 text-white border-neutral-900'
                                             }`}>
-                                                {isResolved ? 'RESOLVED' : '● ACTIVE'}
+                                                {isResolved ? t('safety.resolvedOnly') : `● ${t('safety.activeOnly')}`}
                                             </span>
                                         </div>
 
                                         {/* Details list */}
                                         <div className="space-y-2.5 text-xs text-neutral-600 mb-5">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-neutral-400 font-medium">Object Classified</span>
+                                                <span className="text-neutral-400 font-medium">Target Object</span>
                                                 <span className="font-bold text-neutral-900">{objCapitalized}</span>
                                             </div>
 
                                             <div className="flex justify-between items-center">
-                                                <span className="text-neutral-400 font-medium">Confidence</span>
+                                                <span className="text-neutral-400 font-medium">{t('landing.confidence')}</span>
                                                 <span className="font-mono font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded text-[11px]">
-                                                    {confPct}%
+                                                  {confPct}%
                                                 </span>
                                             </div>
 
                                             <div className="flex justify-between items-center">
-                                                <span className="text-neutral-400 font-medium">Camera Node</span>
+                                                <span className="text-neutral-400 font-medium">{t('landing.cameraSource')}</span>
                                                 <span className="font-mono font-bold text-neutral-800 flex items-center gap-1">
                                                     <Camera className="w-3.5 h-3.5 text-neutral-400" />
-                                                    CAM-{event.cameraId}
+                                                    {t('navbar.cam')}-{event.cameraId}
                                                 </span>
                                             </div>
 
@@ -253,7 +255,7 @@ const SafetyAlerts = () => {
                                             onClick={() => handleResolve(event.id)}
                                             className="w-full py-2.5 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
                                         >
-                                            Mark as Resolved
+                                            {t('safety.resolveBtn')}
                                         </button>
                                     )}
                                 </div>

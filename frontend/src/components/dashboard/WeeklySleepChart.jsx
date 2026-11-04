@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart,
   Bar,
@@ -8,8 +9,11 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts';
+import { formatDate } from '../../utils/formatDate';
 
 const WeeklySleepChart = ({ dailyReports = [] }) => {
+  const { t } = useTranslation();
+
   // Take last 7 reports, sort chronologically, format duration to hours
   const chartData = [...dailyReports]
     .slice(-7)
@@ -18,12 +22,11 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
         ? parseFloat((report.durationMinutes / 60).toFixed(1)) 
         : 0;
       
-      // format date e.g. "Aug 12" from "2026-08-12"
       let label = report.date;
       try {
         const d = new Date(report.date);
         if (!isNaN(d.getTime())) {
-          label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' });
+          label = formatDate(report.date);
         }
       } catch (e) {
         // ignore
@@ -38,7 +41,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
   if (chartData.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 bg-neutral-50 border border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono">
-        No weekly sleep data available.
+        {t('dashboard.noWeeklyData')}
       </div>
     );
   }
@@ -49,7 +52,9 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
       return (
         <div className="bg-white text-neutral-900 p-2.5 rounded-xl border border-neutral-200 shadow-sm text-xs space-y-0.5 font-mono">
           <p className="font-bold text-neutral-950">{payload[0].payload.date}</p>
-          <p className="text-neutral-600 font-medium">Sleep: {payload[0].value} hours</p>
+          <p className="text-neutral-600 font-medium">
+            {t('reports.metrics.sleepDuration')}: {payload[0].value} {t('common.units.hours')}
+          </p>
         </div>
       );
     }
@@ -57,7 +62,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
   };
 
   return (
-    <div className="w-full h-72">
+    <div className="w-full h-72 font-sans">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
@@ -75,7 +80,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
             axisLine={false}
             tickLine={false}
             domain={[0, 12]}
-            unit="h"
+            unit={t('common.units.hrs')}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: '#F5F5F4' }} />
           <Bar 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AreaChart,
   Area,
@@ -10,6 +11,7 @@ import {
 } from 'recharts';
 
 const SleepDurationChart = ({ dailyReports = [], year, month }) => {
+  const { t, i18n } = useTranslation();
   const daysInMonth = new Date(year, month, 0).getDate();
   
   const chartData = Array.from({ length: daysInMonth }, (_, idx) => {
@@ -20,9 +22,11 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
     const sleepMins = report?.durationMinutes;
     const awakeMins = report ? (report.awakeMinutes != null ? report.awakeMinutes : Math.max(0, 1440 - (report.durationMinutes || 0))) : null;
 
+    const localeCode = i18n.language === 'mr' ? 'mr-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+
     return {
       day: day,
-      dateLabel: `${day} ${new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short' })}`,
+      dateLabel: `${day} ${new Date(year, month - 1, 1).toLocaleDateString(localeCode, { month: 'short' })}`,
       sleepHours: sleepMins != null ? parseFloat((sleepMins / 60).toFixed(1)) : null,
       awakeHours: awakeMins != null ? parseFloat((awakeMins / 60).toFixed(1)) : null
     };
@@ -36,7 +40,7 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
   if (!hasData) {
     return (
       <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
-        No daily sleep records logged for this month.
+        {t('reports.noReportsDesc')}
       </div>
     );
   }
@@ -49,12 +53,12 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
           <p className="font-mono font-bold text-neutral-500 border-b border-neutral-100 pb-1">{data.dateLabel}</p>
           <div className="space-y-1 font-mono text-[11px]">
             <p className="font-bold text-neutral-900 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-neutral-900"></span>Sleep:</span>
-              <span>{data.sleepHours !== null ? `${data.sleepHours} hrs` : 'N/A'}</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-neutral-900"></span>{t('reports.metrics.sleepDuration')}:</span>
+              <span>{data.sleepHours !== null ? `${data.sleepHours} h` : '--'}</span>
             </p>
             <p className="font-semibold text-neutral-600 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full border border-neutral-500 bg-neutral-200"></span>Awake:</span>
-              <span>{data.awakeHours !== null ? `${data.awakeHours} hrs` : 'N/A'}</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full border border-neutral-500 bg-neutral-200"></span>{t('reports.metrics.awakeTiming')}:</span>
+              <span>{data.awakeHours !== null ? `${data.awakeHours} h` : '--'}</span>
             </p>
           </div>
         </div>
@@ -69,11 +73,11 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
       <div className="flex items-center justify-end space-x-4 text-[10px] font-mono font-bold">
         <span className="flex items-center gap-1.5 text-neutral-900">
           <span className="w-2 h-2 rounded-full bg-neutral-900"></span>
-          <span>Sleep Duration (hrs)</span>
+          <span>{t('reports.metrics.sleepDuration')} (h)</span>
         </span>
         <span className="flex items-center gap-1.5 text-neutral-500">
           <span className="w-2 h-2 rounded-full border border-neutral-400 bg-neutral-200"></span>
-          <span>Awake Timing (hrs)</span>
+          <span>{t('reports.metrics.awakeTiming')} (h)</span>
         </span>
       </div>
 

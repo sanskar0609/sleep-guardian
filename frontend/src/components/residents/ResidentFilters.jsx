@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Filter } from 'lucide-react';
 
 const ResidentFilters = ({
@@ -10,11 +11,13 @@ const ResidentFilters = ({
   onRoomChange,
   rooms = []
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="flex items-center space-x-1 text-neutral-400 text-xs font-mono font-bold uppercase">
         <Filter className="w-3.5 h-3.5" />
-        <span>Filter:</span>
+        <span>{t('residents.filterLabel')}</span>
       </div>
 
       {/* Status Filter */}
@@ -24,11 +27,11 @@ const ResidentFilters = ({
         aria-label="Filter by Status"
         className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
-        <option value="ALL">All Statuses</option>
-        <option value="SLEEPING">Sleeping</option>
-        <option value="AWAKE">Awake</option>
+        <option value="ALL">{t('residents.allStatuses')}</option>
+        <option value="SLEEPING">{t('dashboard.sleepingNow')}</option>
+        <option value="AWAKE">{t('dashboard.awakeNow')}</option>
         <option value="OFFLINE">Offline</option>
-        <option value="UNKNOWN">Unknown</option>
+        <option value="UNKNOWN">--</option>
       </select>
 
       {/* Gender Filter */}
@@ -38,7 +41,7 @@ const ResidentFilters = ({
         aria-label="Filter by Gender"
         className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
-        <option value="ALL">All Genders</option>
+        <option value="ALL">{t('residents.allGenders')}</option>
         <option value="MALE">Male</option>
         <option value="FEMALE">Female</option>
         <option value="OTHER">Other</option>
@@ -51,10 +54,10 @@ const ResidentFilters = ({
         aria-label="Filter by Room"
         className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
       >
-        <option value="ALL">All Rooms</option>
+        <option value="ALL">{t('residents.allRooms')}</option>
         {rooms.filter(r => r !== 'ALL').map((rm) => (
           <option key={rm} value={rm}>
-            Room {rm}
+            {t('residents.roomPrefix')} {rm}
           </option>
         ))}
       </select>

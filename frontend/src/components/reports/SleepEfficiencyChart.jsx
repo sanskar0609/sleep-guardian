@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AreaChart,
   Area,
@@ -10,6 +11,7 @@ import {
 } from 'recharts';
 
 const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
+  const { t, i18n } = useTranslation();
   const daysInMonth = new Date(year, month, 0).getDate();
   
   const chartData = Array.from({ length: daysInMonth }, (_, idx) => {
@@ -17,9 +19,11 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const report = dailyReports.find(r => r.date === dateStr);
     
+    const localeCode = i18n.language === 'mr' ? 'mr-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+
     return {
       day: day,
-      dateLabel: `${day} ${new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short' })}`,
+      dateLabel: `${day} ${new Date(year, month - 1, 1).toLocaleDateString(localeCode, { month: 'short' })}`,
       efficiency: report && report.efficiencyPct !== undefined && report.efficiencyPct !== null 
         ? Math.round(report.efficiencyPct) 
         : null
@@ -34,7 +38,7 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
   if (!hasData) {
     return (
       <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
-        No daily efficiency records logged for this month.
+        {t('reports.noReportsDesc')}
       </div>
     );
   }
@@ -44,7 +48,7 @@ const SleepEfficiencyChart = ({ dailyReports = [], year, month }) => {
       return (
         <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1 font-sans">
           <p className="font-mono font-bold text-neutral-500">{payload[0].payload.dateLabel}</p>
-          <p className="font-mono font-bold text-neutral-900 text-sm">Efficiency: {payload[0].value}%</p>
+          <p className="font-mono font-bold text-neutral-900 text-sm">{t('reports.metrics.efficiency')}: {payload[0].value}%</p>
         </div>
       );
     }

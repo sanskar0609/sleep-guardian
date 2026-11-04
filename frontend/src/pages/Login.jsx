@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
-import { Moon, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import LanguageSelector from '../components/common/LanguageSelector';
+import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
 const Login = () => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +23,7 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
-      setErrorMsg('Please fill in all fields.');
+      setErrorMsg(t('auth.fillAllFields'));
       return;
     }
     
@@ -32,10 +35,10 @@ const Login = () => {
       if (res.success) {
         navigate(from, { replace: true });
       } else {
-        setErrorMsg(res.message || 'Invalid email or password.');
+        setErrorMsg(res.message || t('auth.invalidCredentials'));
       }
     } catch (err) {
-      setErrorMsg('Unable to connect to SleepGuardian backend.');
+      setErrorMsg(t('auth.connectionError'));
     } finally {
       setSubmitting(false);
     }
@@ -44,14 +47,19 @@ const Login = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-[#FAFAF9] font-sans p-6 text-neutral-900">
       <div className="w-full max-w-md bg-white border border-neutral-200 rounded-2xl p-8 md:p-10 shadow-xs relative">
+        {/* Language selector in top right of auth card */}
+        <div className="absolute top-5 right-5">
+          <LanguageSelector />
+        </div>
+
         {/* Brand */}
-        <div className="flex flex-col items-center text-center mb-8">
+        <div className="flex flex-col items-center text-center mb-8 mt-2">
           <div className="w-10 h-10 bg-black rounded-xl text-white flex items-center justify-center font-black text-sm tracking-tighter mb-4">
             SG
           </div>
-          <h2 className="text-2xl font-extrabold text-neutral-950 tracking-tight">Sign in to SleepGuardian</h2>
+          <h2 className="text-2xl font-extrabold text-neutral-950 tracking-tight">{t('auth.signInTitle')}</h2>
           <p className="text-xs text-neutral-500 mt-1 max-w-xs leading-relaxed">
-            Enter your caretaker or administrator credentials to access live CCTV surveillance.
+            {t('auth.signInSubtitle')}
           </p>
         </div>
 
@@ -67,7 +75,7 @@ const Login = () => {
           {/* Email field */}
           <div className="space-y-1.5">
             <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-              Email Address
+              {t('auth.emailLabel')}
             </label>
             <input
               id="email"
@@ -75,7 +83,7 @@ const Login = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="rahul@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition-all duration-150"
             />
           </div>
@@ -83,7 +91,7 @@ const Login = () => {
           {/* Password field */}
           <div className="space-y-1.5">
             <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-              Password
+              {t('auth.passwordLabel')}
             </label>
             <div className="relative">
               <input
@@ -92,13 +100,14 @@ const Login = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 className="block w-full pl-3.5 pr-10 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition-all duration-150"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-700"
+                aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -114,22 +123,22 @@ const Login = () => {
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Signing in...</span>
+                <span>{t('auth.signingIn')}</span>
               </>
             ) : (
-              <span>Sign In →</span>
+              <span>{t('auth.signInBtn')}</span>
             )}
           </button>
         </form>
 
         <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
-          <span>Don't have an account?</span>
+          <span>{t('auth.noAccount')}</span>
           <button
             type="button"
             onClick={() => navigate('/register')}
             className="font-bold text-neutral-900 hover:underline"
           >
-            Create an Account →
+            {t('auth.createAccountBtn')}
           </button>
         </div>
 
@@ -139,7 +148,7 @@ const Login = () => {
             onClick={() => navigate('/')}
             className="hover:text-black transition-colors text-[11px]"
           >
-            ← Back to Home
+            {t('common.backToHome')}
           </button>
           <span className="font-mono text-[10px]">v1.0.4 · WCE 2026</span>
         </div>

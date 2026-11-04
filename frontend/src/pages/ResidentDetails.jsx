@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { personApi } from '../api/personApi';
 import { sleepSessionApi } from '../api/sleepSessionApi';
 import { movementApi } from '../api/movementApi';
@@ -21,13 +22,14 @@ import {
   BedDouble, 
   Clock, 
   Activity, 
-  BarChart3,
-  Fingerprint,
-  Sun,
-  Moon
+  BarChart3, 
+  Fingerprint, 
+  Sun, 
+  Moon 
 } from 'lucide-react';
 
 const ResidentDetails = () => {
+  const { t } = useTranslation();
   const { personId } = useParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -69,21 +71,19 @@ const ResidentDetails = () => {
       setDailyReports(reportsRes.data || []);
     } catch (err) {
       console.error('Error fetching resident details:', err);
-      let errMsg = 'Failed to load resident profile.';
+      let errMsg = t('common.error');
       if (err.response) {
         if (err.response.status === 403) {
           errMsg = 'You do not have permission to view this resident.';
         } else if (err.response.status === 404) {
           errMsg = 'Resident not found.';
-        } else if (err.response.status === 500) {
-          errMsg = 'Server error. Please try again.';
         }
       }
       setError(errMsg);
     } finally {
       setLoading(false);
     }
-  }, [personId]);
+  }, [personId, t]);
 
   // Live camera status polling to sync real-time duration if currently monitored
   useEffect(() => {
@@ -211,7 +211,7 @@ const ResidentDetails = () => {
       <div className="space-y-4">
         <Link to="/residents" className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-neutral-900 hover:underline">
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>RETURN TO RESIDENT DIRECTORY</span>
+          <span>{t('residentDetails.backToResidents')}</span>
         </Link>
         <ErrorMessage message={error} onRetry={fetchResidentData} />
       </div>
@@ -228,18 +228,18 @@ const ResidentDetails = () => {
           <Link 
             to="/residents" 
             className="p-2 border border-neutral-200 hover:border-neutral-400 text-neutral-700 bg-white rounded-xl shadow-2xs transition"
-            title="Back to Residents List"
+            title={t('residentDetails.backToResidents')}
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <span className="font-mono text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">RESIDENT PROFILE</span>
+            <span className="font-mono text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">{t('residentDetails.category')}</span>
             <h2 className="text-xl font-extrabold text-neutral-900 tracking-tight leading-tight">{person?.name}</h2>
           </div>
         </div>
 
         <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
-          RM {person?.room} • BED {person?.bed}
+          {t('dashboard.room')} {person?.room} • {t('dashboard.bed')} {person?.bed}
         </span>
       </div>
 
@@ -254,37 +254,37 @@ const ResidentDetails = () => {
               </div>
               <div>
                 <h3 className="font-bold text-neutral-900 text-sm">{person?.name}</h3>
-                <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider block">Demographics</span>
+                <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider block">{t('residentDetails.category')}</span>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-neutral-400 font-medium">Unique ID</span>
+                <span className="text-neutral-400 font-medium">{t('residentDetails.residentId')}</span>
                 <span className="font-mono font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded text-[11px]">
                   {person?.id}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400 font-medium">Age & Gender</span>
-                <span className="font-mono font-semibold text-neutral-800 capitalize">{person?.age} yrs • {person?.gender.toLowerCase()}</span>
+                <span className="text-neutral-400 font-medium">{t('residentDetails.ageGender')}</span>
+                <span className="font-mono font-semibold text-neutral-800 capitalize">{person?.age} {t('common.yearsShort')} • {person?.gender.toLowerCase()}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400 font-medium">Room & Bed</span>
-                <span className="font-mono font-semibold text-neutral-800">Room {person?.room} • Bed {person?.bed}</span>
+                <span className="text-neutral-400 font-medium">{t('residentDetails.roomBed')}</span>
+                <span className="font-mono font-semibold text-neutral-800">{t('dashboard.room')} {person?.room} • {t('dashboard.bed')} {person?.bed}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400 font-medium">Guardian Name</span>
+                <span className="text-neutral-400 font-medium">{t('residentDetails.guardian')}</span>
                 <span className="font-semibold text-neutral-800">{person?.guardianName}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-neutral-400 font-medium flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-neutral-400" /> Contact
+                  <Phone className="w-3.5 h-3.5 text-neutral-400" /> {t('residentDetails.contact')}
                 </span>
                 <span className="font-mono font-semibold text-neutral-800">{person?.guardianContact}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-neutral-400 font-medium">Face Registered</span>
+                <span className="text-neutral-400 font-medium">Face Biometrics</span>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
                   person?.faceRegistrationStatus === 'REGISTERED' 
                     ? 'text-neutral-900 bg-neutral-100 border-neutral-300' 
@@ -301,13 +301,13 @@ const ResidentDetails = () => {
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
               <div className="flex items-center space-x-2">
                 <BedDouble className="w-4 h-4 text-neutral-700" />
-                <h3 className="font-bold text-neutral-900 text-sm">Monitoring Status</h3>
+                <h3 className="font-bold text-neutral-900 text-sm">{t('dashboard.monitoringStatus')}</h3>
               </div>
               <div className="flex items-center gap-2">
                 {isLiveActive && (
                   <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-neutral-900 text-white border border-neutral-900">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>LIVE CCTV</span>
+                    <span>{t('landing.liveMonitoring')}</span>
                   </span>
                 )}
                 <SleepStatusBadge status={status} />
@@ -324,7 +324,7 @@ const ResidentDetails = () => {
               }`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                    <Moon className="w-3 h-3 text-neutral-800" /> Sleep Timing
+                    <Moon className="w-3 h-3 text-neutral-800" /> {t('reports.metrics.sleepDuration')}
                   </span>
                   {status === 'SLEEPING' && (
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -333,10 +333,10 @@ const ResidentDetails = () => {
                 <div className="font-mono text-xl font-extrabold text-neutral-900 tracking-tight">
                   {status === 'SLEEPING'
                     ? formatTimer(activeSleepDuration)
-                    : (sessions[0]?.durationSeconds ? formatDuration(sessions[0].durationSeconds, 's') : '00:00')}
+                    : (sessions[0]?.durationSeconds ? formatDuration(sessions[0].durationSeconds, 's', t) : '00:00')}
                 </div>
                 <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
-                  {status === 'SLEEPING' ? 'Active Sleep Session' : 'Last Sleep Duration'}
+                  {status === 'SLEEPING' ? t('dashboard.activeSleep') : t('dashboard.lastSleep')}
                 </span>
               </div>
 
@@ -348,7 +348,7 @@ const ResidentDetails = () => {
               }`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                    <Sun className="w-3 h-3 text-amber-600" /> Awake Timing
+                    <Sun className="w-3 h-3 text-amber-600" /> {t('reports.metrics.awakeTiming')}
                   </span>
                   {status === 'AWAKE' && (
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -358,7 +358,7 @@ const ResidentDetails = () => {
                   {formatTimer(activeAwakeDuration)}
                 </div>
                 <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
-                  {status === 'AWAKE' ? 'Active Awake Session' : 'Prior Awake'}
+                  {status === 'AWAKE' ? t('dashboard.activeAwake') : t('reports.metrics.awakeTiming')}
                 </span>
               </div>
             </div>
@@ -367,24 +367,24 @@ const ResidentDetails = () => {
             <div className="space-y-2.5 text-xs pt-1 border-t border-neutral-100">
               {sessions.length > 0 && sessions[0].sleepStart && (
                 <div className="flex justify-between">
-                  <span className="text-neutral-400 font-medium">Last Sleep Start</span>
+                  <span className="text-neutral-400 font-medium">{t('residentDetails.sessionStart')}</span>
                   <span className="font-mono font-semibold text-neutral-800">
-                    {formatDateTime(sessions[0].sleepStart)}
+                    {formatDateTime(sessions[0].sleepStart, t)}
                   </span>
                 </div>
               )}
               {sessions.length > 0 && sessions[0].wakeTime && (
                 <div className="flex justify-between">
-                  <span className="text-neutral-400 font-medium">Last Wake Time</span>
+                  <span className="text-neutral-400 font-medium">{t('residentDetails.wakeUpTime')}</span>
                   <span className="font-mono font-semibold text-neutral-800">
-                    {formatDateTime(sessions[0].wakeTime)}
+                    {formatDateTime(sessions[0].wakeTime, t)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-neutral-400 font-medium">Surveillance Feed</span>
+                <span className="text-neutral-400 font-medium">{t('landing.cameraSource')}</span>
                 <span className="font-mono font-semibold text-neutral-800">
-                  {sessions[0]?.cameraId || 'Camera #01 (Active)'}
+                  {sessions[0]?.cameraId || `${t('navbar.cam')} #01`}
                 </span>
               </div>
             </div>
@@ -397,7 +397,7 @@ const ResidentDetails = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3.5 border-b border-neutral-100 space-y-2 sm:space-y-0">
               <div className="flex items-center space-x-2">
                 <Activity className="w-4 h-4 text-neutral-900" />
-                <h3 className="font-bold text-neutral-900 text-sm">Session Movement Telemetry</h3>
+                <h3 className="font-bold text-neutral-900 text-sm">{t('residentDetails.movementTelemetry')}</h3>
               </div>
               {/* Session Selector */}
               {sessions.length > 0 && (
@@ -408,7 +408,7 @@ const ResidentDetails = () => {
                 >
                   {sessions.map(s => (
                     <option key={s.id} value={s.id}>
-                      {formatDate(s.sleepStart)} ({s.status.replace('_', ' ')})
+                      {formatDate(s.sleepStart, t)} ({s.status.replace('_', ' ')})
                     </option>
                   ))}
                 </select>
@@ -421,35 +421,35 @@ const ResidentDetails = () => {
                 {/* Movement summaries & Awake duration */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 bg-neutral-50 rounded-xl border border-neutral-200">
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">Sleep Duration</span>
+                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">{t('reports.metrics.sleepDuration')}</span>
                     <p className="text-base font-bold font-mono text-neutral-900">
-                      {selectedSession.durationSeconds ? formatDuration(selectedSession.durationSeconds, 's') : 'In Progress'}
+                      {selectedSession.durationSeconds ? formatDuration(selectedSession.durationSeconds, 's', t) : t('common.active')}
                     </p>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">Awake Before</span>
+                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">{t('reports.metrics.awakeTiming')}</span>
                     <p className="text-base font-bold font-mono text-neutral-900">
                       {(() => {
                         const idx = sessions.findIndex(s => s.id === selectedSession.id);
                         const prior = idx !== -1 ? getPriorAwakeSeconds(idx) : null;
-                        return prior !== null ? formatDuration(prior, 's') : 'Baseline';
+                        return prior !== null ? formatDuration(prior, 's', t) : '--';
                       })()}
                     </p>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">Movements</span>
+                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">{t('reports.metrics.movement')}</span>
                     <p className="text-base font-bold font-mono text-neutral-900">
                       {movementSummary?.totalMovements || 0}
                     </p>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">Avg Movement</span>
+                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">{t('reports.metrics.avgMovement')}</span>
                     <p className="text-base font-bold font-mono text-neutral-900">
                       {movementSummary?.averageMovementScore !== null ? movementSummary?.averageMovementScore.toFixed(3) : '0.000'}
                     </p>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">Interruptions</span>
+                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wide">{t('reports.metrics.interruptions')}</span>
                     <p className="text-base font-bold font-mono text-neutral-900">
                       {movementSummary?.interruptionCount || selectedSession.interruptionCount || 0}
                     </p>
@@ -459,7 +459,7 @@ const ResidentDetails = () => {
                 {/* Recharts movement over time */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs font-mono font-semibold text-neutral-400">
-                    <span>Movement Activity Timeline</span>
+                    <span>{t('landing.feature3Title')}</span>
                     <span>Score (0.0 - 1.0)</span>
                   </div>
                   {loadingMovements ? (
@@ -473,8 +473,8 @@ const ResidentDetails = () => {
               </div>
             ) : (
               <EmptyState 
-                title="No Sleep Session Selected" 
-                description="Please register sleep sessions first to monitor movement patterns."
+                title={t('residentDetails.noSessions')} 
+                description={t('residentDetails.selectSessionToInspect')}
               />
             )}
           </div>
@@ -486,28 +486,28 @@ const ResidentDetails = () => {
         <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
           <div className="flex items-center space-x-2">
             <BarChart3 className="w-4 h-4 text-neutral-900" />
-            <h3 className="font-bold text-neutral-900 text-sm">Sleep Session History</h3>
+            <h3 className="font-bold text-neutral-900 text-sm">{t('residentDetails.sleepSessions')}</h3>
           </div>
-          <span className="text-xs font-mono text-neutral-400">{sessions.length} sessions logged</span>
+          <span className="text-xs font-mono text-neutral-400">{sessions.length} {t('common.verified')}</span>
         </div>
 
         {sessions.length === 0 ? (
           <EmptyState 
-            title="No Sleep History Available" 
-            description="The AI model has not logged any sleep sessions for this resident yet."
+            title={t('residentDetails.noSessions')} 
+            description={t('residentDetails.selectSessionToInspect')}
           />
         ) : (
           <div className="overflow-x-auto w-full border border-neutral-100 rounded-xl">
             <table className="min-w-full divide-y divide-neutral-100 text-left text-xs text-neutral-700">
               <thead className="bg-neutral-50/70 text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">
                 <tr>
-                  <th className="px-5 py-3">Date</th>
-                  <th className="px-5 py-3">Sleep Start</th>
-                  <th className="px-5 py-3">Wake Time</th>
-                  <th className="px-5 py-3">Sleep Duration</th>
-                  <th className="px-5 py-3">Awake Timing</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-center">Interruptions</th>
+                  <th className="px-5 py-3">{t('reports.reportDate')}</th>
+                  <th className="px-5 py-3">{t('residentDetails.sessionStart')}</th>
+                  <th className="px-5 py-3">{t('residentDetails.wakeUpTime')}</th>
+                  <th className="px-5 py-3">{t('reports.metrics.sleepDuration')}</th>
+                  <th className="px-5 py-3">{t('reports.metrics.awakeTiming')}</th>
+                  <th className="px-5 py-3">{t('residentDetails.sessionStatus')}</th>
+                  <th className="px-5 py-3 text-center">{t('reports.metrics.interruptions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 bg-white font-medium text-neutral-800">
@@ -522,30 +522,30 @@ const ResidentDetails = () => {
                       }`}
                     >
                       <td className="px-5 py-3.5 whitespace-nowrap text-neutral-900 font-bold font-mono">
-                        {formatDate(sess.sleepStart)}
+                        {formatDate(sess.sleepStart, t)}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-neutral-600 font-mono">
-                        {formatDateTime(sess.sleepStart)}
+                        {formatDateTime(sess.sleepStart, t)}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-neutral-600 font-mono">
-                        {sess.wakeTime ? formatDateTime(sess.wakeTime) : 'In Progress'}
+                        {sess.wakeTime ? formatDateTime(sess.wakeTime, t) : t('common.active')}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap font-bold text-neutral-900 font-mono">
-                        {sess.durationSeconds ? formatDuration(sess.durationSeconds, 's') : 'N/A'}
+                        {sess.durationSeconds ? formatDuration(sess.durationSeconds, 's', t) : '--'}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
                         {priorAwake !== null ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-neutral-800">
                             <Sun className="w-3 h-3 text-amber-600" />
-                            {formatDuration(priorAwake, 's')}
+                            {formatDuration(priorAwake, 's', t)}
                           </span>
                         ) : index === 0 && status === 'AWAKE' ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-neutral-800">
                             <Sun className="w-3 h-3 text-amber-600" />
-                            {formatTimer(activeAwakeDuration)} (Active)
+                            {formatTimer(activeAwakeDuration)} ({t('common.active')})
                           </span>
                         ) : (
-                          <span className="text-neutral-400">Baseline</span>
+                          <span className="text-neutral-400">--</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">

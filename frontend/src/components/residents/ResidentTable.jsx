@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 import SleepStatusBadge from '../dashboard/SleepStatusBadge';
 import { formatDuration } from '../../utils/formatDuration';
 import { useAuth } from '../../hooks/useAuth';
 
 const ResidentTable = ({ residents = [], onEdit, onDelete }) => {
+  const { t } = useTranslation();
   const { role } = useAuth();
   const isAdmin = role === 'ADMIN';
 
@@ -14,32 +16,32 @@ const ResidentTable = ({ residents = [], onEdit, onDelete }) => {
       <table className="min-w-full divide-y divide-neutral-100 text-left text-xs text-neutral-700">
         <thead className="bg-neutral-50/70 text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">
           <tr>
-            <th scope="col" className="px-5 py-3.5">Resident</th>
-            <th scope="col" className="px-5 py-3.5">Age / Gender</th>
-            <th scope="col" className="px-5 py-3.5">Room & Bed</th>
-            <th scope="col" className="px-5 py-3.5">Status</th>
-            <th scope="col" className="px-5 py-3.5">Sleep Duration</th>
-            <th scope="col" className="px-5 py-3.5">Awake Timing</th>
-            <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.resident')}</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.ageGender')}</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.roomBed')}</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.status')}</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.sleepDuration')}</th>
+            <th scope="col" className="px-5 py-3.5">{t('residents.table.awakeTiming')}</th>
+            <th scope="col" className="px-5 py-3.5 text-right">{t('residents.table.actions')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-100 bg-white font-medium text-neutral-900">
           {residents.map((resident) => {
             const { id, name, age, gender, room, bed, status, currentSleepDuration, lastSession } = resident;
             
-            let sleepDurationStr = 'N/A';
+            let sleepDurationStr = '--';
             if (status === 'SLEEPING' && currentSleepDuration !== null) {
-              sleepDurationStr = formatDuration(currentSleepDuration, 's');
+              sleepDurationStr = formatDuration(currentSleepDuration, 's', t);
             } else if (lastSession && lastSession.durationSeconds) {
-              sleepDurationStr = formatDuration(lastSession.durationSeconds, 's');
+              sleepDurationStr = formatDuration(lastSession.durationSeconds, 's', t);
             }
 
-            let awakeTimingStr = 'Active';
+            let awakeTimingStr = t('common.active');
             if (status === 'AWAKE' && lastSession && lastSession.wakeTime) {
               const elapsedSecs = Math.max(0, Math.floor((new Date() - new Date(lastSession.wakeTime)) / 1000));
-              awakeTimingStr = formatDuration(elapsedSecs, 's');
+              awakeTimingStr = formatDuration(elapsedSecs, 's', t);
             } else if (status === 'SLEEPING') {
-              awakeTimingStr = 'Asleep';
+              awakeTimingStr = t('dashboard.sleeping');
             }
 
             return (
@@ -53,11 +55,11 @@ const ResidentTable = ({ residents = [], onEdit, onDelete }) => {
                   </div>
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap text-neutral-600 font-mono">
-                  {age} yrs • <span className="capitalize">{gender.toLowerCase()}</span>
+                  {age} {t('common.yearsShort')} • <span className="capitalize">{gender.toLowerCase()}</span>
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap">
                   <span className="px-2.5 py-1 bg-neutral-100 text-neutral-900 text-[11px] font-mono font-bold rounded-md border border-neutral-200">
-                    RM {room} • BED {bed}
+                    {t('dashboard.room')} {room} • {t('dashboard.bed')} {bed}
                   </span>
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap">
@@ -89,7 +91,7 @@ const ResidentTable = ({ residents = [], onEdit, onDelete }) => {
                     <Link
                       to={`/residents/${id}`}
                       className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-lg transition"
-                      title="View Profile Details"
+                      title={t('residents.table.viewProfile')}
                     >
                       <Eye className="w-4 h-4" />
                     </Link>
@@ -100,14 +102,14 @@ const ResidentTable = ({ residents = [], onEdit, onDelete }) => {
                         <button
                           onClick={() => onEdit(resident)}
                           className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-lg transition"
-                          title="Edit Resident"
+                          title={t('residents.table.editResident')}
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => onDelete(id)}
-                          className="p-1.5 text-neutral-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                          title="Delete Resident"
+                          className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition"
+                          title={t('residents.table.deleteResident')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDashboard } from '../hooks/useDashboard';
 import { useResidents } from '../hooks/useResidents';
 import { useAuth } from '../hooks/useAuth';
@@ -14,6 +15,7 @@ import EmptyState from '../components/common/EmptyState';
 import { Plus, X, UserPlus, Save, AlertTriangle, Fingerprint, RefreshCw, Copy, CheckCircle } from 'lucide-react';
 
 const Residents = () => {
+  const { t } = useTranslation();
   const { role } = useAuth();
   const isAdmin = role === 'ADMIN';
 
@@ -101,26 +103,27 @@ const Residents = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to remove this resident? This action cannot be undone.')) {
+    const target = residents.find(r => r.id === id);
+    if (!window.confirm(t('residents.modal.deleteConfirm', { name: target?.name || id }))) {
       return;
     }
     try {
       await personApi.deletePerson(id);
       refresh();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to delete resident.');
+      alert(err.response?.data?.message || t('common.error'));
     }
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.age || !formData.room || !formData.bed || !formData.guardianName || !formData.guardianContact) {
-      setFormError('Please fill in all fields.');
+      setFormError(t('common.error'));
       return;
     }
 
     if (isNaN(formData.age) || parseInt(formData.age) < 0 || parseInt(formData.age) > 130) {
-      setFormError('Please enter a valid age (0 - 130).');
+      setFormError(t('common.error'));
       return;
     }
 
@@ -156,7 +159,7 @@ const Residents = () => {
       setModalOpen(false);
       refresh();
     } catch (err) {
-      setFormError(err.response?.data?.message || 'Failed to save resident information.');
+      setFormError(err.response?.data?.message || t('common.error'));
     } finally {
       setSubmitting(false);
     }
@@ -174,13 +177,13 @@ const Residents = () => {
     <div className="space-y-6 font-sans">
       {/* Header */}
       <PageHeader
-        category="CARE SUITE DIRECTORY"
-        title="Resident Registry"
-        description="Monitor resident profiles, inspect live sleep states, and manage biometric face bindings."
+        category={t('residents.category')}
+        title={t('residents.title')}
+        description={t('residents.subtitle')}
       >
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
-            {residents.length} REGISTERED
+            {residents.length} {t('common.verified')}
           </span>
           {isAdmin && (
             <button
@@ -188,7 +191,7 @@ const Residents = () => {
               className="flex items-center gap-1.5 px-4 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Register Resident</span>
+              <span>{t('residents.addResident')}</span>
             </button>
           )}
         </div>
@@ -211,8 +214,8 @@ const Residents = () => {
       {/* Main List */}
       {filteredResidents.length === 0 ? (
         <EmptyState
-          title="No Matching Residents"
-          description="Try broadening your filters or adjusting your search term."
+          title={t('dashboard.noResidentsRegistered')}
+          description={t('dashboard.noResidentsDesc')}
         />
       ) : (
         <>
@@ -249,7 +252,7 @@ const Residents = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-neutral-900 text-sm">
-                    {editingResident ? 'Edit Resident Profile' : 'Register New Resident'}
+                    {editingResident ? t('residents.modal.editTitle') : t('residents.modal.addTitle')}
                   </h3>
                   <span className="font-mono text-[10px] text-neutral-400 block">AI Biometrics Binding</span>
                 </div>
@@ -282,7 +285,7 @@ const Residents = () => {
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">Unique Resident ID</span>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">{t('residents.modal.uniqueId')}</span>
                           <span className="px-1.5 py-0.2 bg-neutral-200 text-neutral-800 text-[9px] font-mono font-bold rounded">AI Linked</span>
                         </div>
                         <p className="text-base font-bold font-mono text-neutral-900 tracking-wide mt-0.5">{uniqueId}</p>
@@ -310,7 +313,7 @@ const Residents = () => {
                           title="Copy Unique ID to clipboard"
                         >
                           <Copy className="w-3 h-3 text-neutral-600" />
-                          <span>{copied ? 'Copied!' : 'Copy'}</span>
+                          <span>{copied ? t('residents.modal.copied') : 'Copy'}</span>
                         </button>
                       </div>
                     )}
@@ -318,20 +321,20 @@ const Residents = () => {
 
                   {/* Name */}
                   <div className="col-span-2 space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Full Name</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.nameLabel')}</label>
                     <input
                       type="text"
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Rahul Sharma"
+                      placeholder={t('residents.modal.namePlaceholder')}
                       className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition"
                     />
                   </div>
 
                   {/* Age */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Age</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.ageLabel')}</label>
                     <input
                       type="number"
                       required
@@ -346,7 +349,7 @@ const Residents = () => {
 
                   {/* Gender */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Gender</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.genderLabel')}</label>
                     <select
                       value={formData.gender}
                       onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
@@ -360,7 +363,7 @@ const Residents = () => {
 
                   {/* Room */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Room Number</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.roomLabel')}</label>
                     <input
                       type="text"
                       required
@@ -373,7 +376,7 @@ const Residents = () => {
 
                   {/* Bed */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Bed Designation</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.bedLabel')}</label>
                     <input
                       type="text"
                       required
@@ -386,7 +389,7 @@ const Residents = () => {
 
                   {/* Guardian Name */}
                   <div className="col-span-2 space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Guardian Name</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.guardianLabel')}</label>
                     <input
                       type="text"
                       required
@@ -399,7 +402,7 @@ const Residents = () => {
 
                   {/* Guardian Contact */}
                   <div className="col-span-2 space-y-1">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">Guardian Contact</label>
+                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('residents.modal.guardianContactLabel')}</label>
                     <input
                       type="text"
                       required
@@ -415,7 +418,7 @@ const Residents = () => {
                     <div className="col-span-2 space-y-2 pt-2 border-t border-neutral-100">
                       <div className="flex items-center justify-between">
                         <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">
-                          Face Registration (5 Images)
+                          {t('residents.modal.photosLabel')}
                         </label>
                         <span className="text-[10px] font-mono font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded flex items-center gap-1">
                           <CheckCircle className="w-3 h-3 text-neutral-700" />
@@ -488,7 +491,7 @@ const Residents = () => {
                   onClick={() => setModalOpen(false)}
                   className="px-4 py-2 border border-neutral-300 text-neutral-700 font-bold rounded-xl text-xs uppercase tracking-wider bg-white hover:bg-neutral-100 transition shadow-2xs"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -496,7 +499,13 @@ const Residents = () => {
                   className="flex items-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Registering...' : 'Save Profile'}</span>
+                  <span>
+                    {submitting
+                      ? t('residents.modal.saving')
+                      : editingResident
+                      ? t('residents.modal.updateBtn')
+                      : t('residents.modal.saveBtn')}
+                  </span>
                 </button>
               </div>
             </form>

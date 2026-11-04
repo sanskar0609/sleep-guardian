@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Moon, Sun, Ban, Activity, Compass, Calendar, Download } from 'lucide-react';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatDate } from '../../utils/formatDate';
 
 const DailyReportCard = ({ report, onDownload }) => {
+  const { t } = useTranslation();
   const { date, durationMinutes, interruptions, movementAvg, efficiencyPct, awakeMinutes: reportAwake } = report;
   const awakeMinutes = reportAwake != null ? reportAwake : Math.max(0, 1440 - (durationMinutes || 0));
 
@@ -14,7 +16,7 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="flex items-center space-x-2 text-neutral-800">
           <Calendar className="w-3.5 h-3.5 text-neutral-500" />
           <span className="font-bold text-neutral-900 text-xs tracking-tight">
-            {formatDate(date)}
+            {formatDate(date, t)}
           </span>
         </div>
         <div className="flex items-center space-x-2">
@@ -26,7 +28,7 @@ const DailyReportCard = ({ report, onDownload }) => {
                 e.stopPropagation();
                 onDownload(report);
               }}
-              title="Download Daily Report"
+              title={t('reports.downloadDailyReport')}
               className="p-1 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-200/60 rounded-md transition"
             >
               <Download className="w-3 h-3" />
@@ -41,10 +43,10 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="p-2.5 bg-white border border-neutral-200 rounded-xl space-y-0.5 shadow-2xs">
           <div className="flex items-center space-x-1 text-neutral-500 text-[10px] font-mono font-bold uppercase">
             <Moon className="w-3 h-3 text-neutral-800" />
-            <span>Sleep Duration</span>
+            <span>{t('reports.metrics.sleepDuration')}</span>
           </div>
           <p className="text-sm font-extrabold font-mono text-neutral-900">
-            {formatDuration(durationMinutes)}
+            {formatDuration(durationMinutes, 'minutes', t)}
           </p>
         </div>
 
@@ -52,10 +54,10 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="p-2.5 bg-white border border-neutral-200 rounded-xl space-y-0.5 shadow-2xs">
           <div className="flex items-center space-x-1 text-neutral-500 text-[10px] font-mono font-bold uppercase">
             <Sun className="w-3 h-3 text-amber-600" />
-            <span>Awake Timing</span>
+            <span>{t('reports.metrics.awakeTiming')}</span>
           </div>
           <p className="text-sm font-extrabold font-mono text-neutral-900">
-            {formatDuration(awakeMinutes)}
+            {formatDuration(awakeMinutes, 'minutes', t)}
           </p>
         </div>
       </div>
@@ -66,7 +68,7 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="space-y-0.5">
           <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
             <Compass className="w-2.5 h-2.5 text-neutral-500" />
-            <span>Efficiency</span>
+            <span>{t('reports.metrics.efficiency')}</span>
           </div>
           <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
             {efficiencyPct ? `${Math.round(efficiencyPct)}%` : '0%'}
@@ -77,7 +79,7 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="space-y-0.5">
           <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
             <Ban className="w-2.5 h-2.5 text-neutral-500" />
-            <span>Interruptions</span>
+            <span>{t('reports.metrics.interruptions')}</span>
           </div>
           <p className="text-xs font-bold font-mono text-neutral-900">
             {interruptions !== undefined && interruptions !== null ? interruptions : 0}
@@ -88,7 +90,7 @@ const DailyReportCard = ({ report, onDownload }) => {
         <div className="space-y-0.5">
           <div className="flex items-center space-x-1 text-neutral-400 text-[9px] font-mono font-bold uppercase">
             <Activity className="w-2.5 h-2.5 text-neutral-500" />
-            <span>Movement</span>
+            <span>{t('reports.metrics.movement')}</span>
           </div>
           <p className="text-xs font-bold font-mono text-neutral-900">
             {movementAvg !== undefined && movementAvg !== null ? movementAvg.toFixed(3) : '0.000'}

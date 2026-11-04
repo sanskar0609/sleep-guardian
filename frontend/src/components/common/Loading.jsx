@@ -1,6 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const Loading = ({ fullPage, size = 'md' }) => {
+  const { t } = useTranslation();
+
   const sizeClasses = {
     sm: 'w-5 h-5 border-2',
     md: 'w-8 h-8 border-2',
@@ -15,7 +18,7 @@ const Loading = ({ fullPage, size = 'md' }) => {
     <div className={containerClasses}>
       <div className="flex flex-col items-center space-y-3 font-sans">
         <div className={`animate-spin rounded-full border-neutral-200 border-t-black ${sizeClasses[size]}`}></div>
-        {fullPage && <p className="text-neutral-400 font-mono text-xs uppercase tracking-wider animate-pulse">Initializing Telemetry...</p>}
+        {fullPage && <p className="text-neutral-400 font-mono text-xs uppercase tracking-wider animate-pulse">{t('common.initializing')}</p>}
       </div>
     </div>
   );

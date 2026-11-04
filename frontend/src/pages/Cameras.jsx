@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cameraApi } from '../api/cameraApi';
 import PageHeader from '../components/layout/PageHeader';
 import Loading from '../components/common/Loading';
@@ -8,6 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { Video, Play, Square, RefreshCw, Cpu, Activity } from 'lucide-react';
 
 const Cameras = () => {
+  const { t } = useTranslation();
   const { role } = useAuth();
   const isAdmin = role === 'ADMIN';
 
@@ -52,11 +54,11 @@ const Cameras = () => {
       setAiStatuses(statuses);
     } catch (err) {
       console.error('Error fetching cameras:', err);
-      setError('Unable to retrieve camera systems status.');
+      setError(t('common.error'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchCamerasAndStatuses();
@@ -76,7 +78,7 @@ const Cameras = () => {
   const handleStart = async (cameraId) => {
     setActingCameraId(cameraId);
     try {
-      const source = window.prompt('Enter camera stream/file source (e.g. videos/test2.mp4 or IP URL):', 'videos/test2.mp4');
+      const source = window.prompt(t('cameras.startPrompt'), 'videos/test2.mp4');
       if (source === null) return;
       
       await cameraApi.startCamera(cameraId, source);
@@ -89,7 +91,7 @@ const Cameras = () => {
   };
 
   const handleStop = async (cameraId) => {
-    if (!window.confirm(`Stop AI stream monitoring on camera ${cameraId}?`)) return;
+    if (!window.confirm(t('cameras.stopConfirm', { id: cameraId }))) return;
     
     setActingCameraId(cameraId);
     try {
@@ -118,22 +120,22 @@ const Cameras = () => {
   return (
     <div className="space-y-6 font-sans">
       <PageHeader 
-        category="HARDWARE & FEED TELEMETRY"
-        title="Networked Surveillance Nodes" 
-        description="Inspect hardware state, verify real-time processing FPS, and start or halt AI pipelines."
+        category={t('cameras.category')}
+        title={t('cameras.title')} 
+        description={t('cameras.subtitle')}
       >
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
             <span className={`w-1.5 h-1.5 rounded-full ${runningCount > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'}`}></span>
-            <span>{runningCount} / {cameras.length} NODES RUNNING</span>
+            <span>{runningCount} / {cameras.length} {t('cameras.activeNodes', { count: runningCount })}</span>
           </span>
         </div>
       </PageHeader>
 
       {cameras.length === 0 ? (
         <EmptyState 
-          title="No Cameras Registered" 
-          description="There are no cameras registered in the database. Contact your system administrator."
+          title={t('cameras.noCameras')} 
+          description={t('cameras.noCamerasDesc')}
           icon={Video}
         />
       ) : (
@@ -156,11 +158,11 @@ const Cameras = () => {
                     <div className="flex items-center justify-between z-10">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-xs text-[10px] font-mono font-bold text-white border border-white/10">
                         <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 animate-pulse' : 'bg-neutral-500'}`}></span>
-                        <span>{isRunning ? 'STREAM ONLINE' : 'FEED IDLE'}</span>
+                        <span>{isRunning ? t('liveCamera.connected') : t('liveCamera.disconnected')}</span>
                       </span>
 
                       <span className="font-mono text-[10px] text-neutral-400 bg-black/60 px-2 py-0.5 rounded border border-white/5">
-                        CAM-{cam.id}
+                        {t('navbar.cam')}-{cam.id}
                       </span>
                     </div>
 
@@ -171,29 +173,29 @@ const Cameras = () => {
 
                     {/* Bottom plate caption */}
                     <div className="z-10 bg-gradient-to-t from-black/90 to-transparent -mx-3.5 -mb-3.5 p-3 pt-4">
-                      <p className="text-white font-bold text-xs truncate">{cam.name || `Surveillance Node ${cam.id}`}</p>
-                      <p className="text-neutral-400 font-mono text-[10px] truncate mt-0.5">{cam.source || 'Default Stream'}</p>
+                      <p className="text-white font-bold text-xs truncate">{cam.name || `${t('navbar.cam')} ${cam.id}`}</p>
+                      <p className="text-neutral-400 font-mono text-[10px] truncate mt-0.5">{cam.source || t('cameras.sourceUrl')}</p>
                     </div>
                   </div>
 
                   {/* Node Metrics */}
                   <div className="space-y-2.5 text-xs text-neutral-600 mb-5">
                     <div className="flex justify-between items-center">
-                      <span className="text-neutral-400 font-medium">Pipeline Rate</span>
+                      <span className="text-neutral-400 font-medium">{t('cameras.inferenceFps')}</span>
                       <span className="font-mono font-bold text-neutral-900">
                         {aiStatus.fps !== undefined ? Number(aiStatus.fps).toFixed(1) : '0.0'} <span className="text-[10px] text-neutral-400 font-normal">fps</span>
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-neutral-400 font-medium">Frames Evaluated</span>
+                      <span className="text-neutral-400 font-medium">{t('cameras.processedFrames')}</span>
                       <span className="font-mono font-bold text-neutral-900">
                         {aiStatus.frame_count ? aiStatus.frame_count.toLocaleString() : '0'}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-neutral-400 font-medium">Processing State</span>
+                      <span className="text-neutral-400 font-medium">{t('common.status')}</span>
                       <span className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-md uppercase border ${
                         isRunning
                           ? 'bg-neutral-900 text-white border-neutral-900'
@@ -215,7 +217,7 @@ const Cameras = () => {
                         className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 font-bold rounded-xl text-xs uppercase tracking-wider border border-neutral-300 transition shadow-2xs disabled:opacity-50"
                       >
                         <Square className="w-3.5 h-3.5" />
-                        <span>Halt Stream</span>
+                        <span>{t('cameras.stopStream')}</span>
                       </button>
                     ) : (
                       <button
@@ -224,7 +226,7 @@ const Cameras = () => {
                         className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
-                        <span>Initialize AI</span>
+                        <span>{t('cameras.startStream')}</span>
                       </button>
                     )}
                   </div>

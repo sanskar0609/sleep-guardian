@@ -1,8 +1,11 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Moon, Sun, Activity, RefreshCw, ShieldAlert, AlertOctagon, Volume2 } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatDate';
 
 const RecentEvents = ({ residents = [], alerts = [] }) => {
+  const { t } = useTranslation();
+
   // Aggregate recent events from all residents and alerts
   const events = useMemo(() => {
     const list = [];
@@ -17,7 +20,7 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
             room: res.room,
             bed: res.bed,
             type: 'SLEEP_START',
-            message: `${res.name} started sleeping`,
+            message: `${res.name} — ${t('common.statuses.sleeping')}`,
             timestamp: sess.sleepStart
           });
         }
@@ -28,7 +31,7 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
             room: res.room,
             bed: res.bed,
             type: 'WAKE_UP',
-            message: `${res.name} woke up`,
+            message: `${res.name} — ${t('common.statuses.awake')}`,
             timestamp: sess.wakeTime
           });
         }
@@ -37,9 +40,8 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
 
     // 2. Gather threat alerts
     alerts.forEach(alert => {
-      // Find room in the message or look up via residentName
       let room = 'N/A';
-      if (alert.message.includes('room')) {
+      if (alert.message && alert.message.includes('room')) {
         const parts = alert.message.split('room');
         if (parts.length > 1) {
           room = parts[1].trim().split(' ')[0];
@@ -65,64 +67,66 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
     return list
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
       .slice(0, 10);
-  }, [residents, alerts]);
+  }, [residents, alerts, t]);
 
   const getIcon = (type) => {
-    switch (type?.toUpperCase()) {
-      case 'SLEEP_START':
-        return {
-          icon: Moon,
-          bg: 'bg-neutral-100 border-neutral-200',
-          text: 'text-neutral-900'
-        };
-      case 'WAKE_UP':
-        return {
-          icon: Sun,
-          bg: 'bg-neutral-100 border-neutral-200',
-          text: 'text-neutral-700'
-        };
-      case 'FALL':
-        return {
-          icon: ShieldAlert,
-          bg: 'bg-neutral-900 border-neutral-900',
-          text: 'text-white'
-        };
-      case 'FIGHT':
-        return {
-          icon: AlertOctagon,
-          bg: 'bg-neutral-900 border-neutral-900',
-          text: 'text-white'
-        };
-      case 'SHOUT':
-        return {
-          icon: Volume2,
-          bg: 'bg-neutral-200 border-neutral-300',
-          text: 'text-neutral-900'
-        };
-      case 'MOVEMENT':
-      default:
-        return {
-          icon: Activity,
-          bg: 'bg-neutral-50 border-neutral-200',
-          text: 'text-neutral-700'
-        };
+    const uppercaseType = type?.toUpperCase() || '';
+    if (uppercaseType === 'SLEEP_START') {
+      return {
+        icon: Moon,
+        bg: 'bg-neutral-100 border-neutral-200',
+        text: 'text-neutral-900'
+      };
     }
+    if (uppercaseType === 'WAKE_UP') {
+      return {
+        icon: Sun,
+        bg: 'bg-neutral-100 border-neutral-200',
+        text: 'text-neutral-700'
+      };
+    }
+    if (uppercaseType.includes('FALL')) {
+      return {
+        icon: ShieldAlert,
+        bg: 'bg-neutral-900 border-neutral-900',
+        text: 'text-white'
+      };
+    }
+    if (uppercaseType.includes('FIGHT')) {
+      return {
+        icon: AlertOctagon,
+        bg: 'bg-neutral-900 border-neutral-900',
+        text: 'text-white'
+      };
+    }
+    if (uppercaseType.includes('SHOUT')) {
+      return {
+        icon: Volume2,
+        bg: 'bg-neutral-200 border-neutral-300',
+        text: 'text-neutral-900'
+      };
+    }
+    return {
+      icon: Activity,
+      bg: 'bg-neutral-50 border-neutral-200',
+      text: 'text-neutral-700'
+    };
   };
 
   if (events.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-10 px-4 text-center border border-neutral-200 rounded-2xl bg-neutral-50/50">
         <RefreshCw className="w-5 h-5 text-neutral-400 animate-spin mb-2" />
-        <p className="text-xs font-bold text-neutral-800 uppercase tracking-wider">Awaiting Telemetry</p>
+        <p className="text-xs font-bold text-neutral-800 uppercase tracking-wider">{t('dashboard.awaitingTelemetry')}</p>
         <p className="text-[11px] text-neutral-400 mt-1 max-w-[200px]">
-          Events populate live as residents enter sleep or trigger alerts.
+          {t('dashboard.awaitingTelemetryDesc')}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 font-sans">
       <div className="flow-root">
         <ul className="-mb-6">
           {events.map((event, eventIdx) => {
@@ -149,7 +153,7 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
                           {event.message}
                         </p>
                         <span className="text-[10px] text-neutral-400 font-mono">
-                          Room {event.room} {event.bed && event.bed !== 'N/A' ? `· Bed ${event.bed}` : ''}
+                          {t('dashboard.room')} {event.room} {event.bed && event.bed !== 'N/A' ? `· ${t('dashboard.bed')} ${event.bed}` : ''}
                         </span>
                       </div>
                       <div className="text-right text-[10px] font-mono text-neutral-400 whitespace-nowrap">
