@@ -149,8 +149,8 @@ const Register = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#FAFAF9] font-sans p-6 text-neutral-900">
-      <div className="w-full max-w-lg bg-white border border-neutral-200 rounded-2xl p-8 md:p-10 shadow-xs relative">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 font-sans p-6 text-slate-900">
+      <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-3xl p-8 md:p-10 shadow-sm relative">
         
         {/* Language selector in top right of auth card */}
         <div className="absolute top-5 right-5">
@@ -159,15 +159,15 @@ const Register = () => {
 
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-8 mt-2">
-          <div className="w-10 h-10 bg-black rounded-xl text-white flex items-center justify-center font-black text-sm tracking-tighter mb-4 shadow-2xs">
+          <div className="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl text-white flex items-center justify-center font-black text-sm tracking-tighter mb-4 shadow-md shadow-blue-500/20">
             SG
           </div>
-          <h2 className="text-2xl font-extrabold text-neutral-950 tracking-tight">
+          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {step === 1 && t('auth.registerTitle')}
             {step === 2 && t('auth.otpVerificationTitle')}
             {step === 3 && t('auth.successTitle')}
           </h2>
-          <p className="text-xs text-neutral-500 mt-1 max-w-sm leading-relaxed">
+          <p className="text-xs text-slate-500 mt-1 max-w-sm leading-relaxed">
             {step === 1 && t('auth.registerSubtitle')}
             {step === 2 && t('auth.otpVerificationSubtitle')}
             {step === 3 && t('auth.successSubtitle')}
@@ -175,23 +175,23 @@ const Register = () => {
 
           {/* Stepper Dots */}
           <div className="flex items-center space-x-2 mt-4">
-            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 1 ? 'w-8 bg-black' : 'w-2 bg-neutral-300'}`} />
-            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 2 ? 'w-8 bg-black' : 'w-2 bg-neutral-300'}`} />
-            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 3 ? 'w-8 bg-black' : 'w-2 bg-neutral-300'}`} />
+            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 1 ? 'w-8 bg-blue-600' : 'w-2 bg-slate-200'}`} />
+            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 2 ? 'w-8 bg-blue-600' : 'w-2 bg-slate-200'}`} />
+            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 3 ? 'w-8 bg-blue-600' : 'w-2 bg-slate-200'}`} />
           </div>
         </div>
 
         {/* Global Feedback Banners */}
         {errorMsg && (
-          <div className="mb-6 p-3.5 bg-neutral-100 border border-neutral-300 rounded-xl flex items-start space-x-3 text-neutral-800">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600" />
+          <div className="mb-6 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-3 text-rose-700">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
             <div className="text-xs font-medium leading-relaxed">{errorMsg}</div>
           </div>
         )}
 
         {successMsg && step === 2 && (
-          <div className="mb-6 p-3.5 bg-neutral-100 border border-neutral-300 rounded-xl flex items-start space-x-3 text-neutral-900">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-neutral-900" />
+          <div className="mb-6 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start space-x-3 text-emerald-800">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-600" />
             <div className="text-xs font-medium leading-relaxed">{successMsg}</div>
           </div>
         )}
@@ -203,7 +203,7 @@ const Register = () => {
           <form onSubmit={handleSendOtp} className="space-y-4">
             {/* Name / Username */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                 {t('auth.fullName')}
               </label>
               <div className="relative">
@@ -213,15 +213,15 @@ const Register = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('auth.fullNamePlaceholder')}
-                  className="block w-full pl-10 pr-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition"
+                  className="block w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition"
                 />
-                <User className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
             {/* Email Address */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                 {t('auth.emailLabel')}
               </label>
               <div className="relative">
@@ -231,11 +231,11 @@ const Register = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('auth.emailPlaceholder')}
-                  className="block w-full pl-10 pr-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition"
+                  className="block w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition"
                 />
-                <Mail className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
-              <p className="text-[10px] text-neutral-400 font-mono">
+              <p className="text-[10px] text-slate-400 font-mono">
                 OTP: sanskarsontakke06@gmail.com
               </p>
             </div>
@@ -244,7 +244,7 @@ const Register = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {/* Password */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                   {t('auth.passwordLabel')}
                 </label>
                 <div className="relative">
@@ -254,12 +254,12 @@ const Register = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="block w-full pl-3.5 pr-9 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition"
+                    className="block w-full pl-3.5 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-neutral-400 hover:text-neutral-700"
+                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700"
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -268,7 +268,7 @@ const Register = () => {
 
               {/* Confirm Password */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                   {t('auth.confirmPassword')}
                 </label>
                 <div className="relative">
@@ -278,12 +278,12 @@ const Register = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="block w-full pl-3.5 pr-9 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition"
+                    className="block w-full pl-3.5 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-neutral-400 hover:text-neutral-700"
+                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700"
                   >
                     {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -293,7 +293,7 @@ const Register = () => {
 
             {/* AUTHORITY / ROLE SELECTOR */}
             <div className="space-y-2 pt-2">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">
                 {t('auth.authorityRole')}
               </label>
               
@@ -301,16 +301,18 @@ const Register = () => {
                 {/* Option 1: Caretaker */}
                 <div
                   onClick={() => setRole('CARETAKER')}
-                  className={`p-3.5 rounded-xl border cursor-pointer transition flex items-start space-x-3 ${
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
                     role === 'CARETAKER'
-                      ? 'border-neutral-900 bg-neutral-900 text-white shadow-2xs'
-                      : 'border-neutral-200 bg-neutral-50/70 hover:bg-neutral-100 text-neutral-800'
+                      ? 'border-blue-600 bg-blue-50/70 text-blue-900 ring-2 ring-blue-500/20 shadow-xs'
+                      : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/70 text-slate-800'
                   }`}
                 >
-                  <HeartHandshake className={`w-5 h-5 flex-shrink-0 mt-0.5 ${role === 'CARETAKER' ? 'text-white' : 'text-neutral-600'}`} />
+                  <div className={`p-2 rounded-xl flex-shrink-0 ${role === 'CARETAKER' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    <HeartHandshake className="w-4 h-4" />
+                  </div>
                   <div>
                     <p className="font-bold text-xs">{t('auth.roleCaretaker')}</p>
-                    <p className={`text-[10px] mt-0.5 leading-snug ${role === 'CARETAKER' ? 'text-neutral-300' : 'text-neutral-500'}`}>
+                    <p className={`text-[10px] mt-0.5 leading-snug ${role === 'CARETAKER' ? 'text-blue-700' : 'text-slate-500'}`}>
                       {t('auth.roleCaretakerDesc')}
                     </p>
                   </div>
@@ -319,16 +321,18 @@ const Register = () => {
                 {/* Option 2: Administrator */}
                 <div
                   onClick={() => setRole('ADMIN')}
-                  className={`p-3.5 rounded-xl border cursor-pointer transition flex items-start space-x-3 ${
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
                     role === 'ADMIN'
-                      ? 'border-neutral-900 bg-neutral-900 text-white shadow-2xs'
-                      : 'border-neutral-200 bg-neutral-50/70 hover:bg-neutral-100 text-neutral-800'
+                      ? 'border-blue-600 bg-blue-50/70 text-blue-900 ring-2 ring-blue-500/20 shadow-xs'
+                      : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/70 text-slate-800'
                   }`}
                 >
-                  <Shield className={`w-5 h-5 flex-shrink-0 mt-0.5 ${role === 'ADMIN' ? 'text-white' : 'text-neutral-600'}`} />
+                  <div className={`p-2 rounded-xl flex-shrink-0 ${role === 'ADMIN' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    <Shield className="w-4 h-4" />
+                  </div>
                   <div>
                     <p className="font-bold text-xs">{t('auth.roleAdmin')}</p>
-                    <p className={`text-[10px] mt-0.5 leading-snug ${role === 'ADMIN' ? 'text-neutral-300' : 'text-neutral-500'}`}>
+                    <p className={`text-[10px] mt-0.5 leading-snug ${role === 'ADMIN' ? 'text-blue-700' : 'text-slate-500'}`}>
                       {t('auth.roleAdminDesc')}
                     </p>
                   </div>
@@ -340,7 +344,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center space-x-2 py-3 bg-black hover:bg-neutral-800 disabled:bg-neutral-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition duration-150 shadow-xs mt-4"
+              className="w-full flex items-center justify-center space-x-2 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-150 shadow-sm shadow-blue-500/20 mt-4"
             >
               {loading ? (
                 <>
@@ -362,20 +366,20 @@ const Register = () => {
         {/* ======================================================= */}
         {step === 2 && (
           <form onSubmit={handleVerifyAndRegister} className="space-y-5">
-            <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl space-y-2">
+            <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-2">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-neutral-500">Applicant:</span>
-                <span className="font-bold text-neutral-900">{name} ({role})</span>
+                <span className="text-slate-500">Applicant:</span>
+                <span className="font-bold text-slate-900">{name} ({role})</span>
               </div>
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-neutral-500">Dispatch Email:</span>
-                <span className="font-bold text-neutral-900">sanskarsontakke06@gmail.com</span>
+                <span className="text-slate-500">Dispatch Email:</span>
+                <span className="font-bold text-blue-700">sanskarsontakke06@gmail.com</span>
               </div>
             </div>
 
             {/* 6-Digit OTP Box */}
             <div className="space-y-2">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 font-mono text-center">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono text-center">
                 {t('auth.otpCodeLabel')}
               </label>
               <div className="relative max-w-[260px] mx-auto">
@@ -387,9 +391,9 @@ const Register = () => {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
                   placeholder={t('auth.otpPlaceholder')}
-                  className="block w-full py-3.5 text-center font-mono font-black text-2xl tracking-[0.4em] bg-neutral-50 border-2 border-neutral-900 rounded-xl text-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:bg-white transition"
+                  className="block w-full py-3.5 text-center font-mono font-black text-2xl tracking-[0.4em] bg-slate-50 border-2 border-blue-600 rounded-2xl text-slate-950 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:bg-white transition"
                 />
-                <KeyRound className="w-5 h-5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <KeyRound className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
@@ -398,7 +402,7 @@ const Register = () => {
               <button
                 type="submit"
                 disabled={loading || otp.length !== 6}
-                className="w-full flex items-center justify-center space-x-2 py-3 bg-black hover:bg-neutral-800 disabled:bg-neutral-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition shadow-xs"
+                className="w-full flex items-center justify-center space-x-2 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-sm shadow-blue-500/20"
               >
                 {loading ? (
                   <>
@@ -417,7 +421,7 @@ const Register = () => {
                 <button
                   type="button"
                   onClick={() => { setStep(1); setErrorMsg(''); setSuccessMsg(''); }}
-                  className="flex items-center space-x-1 text-xs text-neutral-500 hover:text-neutral-900 font-medium transition"
+                  className="flex items-center space-x-1 text-xs text-slate-500 hover:text-slate-900 font-medium transition"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>{t('auth.changeDetails')}</span>
@@ -429,8 +433,8 @@ const Register = () => {
                   onClick={handleResendOtp}
                   className={`flex items-center space-x-1.5 text-xs font-bold font-mono transition ${
                     resendCooldown > 0
-                      ? 'text-neutral-400 cursor-not-allowed'
-                      : 'text-neutral-900 hover:underline'
+                      ? 'text-slate-400 cursor-not-allowed'
+                      : 'text-blue-600 hover:text-blue-700 hover:underline'
                   }`}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -448,18 +452,18 @@ const Register = () => {
         {/* ======================================================= */}
         {step === 3 && (
           <div className="text-center py-6 space-y-4">
-            <div className="w-16 h-16 bg-neutral-900 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md">
+            <div className="w-16 h-16 bg-emerald-500 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-emerald-500/30">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
-              <h3 className="font-bold text-neutral-900 text-base">{t('auth.successTitle')}</h3>
-              <p className="text-xs text-neutral-500 mt-1">
+              <h3 className="font-bold text-slate-900 text-base">{t('auth.successTitle')}</h3>
+              <p className="text-xs text-slate-500 mt-1">
                 {t('auth.successSubtitle')}
               </p>
             </div>
             <button
               onClick={() => navigate('/dashboard')}
-              className="px-6 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition"
+              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs"
             >
               {t('auth.proceedToLogin')}
             </button>
@@ -467,20 +471,20 @@ const Register = () => {
         )}
 
         {/* Card Footer links */}
-        <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+        <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>{t('auth.alreadyHaveAccount')}</span>
           <Link
             to="/login"
-            className="font-bold text-neutral-900 hover:underline"
+            className="font-bold text-blue-600 hover:text-blue-700 hover:underline"
           >
             {t('auth.signInBtn')}
           </Link>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-neutral-100/60 flex items-center justify-between text-xs text-neutral-400">
+        <div className="mt-4 pt-4 border-t border-slate-100/80 flex items-center justify-between text-xs text-slate-400">
           <Link
             to="/"
-            className="hover:text-black transition-colors text-[11px]"
+            className="hover:text-blue-600 transition-colors text-[11px]"
           >
             {t('common.backToHome')}
           </Link>

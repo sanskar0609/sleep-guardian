@@ -26,7 +26,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
       try {
         const d = new Date(report.date);
         if (!isNaN(d.getTime())) {
-          label = formatDate(report.date);
+          label = formatDate(report.date, t);
         }
       } catch (e) {
         // ignore
@@ -40,7 +40,7 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
 
   if (chartData.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono">
+      <div className="flex items-center justify-center h-64 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-slate-400 text-xs font-mono">
         {t('dashboard.noWeeklyData')}
       </div>
     );
@@ -50,11 +50,12 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white text-neutral-900 p-2.5 rounded-xl border border-neutral-200 shadow-sm text-xs space-y-0.5 font-mono">
-          <p className="font-bold text-neutral-950">{payload[0].payload.date}</p>
-          <p className="text-neutral-600 font-medium">
-            {t('reports.metrics.sleepDuration')}: {payload[0].value} {t('common.units.hours')}
-          </p>
+        <div className="bg-white text-slate-900 p-3 rounded-xl border border-slate-200/90 shadow-md text-xs space-y-1 font-sans">
+          <p className="font-bold text-slate-900">{payload[0].payload.date}</p>
+          <div className="flex items-center space-x-1.5 text-blue-600 font-semibold font-mono">
+            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span>{t('reports.metrics.sleepDuration')}: {payload[0].value} {t('common.units.hours')}</span>
+          </div>
         </div>
       );
     }
@@ -68,26 +69,32 @@ const WeeklySleepChart = ({ dailyReports = [] }) => {
           data={chartData}
           margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+          <defs>
+            <linearGradient id="sleepBarGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#6366F1" />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
           <XAxis 
             dataKey="date" 
-            tick={{ fill: '#737373', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#64748B', fontSize: 11, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis 
-            tick={{ fill: '#737373', fontSize: 11, fontWeight: 500 }}
+            tick={{ fill: '#64748B', fontSize: 11, fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             domain={[0, 12]}
-            unit={t('common.units.hrs')}
+            unit={` ${t('common.units.hrs')}`}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#F5F5F4' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#F8FAFC' }} />
           <Bar 
             dataKey="hours" 
-            fill="#0A0A0A" 
-            radius={[4, 4, 0, 0]}
-            maxBarSize={32}
+            fill="url(#sleepBarGradient)" 
+            radius={[6, 6, 2, 2]}
+            maxBarSize={36}
           />
         </BarChart>
       </ResponsiveContainer>

@@ -342,15 +342,15 @@ const Reports = () => {
       />
 
       {/* TOP SCOPE SELECTOR: Person-Wise vs All Residents */}
-      <div className="bg-white border border-neutral-200 p-2.5 rounded-2xl shadow-2xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="bg-white border border-slate-200/80 p-2.5 rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         {/* Scope Pills */}
-        <div className="bg-neutral-100 p-1 rounded-xl border border-neutral-200/60 flex space-x-1">
+        <div className="bg-slate-100 p-1 rounded-xl border border-slate-200/60 flex space-x-1">
           <button
             onClick={() => setScope('individual')}
-            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition ${
+            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition-all ${
               scope === 'individual'
-                ? 'bg-black text-white shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -359,10 +359,10 @@ const Reports = () => {
 
           <button
             onClick={() => setScope('facility')}
-            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition ${
+            className={`flex items-center space-x-2 px-4 py-2 text-xs font-mono font-bold rounded-lg transition-all ${
               scope === 'facility'
-                ? 'bg-black text-white shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <Building className="w-3.5 h-3.5" />
@@ -372,23 +372,23 @@ const Reports = () => {
 
         {/* Sub-tab Switcher: Daily vs Monthly */}
         <div className="flex items-center space-x-2">
-          <div className="bg-neutral-100 p-1 rounded-xl border border-neutral-200/60 flex space-x-1">
+          <div className="bg-slate-100 p-1 rounded-xl border border-slate-200/60 flex space-x-1">
             <button
               onClick={() => setActiveTab('daily')}
-              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
+              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${
                 activeTab === 'daily'
-                  ? 'bg-black text-white shadow-2xs'
-                  : 'text-neutral-500 hover:text-neutral-900'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
               {t('reports.dailyAudit')}
             </button>
             <button
               onClick={() => setActiveTab('monthly')}
-              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition ${
+              className={`px-3.5 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${
                 activeTab === 'monthly'
-                  ? 'bg-black text-white shadow-2xs'
-                  : 'text-neutral-500 hover:text-neutral-900'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
               {t('reports.monthlySummary')}
@@ -398,7 +398,7 @@ const Reports = () => {
           {/* Quick Export Button in Header */}
           <button
             onClick={scope === 'individual' ? handleDownloadIndividual : handleDownloadFacility}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-xl transition shadow-2xs"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-xs"
             title="Download CSV Report"
           >
             <Download className="w-3.5 h-3.5" />
@@ -409,17 +409,17 @@ const Reports = () => {
 
       {/* SECONDARY SELECTOR BAR (Resident dropdown if Person-Wise, or Facility Summary Badge) */}
       {scope === 'individual' ? (
-        <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+        <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
-              <User className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center flex-shrink-0 shadow-2xs">
+              <User className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">{t('reports.selectResident')}</span>
+              <span className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider block">{t('reports.selectResident')}</span>
               <select
                 value={selectedPersonId}
                 onChange={(e) => setSelectedPersonId(e.target.value)}
-                className="font-bold text-neutral-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-sm"
+                className="font-bold text-slate-900 border-none p-0 bg-transparent focus:ring-0 focus:outline-none cursor-pointer text-sm"
               >
                 {residents.map(r => (
                   <option key={r.id} value={r.id}>
@@ -430,32 +430,31 @@ const Reports = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-3 text-xs font-mono text-neutral-500">
-            <span>{t('dashboard.room')}: <strong className="text-neutral-900">{selectedResident?.room || 'N/A'}</strong></span>
-            <span>•</span>
-            <span>{t('dashboard.bed')}: <strong className="text-neutral-900">{selectedResident?.bed || 'N/A'}</strong></span>
-            <span>•</span>
-            <span>{t('residentDetails.guardian')}: <strong className="text-neutral-900">{selectedResident?.guardianName || 'N/A'}</strong></span>
+          <div className="flex items-center space-x-3 text-xs font-mono text-slate-500">
+            <span className="bg-slate-50 px-2 py-1 rounded-md border border-slate-200/70">{t('dashboard.room')}: <strong className="text-slate-900">{selectedResident?.room || 'N/A'}</strong></span>
+            <span className="bg-slate-50 px-2 py-1 rounded-md border border-slate-200/70">{t('dashboard.bed')}: <strong className="text-slate-900">{selectedResident?.bed || 'N/A'}</strong></span>
+            <span className="bg-slate-50 px-2 py-1 rounded-md border border-slate-200/70">{t('residentDetails.guardian')}: <strong className="text-slate-900">{selectedResident?.guardianName || 'N/A'}</strong></span>
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-neutral-200 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
+        <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center flex-shrink-0">
-              <Building className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/70 text-indigo-600 flex items-center justify-center flex-shrink-0 shadow-2xs">
+              <Building className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] text-neutral-400 font-mono font-bold uppercase tracking-wider block">{t('reports.facilityWide')}</span>
-              <h3 className="font-bold text-neutral-900 text-sm">{t('reports.title')}</h3>
+              <span className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider block">{t('reports.facilityWide')}</span>
+              <h3 className="font-bold text-slate-900 text-sm">{t('reports.title')}</h3>
             </div>
           </div>
 
-          <div className="flex items-center space-x-4 text-xs font-mono text-neutral-500">
-            <span>{t('reports.facilityMetrics.totalResidents')}: <strong className="text-neutral-900 font-bold">{residents.length}</strong></span>
-            <span>•</span>
-            <span className="inline-flex items-center space-x-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-neutral-900" />
-              <span>{t('common.verified')}</span>
+          <div className="flex items-center space-x-4 text-xs font-mono text-slate-500">
+            <span className="bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/70">
+              {t('reports.facilityMetrics.totalResidents')}: <strong className="text-blue-700 font-bold ml-1">{residents.length}</strong>
+            </span>
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-semibold">{t('common.verified')}</span>
             </span>
           </div>
         </div>
@@ -469,17 +468,19 @@ const Reports = () => {
           {activeTab === 'daily' ? (
             <div className="space-y-6">
               {/* Daily Report Generator Form */}
-              <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center space-x-2">
-                    <FileText className="w-4 h-4 text-neutral-900" />
-                    <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
-                      {t('reports.generateDailyReport')}: {selectedResident?.name || 'Resident'}
+                    <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider font-mono">
+                      {t('reports.generateDailyReport')}: <span className="text-blue-600">{selectedResident?.name || 'Resident'}</span>
                     </h3>
                   </div>
                   <button
                     onClick={handleDownloadIndividual}
-                    className="flex items-center space-x-1.5 text-xs font-mono font-bold text-neutral-700 hover:text-black transition"
+                    className="flex items-center space-x-1.5 text-xs font-mono font-bold text-slate-600 hover:text-blue-600 transition"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{t('reports.downloadDailyReport')}</span>
@@ -488,19 +489,19 @@ const Reports = () => {
                 
                 <form onSubmit={handleGenerateReport} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
                   <div className="flex-1 space-y-1 w-full">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('reports.reportDate')}</label>
+                    <label className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wide">{t('reports.reportDate')}</label>
                     <input
                       type="date"
                       required
                       value={generateDate}
                       onChange={(e) => setGenerateDate(e.target.value)}
-                      className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
+                      className="block w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-mono"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={generatingReport}
-                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
+                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-xs disabled:opacity-50 w-full sm:w-auto"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>{generatingReport ? t('reports.generating') : t('reports.generateDailyReport')}</span>
@@ -509,13 +510,14 @@ const Reports = () => {
 
                 {/* Banner Feedbacks */}
                 {genSuccessMsg && (
-                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
-                    {genSuccessMsg}
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-medium flex items-center space-x-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>{genSuccessMsg}</span>
                   </div>
                 )}
                 {genErrorMsg && (
-                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
-                    <AlertCircle className="w-4 h-4 text-neutral-900" />
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600" />
                     <span>{genErrorMsg}</span>
                   </div>
                 )}
@@ -524,10 +526,10 @@ const Reports = () => {
               {/* Historical Daily Reports Grid */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
                     {t('reports.dailyAudit')} ({selectedResident?.name || 'Resident'})
                   </h3>
-                  <span className="font-mono text-[10px] text-neutral-400">{dailyReports.length} {t('common.verified')}</span>
+                  <span className="font-mono text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200/60">{dailyReports.length} {t('common.verified')}</span>
                 </div>
                 {dailyReports.length === 0 ? (
                   <EmptyState 
@@ -552,34 +554,34 @@ const Reports = () => {
           ) : (
             <div className="space-y-6">
               {/* Monthly Month/Year navigation bar */}
-              <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
+              <div className="bg-white border border-slate-200/80 px-5 py-3.5 rounded-2xl shadow-xs flex items-center justify-between">
                 <button
                   onClick={handlePrevMonth}
-                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
+                  className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition"
                   aria-label="Previous month"
                 >
-                  <ChevronLeft className="w-4 h-4 text-neutral-700" />
+                  <ChevronLeft className="w-4 h-4 text-slate-700" />
                 </button>
                 <div className="text-center">
-                  <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
+                  <h3 className="font-bold text-slate-900 text-sm font-mono tracking-wide">
                     {localizedMonthName.toUpperCase()} {selectedYear}
                   </h3>
-                  <span className="text-[11px] text-neutral-400 font-mono">
+                  <span className="text-[11px] text-slate-500 font-mono">
                     {selectedResident?.name || 'Resident'}
                   </span>
                 </div>
                 <button
                   onClick={handleNextMonth}
                   disabled={selectedYear === 2026 && selectedMonth === 8}
-                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
+                  className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-slate-50"
                   aria-label="Next month"
                 >
-                  <ChevronRight className="w-4 h-4 text-neutral-700" />
+                  <ChevronRight className="w-4 h-4 text-slate-700" />
                 </button>
               </div>
 
               {loadingMonthly ? (
-                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                <div className="p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center">
                   <Loading size="md" />
                 </div>
               ) : monthlyReport && monthlyReport.daysWithSleepData > 0 ? (
@@ -593,10 +595,12 @@ const Reports = () => {
                   {/* Monthly Charts */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     {/* Sleep durations chart */}
-                    <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                      <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
-                        <Calendar className="w-4 h-4 text-neutral-900" />
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">{t('reports.durationChartTitle')}</h4>
+                    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs space-y-4">
+                      <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
+                        <div className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+                          <Calendar className="w-3.5 h-3.5" />
+                        </div>
+                        <h4 className="font-bold text-slate-900 text-xs font-mono uppercase tracking-wider">{t('reports.durationChartTitle')}</h4>
                       </div>
                       <SleepDurationChart 
                         dailyReports={currentMonthDailyReports} 
@@ -606,10 +610,12 @@ const Reports = () => {
                     </div>
 
                     {/* Sleep efficiency chart */}
-                    <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                      <div className="flex items-center space-x-2 pb-2 border-b border-neutral-100">
-                        <BarChart2 className="w-4 h-4 text-neutral-900" />
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">{t('reports.efficiencyChartTitle')}</h4>
+                    <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs space-y-4">
+                      <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
+                        <div className="w-6 h-6 rounded-md bg-teal-50 text-teal-600 flex items-center justify-center">
+                          <BarChart2 className="w-3.5 h-3.5" />
+                        </div>
+                        <h4 className="font-bold text-slate-900 text-xs font-mono uppercase tracking-wider">{t('reports.efficiencyChartTitle')}</h4>
                       </div>
                       <SleepEfficiencyChart 
                         dailyReports={currentMonthDailyReports} 
@@ -638,18 +644,20 @@ const Reports = () => {
           {activeTab === 'daily' ? (
             <div className="space-y-6">
               {/* Facility Daily Generator & Date Selector */}
-              <div className="bg-white border border-neutral-200 p-5 rounded-2xl shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center space-x-2">
-                    <Users className="w-4 h-4 text-neutral-900" />
-                    <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider font-mono">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                      <Users className="w-4 h-4" />
+                    </div>
+                    <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider font-mono">
                       {t('reports.downloadFacilityDaily')}
                     </h3>
                   </div>
                   <button
                     onClick={() => exportFacilityDailyReport(facilityDaily || { date: facilityDailyDate, residents: [] })}
                     disabled={!facilityDaily}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-mono font-bold transition disabled:opacity-40"
+                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-mono font-bold transition-all shadow-xs disabled:opacity-40"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{t('reports.downloadFacilityDaily')}</span>
@@ -658,7 +666,7 @@ const Reports = () => {
 
                 <form onSubmit={handleGenerateFacilityDaily} className="flex flex-col sm:flex-row items-end gap-3 max-w-lg">
                   <div className="flex-1 space-y-1 w-full">
-                    <label className="text-[11px] font-mono font-bold text-neutral-500 uppercase tracking-wide">{t('reports.facilityDailyDate')}</label>
+                    <label className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wide">{t('reports.facilityDailyDate')}</label>
                     <input
                       type="date"
                       required
@@ -667,13 +675,13 @@ const Reports = () => {
                         setFacilityDailyDate(e.target.value);
                         fetchFacilityDaily(e.target.value);
                       }}
-                      className="block w-full px-3.5 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:outline-none focus:border-black transition font-mono"
+                      className="block w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-mono"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={generatingFacilityDaily}
-                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-2xs disabled:opacity-50 w-full sm:w-auto"
+                    className="flex items-center justify-center space-x-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-xs disabled:opacity-50 w-full sm:w-auto"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>{generatingFacilityDaily ? t('reports.generating') : t('reports.generateFacilityDaily')}</span>
@@ -681,105 +689,106 @@ const Reports = () => {
                 </form>
 
                 {facilityDailySuccessMsg && (
-                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium">
-                    {facilityDailySuccessMsg}
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-medium flex items-center space-x-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>{facilityDailySuccessMsg}</span>
                   </div>
                 )}
                 {facilityDailyErrorMsg && (
-                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl text-neutral-900 text-xs font-medium flex items-center space-x-2">
-                    <AlertCircle className="w-4 h-4 text-neutral-900" />
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600" />
                     <span>{facilityDailyErrorMsg}</span>
                   </div>
                 )}
               </div>
 
               {loadingFacilityDaily ? (
-                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                <div className="p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center">
                   <Loading size="md" />
                 </div>
               ) : facilityDaily ? (
                 <div className="space-y-6">
                   {/* Facility Daily KPI Grid */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-indigo-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
+                        <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
                           <Users className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {facilityDaily.monitoredResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityDaily.totalResidents}</span>
+                      <h3 className="text-xl font-bold font-mono text-slate-900">
+                        {facilityDaily.monitoredResidents} <span className="text-xs text-slate-400 font-normal">/ {facilityDaily.totalResidents}</span>
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.dailyAudit')}: {facilityDaily.date}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.dailyAudit')}: {facilityDaily.date}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-teal-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
+                        <div className="p-1.5 rounded-lg bg-teal-50 text-teal-600 border border-teal-100">
                           <Moon className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-teal-700">
                         {formatDuration(facilityDaily.averageSleepMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageSleep')}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.averageSleep')}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-amber-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
-                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
+                        <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600 border border-amber-100">
+                          <Sun className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-amber-700">
                         {formatDuration(facilityDaily.averageAwakeMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageAwake')}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.averageAwake')}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-sky-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
+                        <div className="p-1.5 rounded-lg bg-sky-50 text-sky-600 border border-sky-100">
                           <Compass className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-sky-700">
                         {Math.round(facilityDaily.averageEfficiencyPct || 0)}%
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.interruptions')}: {facilityDaily.totalInterruptions || 0}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.interruptions')}: {facilityDaily.totalInterruptions || 0}</p>
                     </div>
                   </div>
 
                   {/* Consolidated Table of All Residents */}
-                  <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs overflow-hidden">
-                    <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                  <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+                    <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                       <div>
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
+                        <h4 className="font-bold text-slate-900 text-xs font-mono uppercase tracking-wider">
                           {t('reports.dailyBreakdown', { count: facilityDaily.residents?.length || 0 })}
                         </h4>
-                        <p className="text-[11px] text-neutral-400 font-mono">{facilityDaily.date}</p>
+                        <p className="text-[11px] text-slate-500 font-mono">{facilityDaily.date}</p>
                       </div>
 
                       {/* Search in table */}
                       <div className="relative w-full sm:w-64">
-                        <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           placeholder={t('reports.searchFacilityTable')}
                           value={tableSearch}
                           onChange={(e) => setTableSearch(e.target.value)}
-                          className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
+                          className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono"
                         />
                       </div>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs font-sans">
-                        <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
+                        <thead className="bg-slate-50/80 border-b border-slate-200/80 font-mono text-[10px] text-slate-500 uppercase tracking-wider">
                           <tr>
                             <th className="py-3 px-4">{t('residents.table.resident')}</th>
                             <th className="py-3 px-4">{t('residents.table.roomBed')}</th>
@@ -792,10 +801,10 @@ const Reports = () => {
                             <th className="py-3 px-4 text-right">{t('common.export')}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-neutral-100 font-mono">
+                        <tbody className="divide-y divide-slate-100 font-mono">
                           {filteredFacilityDailyResidents.length === 0 ? (
                             <tr>
-                              <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
+                              <td colSpan="9" className="py-8 text-center text-slate-400 text-xs">
                                 {t('reports.noReportsDesc')}
                               </td>
                             </tr>
@@ -804,42 +813,42 @@ const Reports = () => {
                               const dur = res.durationMinutes || 0;
                               const awake = res.awakeMinutes != null ? res.awakeMinutes : Math.max(0, 1440 - dur);
                               return (
-                                <tr key={res.personId} className="hover:bg-neutral-50/80 transition">
+                                <tr key={res.personId} className="hover:bg-slate-50/80 transition">
                                   <td className="py-3 px-4">
-                                    <div className="font-bold text-neutral-900 font-sans">{res.personName || 'Resident'}</div>
-                                    <span className="text-[10px] text-neutral-400">{res.personId}</span>
+                                    <div className="font-bold text-slate-900 font-sans">{res.personName || 'Resident'}</div>
+                                    <span className="text-[10px] text-slate-400">{res.personId}</span>
                                   </td>
-                                  <td className="py-3 px-4 text-neutral-600">
+                                  <td className="py-3 px-4 text-slate-600">
                                     {t('dashboard.room')} {res.room || 'N/A'} • {t('dashboard.bed')} {res.bed || 'N/A'}
                                   </td>
-                                  <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {res.hasData ? formatDuration(dur, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
+                                  <td className="py-3 px-4 font-bold text-teal-700">
+                                    {res.hasData ? formatDuration(dur, 'minutes', t) : <span className="text-slate-400 font-normal">--</span>}
                                   </td>
-                                  <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {res.hasData ? formatDuration(awake, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
+                                  <td className="py-3 px-4 font-bold text-amber-700">
+                                    {res.hasData ? formatDuration(awake, 'minutes', t) : <span className="text-slate-400 font-normal">--</span>}
                                   </td>
                                   <td className="py-3 px-4">
                                     {res.hasData ? (
-                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
+                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
                                         {Math.round(res.efficiencyPct || 0)}%
                                       </span>
                                     ) : (
-                                      <span className="text-neutral-400">--</span>
+                                      <span className="text-slate-400">--</span>
                                     )}
                                   </td>
-                                  <td className="py-3 px-4 text-neutral-700">
+                                  <td className="py-3 px-4 text-slate-700">
                                     {res.hasData ? (res.interruptions || 0) : '--'}
                                   </td>
-                                  <td className="py-3 px-4 text-neutral-700">
+                                  <td className="py-3 px-4 text-slate-700">
                                     {res.hasData && res.movementAvg !== undefined ? Number(res.movementAvg).toFixed(3) : '--'}
                                   </td>
                                   <td className="py-3 px-4">
                                     {res.hasData ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-300">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         {t('common.verified')}
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-50 text-neutral-400 border border-neutral-200">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-slate-400 border border-slate-200">
                                         --
                                       </span>
                                     )}
@@ -848,7 +857,7 @@ const Reports = () => {
                                     <button
                                       onClick={() => exportIndividualDailyReport({ name: res.personName, room: res.room, bed: res.bed }, { date: facilityDaily.date, ...res })}
                                       title="Download Resident Daily CSV"
-                                      className="p-1.5 hover:bg-neutral-200/60 text-neutral-600 hover:text-black rounded-lg transition inline-flex items-center justify-center"
+                                      className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition inline-flex items-center justify-center"
                                     >
                                       <Download className="w-3.5 h-3.5" />
                                     </button>
@@ -872,120 +881,120 @@ const Reports = () => {
           ) : (
             <div className="space-y-6">
               {/* Monthly Navigator for Facility */}
-              <div className="bg-white border border-neutral-200 px-5 py-3.5 rounded-2xl shadow-2xs flex items-center justify-between">
+              <div className="bg-white border border-slate-200/80 px-5 py-3.5 rounded-2xl shadow-xs flex items-center justify-between">
                 <button
                   onClick={handlePrevMonth}
-                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition"
+                  className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition"
                   aria-label="Previous month"
                 >
-                  <ChevronLeft className="w-4 h-4 text-neutral-700" />
+                  <ChevronLeft className="w-4 h-4 text-slate-700" />
                 </button>
                 <div className="text-center">
-                  <h3 className="font-bold text-neutral-900 text-sm font-mono tracking-wide">
+                  <h3 className="font-bold text-slate-900 text-sm font-mono tracking-wide">
                     {localizedMonthName.toUpperCase()} {selectedYear}
                   </h3>
-                  <span className="text-[11px] text-neutral-400 font-mono">
+                  <span className="text-[11px] text-slate-500 font-mono">
                     {t('reports.facilityWide')} {t('reports.monthlySummary')}
                   </span>
                 </div>
                 <button
                   onClick={handleNextMonth}
                   disabled={selectedYear === 2026 && selectedMonth === 8}
-                  className="p-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-neutral-50"
+                  className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition disabled:opacity-30 disabled:hover:bg-slate-50"
                   aria-label="Next month"
                 >
-                  <ChevronRight className="w-4 h-4 text-neutral-700" />
+                  <ChevronRight className="w-4 h-4 text-slate-700" />
                 </button>
               </div>
 
               {loadingFacilityMonthly ? (
-                <div className="p-12 bg-white rounded-2xl border border-neutral-200 shadow-2xs flex items-center justify-center">
+                <div className="p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-center">
                   <Loading size="md" />
                 </div>
               ) : facilityMonthly ? (
                 <div className="space-y-6">
                   {/* Facility Monthly KPI Grid */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-indigo-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.totalResidents')}</span>
+                        <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
                           <Users className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
-                        {facilityMonthly.activeResidents} <span className="text-xs text-neutral-400 font-normal">/ {facilityMonthly.totalResidents}</span>
+                      <h3 className="text-xl font-bold font-mono text-slate-900">
+                        {facilityMonthly.activeResidents} <span className="text-xs text-slate-400 font-normal">/ {facilityMonthly.totalResidents}</span>
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{localizedMonthName}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{localizedMonthName}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-teal-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgSleep')}</span>
+                        <div className="p-1.5 rounded-lg bg-teal-50 text-teal-600 border border-teal-100">
                           <Moon className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-teal-700">
                         {formatDuration(facilityMonthly.averageSleepMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageSleep')}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.averageSleep')}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-amber-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
-                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgAwake')}</span>
+                        <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600 border border-amber-100">
+                          <Sun className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-amber-700">
                         {formatDuration(facilityMonthly.averageAwakeMinutes, 'minutes', t)}
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.averageAwake')}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.averageAwake')}</p>
                     </div>
 
-                    <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-2xs space-y-1">
+                    <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-1 border-t-2 border-t-sky-500">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
-                        <div className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 border border-neutral-200">
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">{t('reports.facilityMetrics.facilityAvgEfficiency')}</span>
+                        <div className="p-1.5 rounded-lg bg-sky-50 text-sky-600 border border-sky-100">
                           <Compass className="w-3.5 h-3.5" />
                         </div>
                       </div>
-                      <h3 className="text-xl font-bold font-mono text-neutral-900">
+                      <h3 className="text-xl font-bold font-mono text-sky-700">
                         {Math.round(facilityMonthly.averageEfficiencyPct || 0)}%
                       </h3>
-                      <p className="text-[10px] text-neutral-400 font-mono">{t('reports.metrics.avgEfficiency')}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{t('reports.metrics.avgEfficiency')}</p>
                     </div>
                   </div>
 
                   {/* Consolidated Monthly Resident Table */}
-                  <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs overflow-hidden">
-                    <div className="p-4 border-b border-neutral-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                  <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+                    <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                       <div>
-                        <h4 className="font-bold text-neutral-900 text-xs font-mono uppercase tracking-wider">
+                        <h4 className="font-bold text-slate-900 text-xs font-mono uppercase tracking-wider">
                           {t('reports.monthlySummary')} ({facilityMonthly.residents?.length || 0})
                         </h4>
-                        <p className="text-[11px] text-neutral-400 font-mono">{localizedMonthName} {facilityMonthly.year}</p>
+                        <p className="text-[11px] text-slate-500 font-mono">{localizedMonthName} {facilityMonthly.year}</p>
                       </div>
 
                       <div className="flex items-center space-x-2">
                         {/* Search in table */}
                         <div className="relative w-full sm:w-60">
-                          <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
                             placeholder={t('reports.searchFacilityTable')}
                             value={tableSearch}
                             onChange={(e) => setTableSearch(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black font-mono"
+                            className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono"
                           />
                         </div>
 
                         {/* Export Facility Monthly */}
                         <button
                           onClick={() => exportFacilityMonthlyReport(facilityMonthly)}
-                          className="flex items-center space-x-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-mono text-xs font-bold rounded-xl transition shadow-2xs flex-shrink-0"
+                          className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-xs flex-shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>{t('reports.downloadFacilityMonthly')}</span>
@@ -995,7 +1004,7 @@ const Reports = () => {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs font-sans">
-                        <thead className="bg-neutral-50/70 border-b border-neutral-100 font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
+                        <thead className="bg-slate-50/80 border-b border-slate-200/80 font-mono text-[10px] text-slate-500 uppercase tracking-wider">
                           <tr>
                             <th className="py-3 px-4">{t('residents.table.resident')}</th>
                             <th className="py-3 px-4">{t('residents.table.roomBed')}</th>
@@ -1008,10 +1017,10 @@ const Reports = () => {
                             <th className="py-3 px-4 text-right">{t('common.export')}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-neutral-100 font-mono">
+                        <tbody className="divide-y divide-slate-100 font-mono">
                           {filteredFacilityMonthlyResidents.length === 0 ? (
                             <tr>
-                              <td colSpan="9" className="py-8 text-center text-neutral-400 text-xs">
+                              <td colSpan="9" className="py-8 text-center text-slate-400 text-xs">
                                 {t('reports.noReportsDesc')}
                               </td>
                             </tr>
@@ -1021,31 +1030,31 @@ const Reports = () => {
                               const isImproving = res.trend === 'IMPROVING';
                               const isDeclining = res.trend === 'DECLINING';
                               return (
-                                <tr key={res.personId} className="hover:bg-neutral-50/80 transition">
+                                <tr key={res.personId} className="hover:bg-slate-50/80 transition">
                                   <td className="py-3 px-4">
-                                    <div className="font-bold text-neutral-900 font-sans">{res.personName || 'Resident'}</div>
-                                    <span className="text-[10px] text-neutral-400">{res.personId}</span>
+                                    <div className="font-bold text-slate-900 font-sans">{res.personName || 'Resident'}</div>
+                                    <span className="text-[10px] text-slate-400">{res.personId}</span>
                                   </td>
-                                  <td className="py-3 px-4 text-neutral-600">
+                                  <td className="py-3 px-4 text-slate-600">
                                     {t('dashboard.room')} {res.room || 'N/A'} • {t('dashboard.bed')} {res.bed || 'N/A'}
                                   </td>
-                                  <td className="py-3 px-4 font-bold text-neutral-900">
+                                  <td className="py-3 px-4 font-bold text-slate-900">
                                     {res.daysWithSleepData}
                                   </td>
-                                  <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {hasData ? formatDuration(res.averageSleepMinutes, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
+                                  <td className="py-3 px-4 font-bold text-teal-700">
+                                    {hasData ? formatDuration(res.averageSleepMinutes, 'minutes', t) : <span className="text-slate-400 font-normal">--</span>}
                                   </td>
-                                  <td className="py-3 px-4 font-bold text-neutral-900">
-                                    {hasData ? formatDuration(res.averageAwakeMinutes, 'minutes', t) : <span className="text-neutral-400 font-normal">--</span>}
+                                  <td className="py-3 px-4 font-bold text-amber-700">
+                                    {hasData ? formatDuration(res.averageAwakeMinutes, 'minutes', t) : <span className="text-slate-400 font-normal">--</span>}
                                   </td>
-                                  <td className="py-3 px-4 text-neutral-600 text-[11px]">
+                                  <td className="py-3 px-4 text-slate-600 text-[11px]">
                                     {hasData ? (
                                       <span>{formatDuration(res.maximumSleepMinutes, 'minutes', t)} / {formatDuration(res.minimumSleepMinutes, 'minutes', t)}</span>
                                     ) : '--'}
                                   </td>
                                   <td className="py-3 px-4">
                                     {hasData ? (
-                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
+                                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
                                         {Math.round(res.averageEfficiencyPct || 0)}%
                                       </span>
                                     ) : '--'}
@@ -1054,10 +1063,10 @@ const Reports = () => {
                                     {hasData ? (
                                       <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                         isImproving
-                                          ? 'bg-neutral-100 text-neutral-900 border-neutral-300'
+                                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                           : isDeclining
-                                          ? 'bg-neutral-50 text-neutral-600 border-neutral-200'
-                                          : 'bg-neutral-50 text-neutral-800 border-neutral-200'
+                                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                          : 'bg-blue-50 text-blue-700 border-blue-200'
                                       }`}>
                                         {isImproving && <TrendingUp className="w-2.5 h-2.5" />}
                                         {isDeclining && <TrendingDown className="w-2.5 h-2.5" />}
@@ -1070,7 +1079,7 @@ const Reports = () => {
                                         </span>
                                       </span>
                                     ) : (
-                                      <span className="text-neutral-400">--</span>
+                                      <span className="text-slate-400">--</span>
                                     )}
                                   </td>
                                   <td className="py-3 px-4 text-right">
@@ -1081,7 +1090,7 @@ const Reports = () => {
                                         []
                                       )}
                                       title="Download Resident Monthly CSV"
-                                      className="p-1.5 hover:bg-neutral-200/60 text-neutral-600 hover:text-black rounded-lg transition inline-flex items-center justify-center"
+                                      className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition inline-flex items-center justify-center"
                                     >
                                       <Download className="w-3.5 h-3.5" />
                                     </button>

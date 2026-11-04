@@ -11,14 +11,14 @@ const Loading = ({ fullPage, size = 'md' }) => {
   };
 
   const containerClasses = fullPage 
-    ? 'flex items-center justify-center min-h-screen bg-[#FAFAF9]' 
+    ? 'flex items-center justify-center min-h-screen bg-slate-50' 
     : 'flex items-center justify-center p-8';
 
   return (
     <div className={containerClasses}>
       <div className="flex flex-col items-center space-y-3 font-sans">
-        <div className={`animate-spin rounded-full border-neutral-200 border-t-black ${sizeClasses[size]}`}></div>
-        {fullPage && <p className="text-neutral-400 font-mono text-xs uppercase tracking-wider animate-pulse">{t('common.initializing')}</p>}
+        <div className={`animate-spin rounded-full border-slate-200 border-t-blue-600 ${sizeClasses[size]}`}></div>
+        {fullPage && <p className="text-slate-400 font-mono text-xs uppercase tracking-wider animate-pulse">{t('common.initializing')}</p>}
       </div>
     </div>
   );

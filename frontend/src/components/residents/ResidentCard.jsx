@@ -28,12 +28,12 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
   }
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-2xl shadow-2xs hover:border-neutral-400 transition-all overflow-hidden flex flex-col justify-between font-sans">
+    <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs hover:border-blue-300 hover:shadow-sm transition-all overflow-hidden flex flex-col justify-between font-sans">
       {/* Header with Name and Status */}
-      <div className="p-4 border-b border-neutral-100 bg-neutral-50/50 flex justify-between items-start">
+      <div className="p-4 border-b border-slate-100 bg-slate-50/70 flex justify-between items-start">
         <div>
-          <h4 className="font-bold text-neutral-900 text-sm leading-tight truncate">{name}</h4>
-          <span className="inline-flex items-center px-1.5 py-0.5 mt-1 rounded text-[10px] font-mono font-bold bg-neutral-100 text-neutral-800 border border-neutral-200">
+          <h4 className="font-bold text-slate-900 text-sm leading-tight truncate">{name}</h4>
+          <span className="inline-flex items-center px-1.5 py-0.5 mt-1 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
             {id}
           </span>
         </div>
@@ -43,36 +43,36 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
       {/* Details list */}
       <div className="p-4 space-y-2.5 flex-1 text-xs">
         <div className="flex justify-between">
-          <span className="text-neutral-400 font-medium">{t('residents.table.ageGender')}</span>
-          <span className="font-mono font-semibold text-neutral-800 capitalize">{age} {t('common.yearsShort')} • {gender.toLowerCase()}</span>
+          <span className="text-slate-400 font-medium">{t('residents.table.ageGender')}</span>
+          <span className="font-mono font-semibold text-slate-800 capitalize">{age} {t('common.yearsShort')} • {gender.toLowerCase()}</span>
         </div>
         
         <div className="flex justify-between">
-          <span className="text-neutral-400 font-medium">{t('residents.table.roomBed')}</span>
-          <span className="font-mono font-semibold text-neutral-800">{t('dashboard.room')} {room} • {t('dashboard.bed')} {bed}</span>
+          <span className="text-slate-400 font-medium">{t('residents.table.roomBed')}</span>
+          <span className="font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">{t('dashboard.room')} {room} • {t('dashboard.bed')} {bed}</span>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-neutral-400 font-medium flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" /> {t('residents.table.sleepDuration')}
+          <span className="text-slate-400 font-medium flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-teal-600" /> {t('residents.table.sleepDuration')}
           </span>
           <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded border ${
             status === 'SLEEPING'
-              ? 'text-neutral-900 bg-neutral-100 border-neutral-300'
-              : 'text-neutral-600 bg-neutral-50 border-neutral-200'
+              ? 'text-teal-700 bg-teal-50 border-teal-200'
+              : 'text-slate-600 bg-slate-50 border-slate-200'
           }`}>
             {sleepDurationStr}
           </span>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-neutral-400 font-medium flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" /> {t('residents.table.awakeTiming')}
+          <span className="text-slate-400 font-medium flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-amber-500" /> {t('residents.table.awakeTiming')}
           </span>
           <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded border ${
             status === 'AWAKE'
-              ? 'text-neutral-900 bg-neutral-100 border-neutral-300'
-              : 'text-neutral-400 bg-neutral-50 border-neutral-200'
+              ? 'text-amber-700 bg-amber-50 border-amber-200'
+              : 'text-slate-400 bg-slate-50 border-slate-200'
           }`}>
             {awakeTimingStr}
           </span>
@@ -80,10 +80,10 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
       </div>
 
       {/* Actions row */}
-      <div className="p-3 bg-neutral-50/50 border-t border-neutral-100 flex items-center justify-between">
+      <div className="p-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between">
         <Link
           to={`/residents/${id}`}
-          className="flex items-center space-x-1 text-xs font-bold text-neutral-900 hover:text-black bg-white hover:bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-lg shadow-2xs transition"
+          className="flex items-center space-x-1 text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200/70 px-3 py-1.5 rounded-lg shadow-2xs transition"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>{t('dashboard.profile')}</span>
@@ -93,14 +93,14 @@ const ResidentCard = ({ resident, onEdit, onDelete }) => {
           <div className="flex items-center space-x-1">
             <button
               onClick={() => onEdit(resident)}
-              className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-lg transition"
+              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
               title={t('residents.table.editResident')}
             >
               <Edit className="w-4 h-4" />
             </button>
             <button
               onClick={() => onDelete(id)}
-              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition"
+              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
               title={t('residents.table.deleteResident')}
             >
               <Trash2 className="w-4 h-4" />

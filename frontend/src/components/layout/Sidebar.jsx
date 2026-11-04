@@ -10,7 +10,9 @@ import {
   LogOut,
   X,
   ShieldAlert,
-  ActivitySquare
+  ActivitySquare,
+  ShieldCheck,
+  UserCheck
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import LanguageSelector from '../common/LanguageSelector';
@@ -26,35 +28,42 @@ const Sidebar = ({ isOpen, onClose }) => {
     if (onClose) onClose();
   };
 
-  const navItems = [
+  const monitoringItems = [
     { name: t('nav.dashboard'), path: '/dashboard', icon: LayoutDashboard },
-    { name: t('nav.residents'), path: '/residents', icon: Users },
-    { name: t('nav.cameras'), path: '/cameras', icon: Video },
     { name: t('nav.liveCamera'), path: '/live', icon: ActivitySquare },
-    { name: t('nav.reports'), path: '/reports', icon: FileText },
+    { name: t('nav.cameras'), path: '/cameras', icon: Video },
     { name: t('nav.safetyAlerts'), path: '/safety', icon: ShieldAlert },
+  ];
+
+  const managementItems = [
+    { name: t('nav.residents'), path: '/residents', icon: Users },
+    { name: t('nav.reports'), path: '/reports', icon: FileText },
     { name: t('nav.profile'), path: '/profile', icon: User },
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white text-neutral-900 w-64 border-r border-neutral-200 font-sans">
+    <div className="flex flex-col h-full bg-white text-slate-800 w-64 border-r border-slate-200/80 font-sans shadow-xs">
       {/* Brand Header */}
-      <div className="flex items-center justify-between p-5 border-b border-neutral-200 bg-white">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 bg-white">
         <div className="flex items-center space-x-3">
-          {/* Logo badge matching MEGA reference */}
-          <div className="w-8 h-8 bg-black rounded-lg text-white flex items-center justify-center font-black text-xs tracking-tighter">
+          {/* Logo badge with primary blue to indigo gradient */}
+          <div className="w-9 h-9 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl text-white flex items-center justify-center font-black text-sm tracking-tighter shadow-sm shadow-blue-500/25">
             SG
           </div>
           <div>
-            <h1 className="font-bold text-sm tracking-tight text-neutral-900">{t('common.appName')}</h1>
-            <p className="text-[10px] text-neutral-400 font-semibold uppercase tracking-wider">{t('common.platform')}</p>
+            <h1 className="font-extrabold text-sm tracking-tight text-slate-900 leading-tight">
+              {t('common.appName')}
+            </h1>
+            <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider">
+              {t('common.platform')}
+            </p>
           </div>
         </div>
         {/* Mobile close button */}
         {onClose && (
           <button
             onClick={onClose}
-            className="md:hidden text-neutral-400 hover:text-neutral-900 p-1 rounded-md hover:bg-neutral-100"
+            className="md:hidden text-slate-400 hover:text-slate-900 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -63,48 +72,98 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div>
 
       {/* Nav links */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <div className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-          {t('nav.navigation')}
+      <nav className="flex-1 px-3.5 py-4 space-y-6 overflow-y-auto">
+        {/* Monitoring Group */}
+        <div className="space-y-1">
+          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {t('nav.navigation')}
+          </div>
+          {monitoringItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => onClose && onClose()}
+                className={({ isActive }) =>
+                  `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 group ${
+                    isActive
+                      ? 'bg-blue-50 text-blue-700 font-semibold shadow-xs ring-1 ring-blue-100'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4.5 h-4.5 flex-shrink-0 transition-colors ${
+                      isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                    }`} />
+                    <span>{item.name}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={() => onClose && onClose()}
-              className={({ isActive }) =>
-                `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
-                  isActive
-                    ? 'bg-neutral-900 text-white shadow-xs font-semibold'
-                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
-                }`
-              }
-            >
-              <Icon className="w-4 h-4 flex-shrink-0" />
-              <span>{item.name}</span>
-            </NavLink>
-          );
-        })}
+
+        {/* Management Group */}
+        <div className="space-y-1">
+          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Clinical & Facility
+          </div>
+          {managementItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => onClose && onClose()}
+                className={({ isActive }) =>
+                  `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 group ${
+                    isActive
+                      ? 'bg-blue-50 text-blue-700 font-semibold shadow-xs ring-1 ring-blue-100'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4.5 h-4.5 flex-shrink-0 transition-colors ${
+                      isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                    }`} />
+                    <span>{item.name}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Footer Info & Mobile Language Switcher */}
-      <div className="p-4 border-t border-neutral-200 bg-neutral-50/50 space-y-2.5">
-        <div className="flex md:hidden items-center justify-between px-3 py-2 bg-white border border-neutral-200 rounded-xl">
-          <span className="text-xs font-medium text-neutral-500">{t('common.language')}</span>
+      <div className="p-3.5 border-t border-slate-200/80 bg-slate-50/60 space-y-2.5">
+        <div className="flex md:hidden items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-xl shadow-2xs">
+          <span className="text-xs font-medium text-slate-600">{t('common.language')}</span>
           <LanguageSelector />
         </div>
 
-        <div className="px-3 py-2 bg-white border border-neutral-200 rounded-xl">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">{t('nav.authenticatedRole')}</p>
-          <p className="text-xs font-bold text-neutral-800 truncate mt-0.5">
+        <div className="px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl shadow-2xs">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t('nav.authenticatedRole')}</p>
+            {role === 'ADMIN' ? (
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+            ) : (
+              <UserCheck className="w-3.5 h-3.5 text-teal-600" />
+            )}
+          </div>
+          <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
             {role === 'ADMIN' ? t('common.roles.admin') : t('common.roles.caretaker')}
           </p>
         </div>
+
         <button
           onClick={handleLogout}
-          className="flex items-center space-x-2.5 w-full px-3 py-2 rounded-xl text-xs font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
+          className="flex items-center space-x-2.5 w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 transition-colors"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" />
           <span>{t('nav.signOut')}</span>
@@ -123,7 +182,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       {/* Mobile drawer backdrop */}
       {isOpen && (
         <div
-          className="md:hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300"
+          className="md:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-300"
           onClick={onClose}
         />
       )}

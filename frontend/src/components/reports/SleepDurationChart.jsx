@@ -39,7 +39,7 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
 
   if (!hasData) {
     return (
-      <div className="flex items-center justify-center h-64 bg-neutral-50 border border-dashed border-neutral-200 rounded-2xl text-neutral-400 text-xs font-mono uppercase tracking-wider">
+      <div className="flex items-center justify-center h-64 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-slate-400 text-xs font-mono uppercase tracking-wider">
         {t('reports.noReportsDesc')}
       </div>
     );
@@ -49,15 +49,15 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="bg-white text-neutral-900 p-3 rounded-xl border border-neutral-200 shadow-md text-xs space-y-1.5 font-sans min-w-[140px]">
-          <p className="font-mono font-bold text-neutral-500 border-b border-neutral-100 pb-1">{data.dateLabel}</p>
+        <div className="bg-white text-slate-900 p-3 rounded-xl border border-slate-200/90 shadow-md text-xs space-y-1.5 font-sans min-w-[150px]">
+          <p className="font-mono font-bold text-slate-500 border-b border-slate-100 pb-1">{data.dateLabel}</p>
           <div className="space-y-1 font-mono text-[11px]">
-            <p className="font-bold text-neutral-900 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-neutral-900"></span>{t('reports.metrics.sleepDuration')}:</span>
+            <p className="font-bold text-blue-700 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-600"></span>{t('reports.metrics.sleepDuration')}:</span>
               <span>{data.sleepHours !== null ? `${data.sleepHours} h` : '--'}</span>
             </p>
-            <p className="font-semibold text-neutral-600 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full border border-neutral-500 bg-neutral-200"></span>{t('reports.metrics.awakeTiming')}:</span>
+            <p className="font-bold text-amber-700 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500"></span>{t('reports.metrics.awakeTiming')}:</span>
               <span>{data.awakeHours !== null ? `${data.awakeHours} h` : '--'}</span>
             </p>
           </div>
@@ -71,12 +71,12 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
     <div className="space-y-3 font-sans">
       {/* Chart Legend */}
       <div className="flex items-center justify-end space-x-4 text-[10px] font-mono font-bold">
-        <span className="flex items-center gap-1.5 text-neutral-900">
-          <span className="w-2 h-2 rounded-full bg-neutral-900"></span>
+        <span className="flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-100">
+          <span className="w-2 h-2 rounded-full bg-blue-600"></span>
           <span>{t('reports.metrics.sleepDuration')} (h)</span>
         </span>
-        <span className="flex items-center gap-1.5 text-neutral-500">
-          <span className="w-2 h-2 rounded-full border border-neutral-400 bg-neutral-200"></span>
+        <span className="flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-100">
+          <span className="w-2 h-2 rounded-full bg-amber-500"></span>
           <span>{t('reports.metrics.awakeTiming')} (h)</span>
         </span>
       </div>
@@ -89,23 +89,23 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
           >
             <defs>
               <linearGradient id="colorMonthlySleep" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0A0A0A" stopOpacity={0.2}/>
-                <stop offset="95%" stopColor="#0A0A0A" stopOpacity={0.02}/>
+                <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25}/>
+                <stop offset="95%" stopColor="#2563EB" stopOpacity={0.01}/>
               </linearGradient>
               <linearGradient id="colorMonthlyAwake" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#737373" stopOpacity={0.12}/>
-                <stop offset="95%" stopColor="#737373" stopOpacity={0.01}/>
+                <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.18}/>
+                <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.01}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
             <XAxis 
               dataKey="day" 
-              tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
+              tick={{ fill: '#64748B', fontSize: 10, fontFamily: 'monospace' }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis 
-              tick={{ fill: '#737373', fontSize: 10, fontFamily: 'monospace' }}
+              tick={{ fill: '#64748B', fontSize: 10, fontFamily: 'monospace' }}
               axisLine={false}
               tickLine={false}
               domain={[0, 24]}
@@ -115,8 +115,8 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
             <Area 
               type="monotone" 
               dataKey="awakeHours" 
-              stroke="#737373" 
-              strokeWidth={1.5}
+              stroke="#F59E0B" 
+              strokeWidth={1.8}
               strokeDasharray="3 3"
               fillOpacity={1} 
               fill="url(#colorMonthlyAwake)" 
@@ -125,8 +125,8 @@ const SleepDurationChart = ({ dailyReports = [], year, month }) => {
             <Area 
               type="monotone" 
               dataKey="sleepHours" 
-              stroke="#0A0A0A" 
-              strokeWidth={1.8}
+              stroke="#2563EB" 
+              strokeWidth={2}
               fillOpacity={1} 
               fill="url(#colorMonthlySleep)" 
               connectNulls

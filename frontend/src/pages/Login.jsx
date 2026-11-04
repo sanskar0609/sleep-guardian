@@ -45,8 +45,8 @@ const Login = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#FAFAF9] font-sans p-6 text-neutral-900">
-      <div className="w-full max-w-md bg-white border border-neutral-200 rounded-2xl p-8 md:p-10 shadow-xs relative">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 font-sans p-6 text-slate-900">
+      <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-3xl p-8 md:p-10 shadow-sm relative">
         {/* Language selector in top right of auth card */}
         <div className="absolute top-5 right-5">
           <LanguageSelector />
@@ -54,19 +54,19 @@ const Login = () => {
 
         {/* Brand */}
         <div className="flex flex-col items-center text-center mb-8 mt-2">
-          <div className="w-10 h-10 bg-black rounded-xl text-white flex items-center justify-center font-black text-sm tracking-tighter mb-4">
+          <div className="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl text-white flex items-center justify-center font-black text-sm tracking-tighter mb-4 shadow-md shadow-blue-500/20">
             SG
           </div>
-          <h2 className="text-2xl font-extrabold text-neutral-950 tracking-tight">{t('auth.signInTitle')}</h2>
-          <p className="text-xs text-neutral-500 mt-1 max-w-xs leading-relaxed">
+          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">{t('auth.signInTitle')}</h2>
+          <p className="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
             {t('auth.signInSubtitle')}
           </p>
         </div>
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="mb-6 p-3.5 bg-neutral-100 border border-neutral-300 rounded-xl flex items-start space-x-3 text-neutral-800">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600" />
+          <div className="mb-6 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-3 text-rose-700">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
             <div className="text-xs font-medium">{errorMsg}</div>
           </div>
         )}
@@ -74,7 +74,7 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Email field */}
           <div className="space-y-1.5">
-            <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+            <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
               {t('auth.emailLabel')}
             </label>
             <input
@@ -84,13 +84,13 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('auth.emailPlaceholder')}
-              className="block w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition-all duration-150"
+              className="block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-150"
             />
           </div>
 
           {/* Password field */}
           <div className="space-y-1.5">
-            <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+            <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
               {t('auth.passwordLabel')}
             </label>
             <div className="relative">
@@ -101,12 +101,12 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t('auth.passwordPlaceholder')}
-                className="block w-full pl-3.5 pr-10 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm placeholder-neutral-400 text-neutral-900 focus:outline-none focus:border-black focus:bg-white transition-all duration-150"
+                className="block w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-150"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-neutral-700"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -118,7 +118,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full flex items-center justify-center space-x-2 py-3 bg-black hover:bg-neutral-800 disabled:bg-neutral-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-150 shadow-xs"
+            className="w-full flex items-center justify-center space-x-2 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-150 shadow-sm shadow-blue-500/20"
           >
             {submitting ? (
               <>
@@ -131,22 +131,22 @@ const Login = () => {
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+        <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>{t('auth.noAccount')}</span>
           <button
             type="button"
             onClick={() => navigate('/register')}
-            className="font-bold text-neutral-900 hover:underline"
+            className="font-bold text-blue-600 hover:text-blue-700 hover:underline"
           >
             {t('auth.createAccountBtn')}
           </button>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-neutral-100/60 flex items-center justify-between text-xs text-neutral-400">
+        <div className="mt-4 pt-4 border-t border-slate-100/80 flex items-center justify-between text-xs text-slate-400">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="hover:text-black transition-colors text-[11px]"
+            className="hover:text-blue-600 transition-colors text-[11px]"
           >
             {t('common.backToHome')}
           </button>

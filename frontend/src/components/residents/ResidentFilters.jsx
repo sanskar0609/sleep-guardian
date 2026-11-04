@@ -15,8 +15,8 @@ const ResidentFilters = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <div className="flex items-center space-x-1 text-neutral-400 text-xs font-mono font-bold uppercase">
-        <Filter className="w-3.5 h-3.5" />
+      <div className="flex items-center space-x-1.5 text-slate-500 text-xs font-mono font-bold uppercase">
+        <Filter className="w-3.5 h-3.5 text-blue-600" />
         <span>{t('residents.filterLabel')}</span>
       </div>
 
@@ -25,7 +25,7 @@ const ResidentFilters = ({
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
         aria-label="Filter by Status"
-        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
+        className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
       >
         <option value="ALL">{t('residents.allStatuses')}</option>
         <option value="SLEEPING">{t('dashboard.sleepingNow')}</option>
@@ -39,7 +39,7 @@ const ResidentFilters = ({
         value={gender}
         onChange={(e) => onGenderChange(e.target.value)}
         aria-label="Filter by Gender"
-        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
+        className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
       >
         <option value="ALL">{t('residents.allGenders')}</option>
         <option value="MALE">Male</option>
@@ -52,7 +52,7 @@ const ResidentFilters = ({
         value={room}
         onChange={(e) => onRoomChange(e.target.value)}
         aria-label="Filter by Room"
-        className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium text-neutral-900 focus:outline-none focus:border-black transition"
+        className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
       >
         <option value="ALL">{t('residents.allRooms')}</option>
         {rooms.filter(r => r !== 'ALL').map((rm) => (

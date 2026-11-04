@@ -74,51 +74,58 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
     if (uppercaseType === 'SLEEP_START') {
       return {
         icon: Moon,
-        bg: 'bg-neutral-100 border-neutral-200',
-        text: 'text-neutral-900'
+        bg: 'bg-teal-50 border-teal-200/90',
+        text: 'text-teal-600'
       };
     }
     if (uppercaseType === 'WAKE_UP') {
       return {
         icon: Sun,
-        bg: 'bg-neutral-100 border-neutral-200',
-        text: 'text-neutral-700'
+        bg: 'bg-amber-50 border-amber-200/90',
+        text: 'text-amber-600'
       };
     }
     if (uppercaseType.includes('FALL')) {
       return {
         icon: ShieldAlert,
-        bg: 'bg-neutral-900 border-neutral-900',
-        text: 'text-white'
+        bg: 'bg-purple-50 border-purple-200/90',
+        text: 'text-purple-600'
       };
     }
     if (uppercaseType.includes('FIGHT')) {
       return {
         icon: AlertOctagon,
-        bg: 'bg-neutral-900 border-neutral-900',
-        text: 'text-white'
+        bg: 'bg-orange-50 border-orange-200/90',
+        text: 'text-orange-600'
       };
     }
     if (uppercaseType.includes('SHOUT')) {
       return {
         icon: Volume2,
-        bg: 'bg-neutral-200 border-neutral-300',
-        text: 'text-neutral-900'
+        bg: 'bg-sky-50 border-sky-200/90',
+        text: 'text-sky-600'
+      };
+    }
+    if (uppercaseType.includes('PISTOL') || uppercaseType.includes('KNIFE') || uppercaseType.includes('WEAPON')) {
+      return {
+        icon: ShieldAlert,
+        bg: 'bg-rose-50 border-rose-200/90',
+        text: 'text-rose-600'
       };
     }
     return {
       icon: Activity,
-      bg: 'bg-neutral-50 border-neutral-200',
-      text: 'text-neutral-700'
+      bg: 'bg-blue-50 border-blue-200/90',
+      text: 'text-blue-600'
     };
   };
 
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 px-4 text-center border border-neutral-200 rounded-2xl bg-neutral-50/50">
-        <RefreshCw className="w-5 h-5 text-neutral-400 animate-spin mb-2" />
-        <p className="text-xs font-bold text-neutral-800 uppercase tracking-wider">{t('dashboard.awaitingTelemetry')}</p>
-        <p className="text-[11px] text-neutral-400 mt-1 max-w-[200px]">
+      <div className="flex flex-col items-center justify-center py-10 px-4 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+        <RefreshCw className="w-5 h-5 text-slate-400 animate-spin mb-2" />
+        <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">{t('dashboard.awaitingTelemetry')}</p>
+        <p className="text-[11px] text-slate-400 mt-1 max-w-[200px]">
           {t('dashboard.awaitingTelemetryDesc')}
         </p>
       </div>
@@ -137,27 +144,27 @@ const RecentEvents = ({ residents = [], alerts = [] }) => {
                 <div className="relative pb-5">
                   {eventIdx !== events.length - 1 ? (
                     <span
-                      className="absolute top-3 left-4 -ml-px h-full w-0.5 bg-neutral-200"
+                      className="absolute top-3 left-4 -ml-px h-full w-0.5 bg-slate-200"
                       aria-hidden="true"
                     />
                   ) : null}
                   <div className="relative flex space-x-3 items-start">
                     <div>
-                      <span className={`h-8 w-8 rounded-lg border flex items-center justify-center ${config.bg} ${config.text}`}>
+                      <span className={`h-8 w-8 rounded-xl border flex items-center justify-center shadow-2xs ${config.bg} ${config.text}`}>
                         <Icon className="w-4 h-4" />
                       </span>
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5 flex justify-between items-baseline gap-2">
                       <div>
-                        <p className="text-xs font-bold text-neutral-900 leading-snug">
+                        <p className="text-xs font-bold text-slate-800 leading-snug">
                           {event.message}
                         </p>
-                        <span className="text-[10px] text-neutral-400 font-mono">
+                        <span className="text-[10px] text-slate-400 font-mono">
                           {t('dashboard.room')} {event.room} {event.bed && event.bed !== 'N/A' ? `· ${t('dashboard.bed')} ${event.bed}` : ''}
                         </span>
                       </div>
-                      <div className="text-right text-[10px] font-mono text-neutral-400 whitespace-nowrap">
-                        {formatDateTime(event.timestamp)}
+                      <div className="text-right text-[10px] font-mono text-slate-400 whitespace-nowrap">
+                        {formatDateTime(event.timestamp, t)}
                       </div>
                     </div>
                   </div>

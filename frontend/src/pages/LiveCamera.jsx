@@ -269,27 +269,27 @@ const LiveCamera = () => {
                 description={t('liveCamera.subtitle')}
             >
                 <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-neutral-900 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                        <span className={`w-1.5 h-1.5 rounded-full ${status.connected ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'}`}></span>
+                    <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/90 px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
+                        <span className={`w-2 h-2 rounded-full ${status.connected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
                         <span>{status.connected ? t('liveCamera.connected') : t('common.statuses.standby').toUpperCase()}</span>
                     </span>
-                    <span className="font-mono text-xs font-bold text-neutral-500 bg-white border border-neutral-200 px-3 py-1.5 rounded-xl shadow-2xs">
+                    <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/90 px-3 py-1.5 rounded-xl shadow-2xs">
                         {status.fps.toFixed(1)} {t('common.units.fps')}
                     </span>
                 </div>
             </PageHeader>
 
             {error && (
-                <div className="bg-neutral-100 border border-neutral-300 p-3.5 rounded-xl flex items-center justify-between text-neutral-900">
+                <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl flex items-center justify-between text-rose-900 shadow-2xs">
                     <p className="text-xs font-medium">{error}</p>
-                    <button onClick={() => setError(null)} className="text-neutral-500 hover:text-black font-bold text-xs uppercase">{t('common.close')}</button>
+                    <button onClick={() => setError(null)} className="text-rose-700 hover:text-rose-950 font-bold text-xs uppercase">{t('common.close')}</button>
                 </div>
             )}
 
             {uploadSuccess && (
-                <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex items-center justify-between text-emerald-900">
+                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex items-center justify-between text-emerald-900 shadow-2xs">
                     <p className="text-xs font-medium flex items-center gap-1.5">
-                        <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
                         {uploadSuccess}
                     </p>
                     <button onClick={() => setUploadSuccess('')} className="text-emerald-700 hover:text-emerald-950 font-bold text-xs uppercase">{t('common.close')}</button>
@@ -301,18 +301,18 @@ const LiveCamera = () => {
                 {/* Left Side: Video & Controls */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Setup Card */}
-                    <div className="bg-white p-5 rounded-2xl shadow-xs border border-neutral-200">
+                    <div className="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/90">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-wider flex items-center">
-                                <Film className="w-4 h-4 mr-2 text-neutral-800" />
+                            <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center">
+                                <Film className="w-4 h-4 mr-2 text-blue-600" />
                                 {t('liveCamera.videoSource')}
                             </h2>
                             {/* Mode toggle */}
-                            <div className="flex bg-neutral-100 p-1 rounded-xl text-xs font-semibold">
+                            <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
                                 <button
                                     onClick={() => setMode('url')}
-                                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                                        mode === 'url' ? 'bg-black text-white shadow-2xs' : 'text-neutral-600 hover:text-black'
+                                    className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                                        mode === 'url' ? 'bg-blue-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
                                     }`}
                                 >
                                     <Radio className="w-3.5 h-3.5" />
@@ -320,8 +320,8 @@ const LiveCamera = () => {
                                 </button>
                                 <button
                                     onClick={() => setMode('file')}
-                                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                                        mode === 'file' ? 'bg-black text-white shadow-2xs' : 'text-neutral-600 hover:text-black'
+                                    className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                                        mode === 'file' ? 'bg-blue-600 text-white shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
                                     }`}
                                 >
                                     <Upload className="w-3.5 h-3.5" />
@@ -333,7 +333,7 @@ const LiveCamera = () => {
                         {mode === 'url' ? (
                             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                                 <div className="flex-1">
-                                    <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1 block">
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 block">
                                         {t('liveCamera.rtspUrl')}
                                     </label>
                                     <input
@@ -342,7 +342,7 @@ const LiveCamera = () => {
                                         value={url}
                                         onChange={(e) => setUrl(e.target.value)}
                                         placeholder="http://192.168.1.105:8080/video or rtsp://..."
-                                        className="w-full bg-neutral-50 border border-neutral-300 text-neutral-900 font-mono py-2.5 px-3.5 rounded-xl focus:border-black focus:outline-none text-xs disabled:opacity-50"
+                                        className="w-full bg-slate-50 border border-slate-200 text-slate-900 font-mono py-2.5 px-3.5 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none text-xs disabled:opacity-50"
                                     />
                                 </div>
                                 <div className="flex gap-2">
@@ -350,15 +350,15 @@ const LiveCamera = () => {
                                         <button
                                             onClick={() => handleStart()}
                                             disabled={loading}
-                                            className="px-6 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
+                                            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs shadow-blue-500/20 disabled:opacity-50"
                                         >
-                                            <Play className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
+                                            <Play className="w-3.5 h-3.5 mr-1.5 fill-white" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
                                         </button>
                                     ) : (
                                         <button
                                             onClick={handleStop}
                                             disabled={loading}
-                                            className="px-6 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
+                                            className="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs shadow-rose-500/20 disabled:opacity-50"
                                         >
                                             <Square className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.stopping') : t('liveCamera.stopMonitoring')}
                                         </button>
@@ -369,10 +369,10 @@ const LiveCamera = () => {
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {/* Upload box */}
-                                    <div className="border border-dashed border-neutral-300 bg-neutral-50/60 rounded-xl p-4 text-center hover:bg-neutral-100/60 transition flex flex-col justify-center items-center">
-                                        <Upload className="w-5 h-5 text-neutral-700 mb-2" />
+                                    <div className="border border-dashed border-blue-200 bg-blue-50/40 rounded-xl p-4 text-center hover:bg-blue-50/70 transition flex flex-col justify-center items-center">
+                                        <Upload className="w-5 h-5 text-blue-600 mb-2" />
                                         <label className="cursor-pointer">
-                                            <span className="text-xs font-bold text-neutral-900 bg-white px-3 py-1.5 rounded-lg border border-neutral-200 shadow-2xs hover:bg-neutral-50 transition">
+                                            <span className="text-xs font-bold text-blue-700 bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-2xs hover:bg-blue-50 transition">
                                                 {uploading ? t('liveCamera.uploadingVideo') : t('liveCamera.chooseVideoFile')}
                                             </span>
                                             <input
@@ -384,19 +384,19 @@ const LiveCamera = () => {
                                                 className="hidden"
                                             />
                                         </label>
-                                        <span className="text-[10px] text-neutral-400 mt-2">{t('liveCamera.selectVideo')}</span>
+                                        <span className="text-[10px] text-slate-400 mt-2">{t('liveCamera.selectVideo')}</span>
                                     </div>
 
                                     {/* Existing presets */}
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                                             {t('liveCamera.selectVideo')}
                                         </label>
                                         <select
                                             disabled={status.running || loading}
                                             value={selectedVideoPath}
                                             onChange={(e) => setSelectedVideoPath(e.target.value)}
-                                            className="w-full bg-neutral-50 border border-neutral-300 text-neutral-900 font-mono py-2.5 px-3 rounded-xl focus:border-black focus:outline-none text-xs"
+                                            className="w-full bg-slate-50 border border-slate-200 text-slate-900 font-mono py-2.5 px-3 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none text-xs"
                                         >
                                             {availableVideos.length > 0 ? (
                                                 <>
@@ -424,15 +424,15 @@ const LiveCamera = () => {
                                                 <button
                                                     onClick={() => handleStart()}
                                                     disabled={loading}
-                                                    className="w-full py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs shadow-blue-500/20 disabled:opacity-50"
                                                 >
-                                                    <Play className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
+                                                    <Play className="w-3.5 h-3.5 mr-1.5 fill-white" /> {loading ? t('liveCamera.starting') : t('liveCamera.startMonitoring')}
                                                 </button>
                                             ) : (
                                                 <button
                                                     onClick={handleStop}
                                                     disabled={loading}
-                                                    className="w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-xs shadow-rose-500/20 disabled:opacity-50"
                                                 >
                                                     <Square className="w-3.5 h-3.5 mr-1.5" /> {loading ? t('liveCamera.stopping') : t('liveCamera.stopMonitoring')}
                                                 </button>
@@ -445,7 +445,7 @@ const LiveCamera = () => {
                     </div>
 
                     {/* Stream Video Player Plate */}
-                    <div className="bg-black aspect-video rounded-3xl overflow-hidden shadow-xl border border-slate-800 relative flex items-center justify-center group">
+                    <div className="bg-slate-950 aspect-video rounded-3xl overflow-hidden shadow-xl border border-slate-800 relative flex items-center justify-center group">
                         {status.running && status.connected ? (
                             <>
                                 <img
@@ -523,86 +523,86 @@ const LiveCamera = () => {
                         </div>
 
                         {/* Monitored / Detected Person */}
-                        <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 flex items-center justify-between">
+                        <div className="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-100/90 flex items-center justify-between shadow-2xs">
                             <div className="flex items-center space-x-3">
-                                <div className="p-2.5 bg-neutral-900 text-white rounded-xl">
+                                <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-xs">
                                     <User className="w-4 h-4" />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider block">
+                                    <span className="text-[10px] font-mono font-bold text-indigo-500 uppercase tracking-wider block">
                                         {t('liveCamera.detectedResident')}
                                     </span>
-                                    <span className="font-bold text-neutral-900 text-sm">
+                                    <span className="font-bold text-slate-900 text-sm">
                                         {status.detected_person || (status.connected ? t('common.loading') : t('liveCamera.noResidentActive'))}
                                     </span>
                                 </div>
                             </div>
                             {status.detected_person_id && (
-                                <span className="font-mono text-[10px] font-bold text-neutral-900 bg-white px-2 py-1 rounded-lg border border-neutral-200">
+                                <span className="font-mono text-[10px] font-bold text-indigo-700 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs">
                                     {status.detected_person_id}
                                 </span>
                             )}
                         </div>
 
                         {/* State & Dual Timing Telemetry Card */}
-                        <div className="p-5 rounded-xl border border-neutral-200 bg-neutral-50/70 space-y-3.5">
+                        <div className="p-5 rounded-2xl border border-slate-200/90 bg-slate-50/60 space-y-3.5 shadow-2xs">
                             <div className="flex justify-between items-center mb-1">
-                                <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 flex items-center gap-1.5">
-                                    <Activity className="w-3.5 h-3.5 text-neutral-900" /> {t('liveCamera.sleepStatus')}
+                                <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                    <Activity className="w-3.5 h-3.5 text-blue-600" /> {t('liveCamera.sleepStatus')}
                                 </span>
-                                <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-full uppercase tracking-wider border ${
+                                <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-full uppercase tracking-wider border shadow-2xs ${
                                     status.sleep_state === 'SLEEPING'
-                                        ? 'bg-neutral-900 text-white border-neutral-900'
+                                        ? 'bg-teal-50 text-teal-700 border-teal-200'
                                         : status.sleep_state === 'AWAKE'
-                                        ? 'bg-white text-neutral-800 border-neutral-300'
-                                        : 'bg-neutral-200 text-neutral-600 border-neutral-300'
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                        : 'bg-slate-100 text-slate-600 border-slate-200'
                                 }`}>
                                     {localizedSleepState()}
                                 </span>
                             </div>
 
                             {/* Dual Timers Grid */}
-                            <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-neutral-200">
+                            <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-slate-200/80">
                                 {/* Sleep Timing Box */}
-                                <div className={`p-3 rounded-xl border transition ${
+                                <div className={`p-3 rounded-xl border transition shadow-2xs ${
                                     status.sleep_state === 'SLEEPING'
-                                        ? 'bg-white border-neutral-900 shadow-2xs ring-1 ring-neutral-900/10'
-                                        : 'bg-neutral-100/70 border-neutral-200'
+                                        ? 'bg-teal-50 border-teal-300 ring-2 ring-teal-500/20'
+                                        : 'bg-white border-slate-200'
                                 }`}>
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                                            <Moon className="w-3 h-3 text-neutral-800" /> {t('liveCamera.activeSleepTiming')}
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
+                                            <Moon className="w-3.5 h-3.5 text-teal-600" /> {t('liveCamera.activeSleepTiming')}
                                         </span>
                                         {status.sleep_state === 'SLEEPING' && (
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
                                         )}
                                     </div>
-                                    <div className="font-mono text-xl font-extrabold text-neutral-900 tracking-tight">
+                                    <div className="font-mono text-xl font-extrabold text-teal-950 tracking-tight">
                                         {formatTimer(status.sleep_duration)}
                                     </div>
-                                    <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
+                                    <span className="text-[9px] font-mono text-teal-600/80 mt-0.5 block">
                                         {status.sleep_state === 'SLEEPING' ? t('dashboard.activeSleep') : t('dashboard.lastSleep')}
                                     </span>
                                 </div>
 
                                 {/* Awake Timing Box */}
-                                <div className={`p-3 rounded-xl border transition ${
+                                <div className={`p-3 rounded-xl border transition shadow-2xs ${
                                     status.sleep_state === 'AWAKE' && status.connected
-                                        ? 'bg-white border-neutral-900 shadow-2xs ring-1 ring-neutral-900/10'
-                                        : 'bg-neutral-100/70 border-neutral-200'
+                                        ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-500/20'
+                                        : 'bg-white border-slate-200'
                                 }`}>
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
-                                            <Sun className="w-3 h-3 text-amber-600" /> {t('liveCamera.activeAwakeTiming')}
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+                                            <Sun className="w-3.5 h-3.5 text-amber-600" /> {t('liveCamera.activeAwakeTiming')}
                                         </span>
                                         {status.sleep_state === 'AWAKE' && status.connected && (
                                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                         )}
                                     </div>
-                                    <div className="font-mono text-xl font-extrabold text-neutral-900 tracking-tight">
+                                    <div className="font-mono text-xl font-extrabold text-amber-950 tracking-tight">
                                         {formatTimer(status.awake_duration)}
                                     </div>
-                                    <span className="text-[9px] font-mono text-neutral-400 mt-0.5 block">
+                                    <span className="text-[9px] font-mono text-amber-600/80 mt-0.5 block">
                                         {t('dashboard.activeAwake')}
                                     </span>
                                 </div>
@@ -611,21 +611,21 @@ const LiveCamera = () => {
 
                         {/* Operational Stats Grid */}
                         <div className="space-y-3 text-xs">
-                            <div className="flex justify-between items-center pb-2.5 border-b border-neutral-100">
-                                <span className="text-neutral-500 font-medium">{t('liveCamera.fps')}</span>
-                                <span className="font-bold text-neutral-900 font-mono">
-                                    {status.fps.toFixed(1)} <span className="text-[10px] text-neutral-400 font-normal">{t('common.units.fps')}</span>
+                            <div className="flex justify-between items-center pb-2.5 border-b border-slate-100">
+                                <span className="text-slate-500 font-medium">{t('liveCamera.fps')}</span>
+                                <span className="font-bold text-slate-900 font-mono">
+                                    {status.fps.toFixed(1)} <span className="text-[10px] text-slate-400 font-normal">{t('common.units.fps')}</span>
                                 </span>
                             </div>
 
                             <div className="flex justify-between items-center">
-                                <span className="text-neutral-500 font-medium flex items-center">
-                                    <ShieldAlert className="w-4 h-4 mr-1.5 text-neutral-700" /> {t('liveCamera.hazardThreat')}
+                                <span className="text-slate-500 font-medium flex items-center">
+                                    <ShieldAlert className="w-4 h-4 mr-1.5 text-slate-600" /> {t('liveCamera.hazardThreat')}
                                 </span>
-                                <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg uppercase border ${
+                                <span className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg uppercase border shadow-2xs ${
                                     status.safety_alert !== 'No Alert'
-                                        ? 'bg-rose-50 text-rose-700 border-rose-300'
-                                        : 'bg-neutral-100 text-neutral-700 border-neutral-200'
+                                        ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 }`}>
                                     {status.safety_alert}
                                 </span>
@@ -634,12 +634,12 @@ const LiveCamera = () => {
                     </div>
 
                     {status.safety_alert !== 'No Alert' && (
-                        <div className="bg-neutral-900 text-white p-5 rounded-2xl border border-neutral-800 shadow-md">
+                        <div className="bg-gradient-to-r from-rose-600 to-rose-700 text-white p-5 rounded-2xl border border-rose-500 shadow-lg animate-pulse">
                             <div className="flex items-start gap-4">
-                                <ShieldAlert className="w-7 h-7 flex-shrink-0 text-rose-400" />
+                                <ShieldAlert className="w-7 h-7 flex-shrink-0 text-white" />
                                 <div>
                                     <h4 className="font-mono font-bold uppercase tracking-wider text-xs mb-1 text-white">Hazard Alert Triggered</h4>
-                                    <p className="text-neutral-300 text-xs leading-relaxed">
+                                    <p className="text-rose-100 text-xs leading-relaxed">
                                         {status.safety_alert}
                                     </p>
                                 </div>
