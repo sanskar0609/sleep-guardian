@@ -1,41 +1,55 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
+# Dependencies
 node_modules/
 
-# Expo
-.expo/
+# Build outputs
 dist/
+dist-ssr/
+build/
 web-build/
+.expo/
 expo-env.d.ts
 
-# Native
+# Firebase Credentials & Private Keys (NEVER COMMIT)
+*firebase*.json
+*adminsdk*.json
+*service-account*.json
+google-services.json
+!google-services.json.example
+
+# Environment & Secret files
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+!.env.example
+
+# Claude / IDE config
+.claude/
+.idea/
+.vscode/
+
+# Native & Android build
 .kotlin/
 *.orig.*
 *.jks
 *.p8
 *.p12
 *.key
+*.pem
 *.mobileprovision
-
-# Metro
+*.tsbuildinfo
 .metro-health-check*
 
-# debug
+# Logs & Debug
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# macOS
 .DS_Store
-*.pem
 
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-# generated native folders
+# Generated native platforms
 /ios
 /android
+
+# Ensure release APK is tracked
+!SleepGuardian-Alert-Release.apk

@@ -110,4 +110,12 @@ videos/test1.mp4
 ai-service/videos/*.mp4
 !ai-service/videos/test2.mp4
 
+# Firebase & Secrets (NEVER COMMIT PRIVATE KEYS)
+*firebase*.json
+*adminsdk*.json
+*service-account*.json
+google-services.json
+!*.example
+
+
 

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "228327080347",
-    "project_id": "project-11-421216",
-    "storage_bucket": "project-11-421216.firebasestorage.app"
+    "project_number": "000000000000",
+    "project_id": "your-firebase-project-id",
+    "storage_bucket": "your-firebase-project-id.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:228327080347:android:3f2d89459ddf6ff535e13e",
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
         "android_client_info": {
           "package_name": "com.sleepguardian.alert"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDyl6_vJtXCzTrvIy_THBWBapiYJoYg2v4"
+          "current_key": "YOUR_FIREBASE_API_KEY"
         }
       ],
       "services": {
