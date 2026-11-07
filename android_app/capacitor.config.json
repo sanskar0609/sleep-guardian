@@ -1,0 +1,21 @@
+{
+  "appId": "com.sleepguardian.alert",
+  "appName": "SleepGuardian Alert",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_name",
+      "iconColor": "#2563EB",
+      "sound": "beep.wav"
+    }
+  }
+}
+

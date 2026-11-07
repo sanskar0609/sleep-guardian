@@ -13,7 +13,10 @@ public class Alert {
     private String cameraId;
     private String eventId;
     private String message;
-    private String status; // OPEN, CLOSED
+    private String status; // OPEN, CLOSED, ACKNOWLEDGED, RESOLVED
+    private String severity; // CRITICAL, WARNING, GENERAL
+    private String assignedCaretakerId;
+    private String assignedCaretakerName;
     private Instant createdAt;
 
     public Alert() {}
@@ -27,6 +30,22 @@ public class Alert {
         this.eventId = eventId;
         this.message = message;
         this.status = status;
+        this.createdAt = createdAt;
+    }
+
+    public Alert(String id, String type, String personId, String cameraId, String eventId, 
+                 String message, String status, String severity, String assignedCaretakerId, 
+                 String assignedCaretakerName, Instant createdAt) {
+        this.id = id;
+        this.type = type;
+        this.personId = personId;
+        this.cameraId = cameraId;
+        this.eventId = eventId;
+        this.message = message;
+        this.status = status;
+        this.severity = severity;
+        this.assignedCaretakerId = assignedCaretakerId;
+        this.assignedCaretakerName = assignedCaretakerName;
         this.createdAt = createdAt;
     }
 
@@ -84,6 +103,30 @@ public class Alert {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
+    public void setSeverity(String severity) {
+        this.severity = severity;
+    }
+
+    public String getAssignedCaretakerId() {
+        return assignedCaretakerId;
+    }
+
+    public void setAssignedCaretakerId(String assignedCaretakerId) {
+        this.assignedCaretakerId = assignedCaretakerId;
+    }
+
+    public String getAssignedCaretakerName() {
+        return assignedCaretakerName;
+    }
+
+    public void setAssignedCaretakerName(String assignedCaretakerName) {
+        this.assignedCaretakerName = assignedCaretakerName;
     }
 
     public Instant getCreatedAt() {

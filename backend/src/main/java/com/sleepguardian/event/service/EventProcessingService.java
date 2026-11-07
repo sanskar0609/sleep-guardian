@@ -4,12 +4,13 @@ import com.sleepguardian.entity.*;
 import com.sleepguardian.event.entity.AiEvent;
 import com.sleepguardian.event.entity.AiEventType;
 import com.sleepguardian.repository.*;
+import com.sleepguardian.service.PushNotificationService;
 import com.sleepguardian.service.SleepSessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.time.Duration;
+
 import java.time.Instant;
 import java.util.Optional;
 
@@ -32,6 +33,9 @@ public class EventProcessingService {
 
     @Autowired
     private PersonRepository personRepository;
+
+    @Autowired
+    private PushNotificationService pushNotificationService;
 
     public void processEvent(AiEvent event) {
         if (event.getPersonId() != null && !event.getPersonId().trim().isEmpty() && !event.getPersonId().equalsIgnoreCase("Unknown")) {
@@ -123,8 +127,9 @@ public class EventProcessingService {
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
 
-        alertRepository.save(alert);
-        logger.info("Created unknown-person alert ID: {}", alert.getId());
+        Alert saved = alertRepository.save(alert);
+        logger.info("Created unknown-person alert ID: {}", saved.getId());
+        dispatchNotificationSilently(saved);
     }
 
     private void handleCameraOffline(AiEvent event) {
@@ -158,8 +163,9 @@ public class EventProcessingService {
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
 
-        alertRepository.save(alert);
-        logger.info("Created camera-offline alert ID: {}", alert.getId());
+        Alert saved = alertRepository.save(alert);
+        logger.info("Created camera-offline alert ID: {}", saved.getId());
+        dispatchNotificationSilently(saved);
     }
 
     private void handleMovement(AiEvent event) {
@@ -178,8 +184,9 @@ public class EventProcessingService {
         alert.setMessage("Fall detected" + (nameOrId != null ? " for " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
-        alertRepository.save(alert);
-        logger.info("Created fall alert ID: {}", alert.getId());
+        Alert saved = alertRepository.save(alert);
+        logger.info("Created fall alert ID: {}", saved.getId());
+        dispatchNotificationSilently(saved);
     }
 
     private void handleFight(AiEvent event) {
@@ -194,8 +201,9 @@ public class EventProcessingService {
                 "Fight/violence detected" + (nameOrId != null ? " near " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
-        alertRepository.save(alert);
-        logger.info("Created fight alert ID: {}", alert.getId());
+        Alert saved = alertRepository.save(alert);
+        logger.info("Created fight alert ID: {}", saved.getId());
+        dispatchNotificationSilently(saved);
     }
 
     private void handleShout(AiEvent event) {
@@ -210,8 +218,17 @@ public class EventProcessingService {
                 "Shout/screaming detected" + (nameOrId != null ? " from " + nameOrId : ""));
         alert.setStatus("OPEN");
         alert.setCreatedAt(Instant.now());
-        alertRepository.save(alert);
-        logger.info("Created shout alert ID: {}", alert.getId());
+        Alert saved = alertRepository.save(alert);
+        logger.info("Created shout alert ID: {}", saved.getId());
+        dispatchNotificationSilently(saved);
+    }
+
+    private void dispatchNotificationSilently(Alert alert) {
+        try {
+            pushNotificationService.sendAlertNotification(alert);
+        } catch (Exception e) {
+            logger.error("Failed to dispatch push notification for alert {}: {}", alert.getId(), e.getMessage());
+        }
     }
 
     private String getPersonName(String personId) {

@@ -1,7 +1,9 @@
 package com.sleepguardian.service;
 
 import com.sleepguardian.dto.SafetyEventRequest;
+import com.sleepguardian.entity.Alert;
 import com.sleepguardian.entity.SafetyEvent;
+import com.sleepguardian.repository.AlertRepository;
 import com.sleepguardian.repository.SafetyEventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -21,10 +24,17 @@ public class SafetyEventService {
 
     private final SafetyEventRepository repository;
     private final EmailService emailService;
+    private final PushNotificationService pushNotificationService;
+    private final AlertRepository alertRepository;
 
-    public SafetyEventService(SafetyEventRepository repository, EmailService emailService) {
+    public SafetyEventService(SafetyEventRepository repository, 
+                              EmailService emailService, 
+                              PushNotificationService pushNotificationService, 
+                              AlertRepository alertRepository) {
         this.repository = repository;
         this.emailService = emailService;
+        this.pushNotificationService = pushNotificationService;
+        this.alertRepository = alertRepository;
     }
 
     // Configurable global cooldown in seconds (e.g. 10s)
@@ -66,8 +76,34 @@ public class SafetyEventService {
 
         SafetyEvent saved = repository.save(event);
         
+        // Also save to unified alerts collection for mobile dashboard
+        try {
+            Alert alert = new Alert();
+            alert.setType(saved.getEventType());
+            alert.setCameraId(saved.getCameraId() != null ? String.valueOf(saved.getCameraId()) : null);
+            alert.setEventId(saved.getId());
+            String desc = (saved.getObjectType() != null ? saved.getObjectType() : saved.getEventType());
+            alert.setMessage("Detected " + desc + " on camera " + saved.getCameraId());
+            alert.setStatus("OPEN");
+            alert.setCreatedAt(Instant.now());
+            alertRepository.save(alert);
+        } catch (Exception e) {
+            log.error("Failed to mirror safety event into alerts: {}", e.getMessage());
+        }
+
         // Trigger email notification!
-        emailService.sendSafetyAlert(saved.getEventType(), saved.getObjectType(), saved.getConfidence(), saved.getCameraId());
+        try {
+            emailService.sendSafetyAlert(saved.getEventType(), saved.getObjectType(), saved.getConfidence(), saved.getCameraId());
+        } catch (Exception e) {
+            log.error("Failed to send safety email alert: {}", e.getMessage());
+        }
+
+        // Trigger FCM push notification to mobile devices!
+        try {
+            pushNotificationService.sendSafetyEventNotification(saved);
+        } catch (Exception e) {
+            log.error("Failed to send FCM push notification for safety event: {}", e.getMessage());
+        }
         
         return saved;
     }
