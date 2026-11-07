@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../components/layout/PageHeader';
 import { ShieldAlert, Filter, Camera, Clock, CheckCircle, AlertTriangle, AlertCircle, Sparkles } from 'lucide-react';
@@ -21,7 +21,7 @@ const SafetyAlerts = () => {
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                const response = await axios.get('http://localhost:8087/api/v1/safety/events');
+                const response = await api.get('/api/v1/safety/events');
                 setEvents(response.data);
             } catch (err) {
                 console.error("Failed to fetch safety events:", err);
@@ -35,7 +35,7 @@ const SafetyAlerts = () => {
 
     const handleResolve = async (id) => {
         try {
-            await axios.put(`http://localhost:8087/api/v1/safety/events/${id}/status`, { status: "RESOLVED" });
+            await api.put(`/api/v1/safety/events/${id}/status`, { status: "RESOLVED" });
             setResolvedIds(prev => new Set(prev).add(id));
         } catch (err) {
             console.error("Failed to update status on server:", err);

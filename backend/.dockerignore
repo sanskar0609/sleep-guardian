@@ -1,0 +1,11 @@
+target/
+.mvn/
+*.log
+hs_err_pid*
+.git
+.idea
+.vscode
+.settings
+.classpath
+.project
+firebase-service-account.json

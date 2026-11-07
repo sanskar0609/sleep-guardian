@@ -14,6 +14,7 @@ import EmptyState from '../components/common/EmptyState';
 import { formatDuration } from '../utils/formatDuration';
 import { formatDate, formatDateTime } from '../utils/formatDate';
 import axios from 'axios';
+import { AI_BASE_URL } from '../api/axios';
 import { deriveResidentStatus } from '../utils/status';
 import { 
   User, 
@@ -90,7 +91,7 @@ const ResidentDetails = () => {
     let isMounted = true;
     const checkLiveTelemetry = async () => {
       try {
-        const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
+        const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/status`);
         if (!isMounted || !res.data || !res.data.running) {
           if (isMounted) setIsLiveActive(false);
           return;

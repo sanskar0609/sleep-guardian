@@ -15,8 +15,13 @@ class Settings(BaseSettings):
     APP_NAME: str = "SleepGuardian AI Service"
     APP_ENV: str = "development"
     DEBUG: bool = True
-    HOST: str = "127.0.0.1"
+    HOST: str = "0.0.0.0"
     PORT: int = 8000
+
+    # Backend Event Dispatcher (Spring Boot API)
+    BACKEND_EVENT_URL: str = "http://127.0.0.1:8087/api/ai/events"
+    BACKEND_SERVICE_KEY: str = "development-secret-key-change-me"
+    CORS_ORIGINS: str = "*"
 
     # Logging setting
     LOG_LEVEL: str = "INFO"

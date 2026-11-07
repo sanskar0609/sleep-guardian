@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.pytest_cache/
+.coverage
+*.log
+runs/
+weapon-detection/
+sleepdataset/
+videos/*.mp4
+!videos/test2.mp4
+model_testing/

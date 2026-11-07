@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import { AI_BASE_URL } from '../api/axios';
 import PageHeader from '../components/layout/PageHeader';
 import { 
     Play, 
@@ -75,7 +76,7 @@ const LiveCamera = () => {
         let isMounted = true;
         const checkInitialStatus = async () => {
             try {
-                const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
+                const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/status`);
                 if (!isMounted || !res.data) return;
 
                 setStatus(prev => ({
@@ -112,7 +113,7 @@ const LiveCamera = () => {
     useEffect(() => {
         const fetchAvailable = async () => {
             try {
-                const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/available-videos');
+                const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/available-videos`);
                 if (res.data?.videos) {
                     setAvailableVideos(res.data.videos);
                     if (res.data.videos.length > 0 && !selectedVideoPath) {
@@ -131,7 +132,7 @@ const LiveCamera = () => {
         let isMounted = true;
         const intervalId = setInterval(async () => {
             try {
-                const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
+                const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/status`);
                 if (!isMounted || !res.data) return;
 
                 setStatus(prev => {
@@ -179,10 +180,10 @@ const LiveCamera = () => {
         setLoading(true);
         setError(null);
         try {
-            await axios.post('http://127.0.0.1:8000/api/v1/live-camera/start', { url: sourceToUse });
+            await axios.post(`${AI_BASE_URL}/api/v1/live-camera/start`, { url: sourceToUse });
             setStreamKey(Date.now());
             setStreamError(false);
-            const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
+            const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/status`);
             setStatus(res.data);
         } catch (err) {
             setError(err.response?.data?.detail || 'Failed to start camera / video inference.');
@@ -195,8 +196,8 @@ const LiveCamera = () => {
         setLoading(true);
         setError(null);
         try {
-            await axios.post('http://127.0.0.1:8000/api/v1/live-camera/stop');
-            const res = await axios.get('http://127.0.0.1:8000/api/v1/live-camera/status');
+            await axios.post(`${AI_BASE_URL}/api/v1/live-camera/stop`);
+            const res = await axios.get(`${AI_BASE_URL}/api/v1/live-camera/status`);
             setStatus(res.data);
             setStreamError(false);
         } catch (err) {
@@ -218,7 +219,7 @@ const LiveCamera = () => {
         formData.append('file', file);
 
         try {
-            const res = await axios.post('http://127.0.0.1:8000/api/v1/live-camera/upload-video', formData, {
+            const res = await axios.post(`${AI_BASE_URL}/api/v1/live-camera/upload-video`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
 
@@ -450,7 +451,7 @@ const LiveCamera = () => {
                             <>
                                 <img
                                     key={streamKey}
-                                    src={`http://127.0.0.1:8000/api/v1/live-camera/stream?t=${streamKey}`}
+                                    src={`${AI_BASE_URL}/api/v1/live-camera/stream?t=${streamKey}`}
                                     alt="Live AI Inference Stream"
                                     className="w-full h-full object-contain"
                                     onError={() => {

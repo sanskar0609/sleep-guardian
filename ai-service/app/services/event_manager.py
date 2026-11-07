@@ -1,6 +1,7 @@
 import logging
 from typing import List
 from app.schemas.events import Event
+from app.core.config import settings
 
 logger = logging.getLogger("app.event_manager")
 
@@ -45,10 +46,10 @@ class EventManager:
 
             def post_to_backend():
                 try:
-                    url = "http://127.0.0.1:8087/api/ai/events"
+                    url = settings.BACKEND_EVENT_URL
                     headers = {
                         "Content-Type": "application/json",
-                        "X-AI-Service-Key": "development-secret-key-change-me"
+                        "X-AI-Service-Key": settings.BACKEND_SERVICE_KEY
                     }
                     req = urllib.request.Request(
                         url,

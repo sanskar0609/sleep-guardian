@@ -2,6 +2,7 @@ package com.sleepguardian.config;
 
 import com.sleepguardian.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,9 @@ public class SecurityConfig {
         @Autowired
         private JwtAuthenticationFilter jwtAuthFilter;
 
+        @Value("${cors.allowed.origins:*}")
+        private String allowedOrigins;
+
         @Bean
         public PasswordEncoder passwordEncoder() {
                 return new BCryptPasswordEncoder();
@@ -36,7 +40,15 @@ public class SecurityConfig {
         @Bean
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
-                configuration.setAllowedOriginPatterns(List.of("*"));
+                if (allowedOrigins != null && !allowedOrigins.trim().isEmpty() && !allowedOrigins.equals("*")) {
+                        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                                        .map(String::trim)
+                                        .filter(s -> !s.isEmpty())
+                                        .toList();
+                        configuration.setAllowedOriginPatterns(origins);
+                } else {
+                        configuration.setAllowedOriginPatterns(List.of("*"));
+                }
                 configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
                 configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Cache-Control", "Accept", "X-Requested-With"));
                 configuration.setExposedHeaders(List.of("Authorization"));
@@ -54,6 +66,7 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(
                                                                 "/api/auth/**",
+                                                                "/api/health",
                                                                 "/api/ai/events/**",
                                                                 "/api/v1/safety/events/**",
                                                                 "/api/mobile/health",
