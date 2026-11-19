@@ -857,29 +857,80 @@ Upon initial launch, `DataSeeder.java` initializes the following accounts:
 
 ## 14. Automated & Manual Testing
 
-### Backend Testing
+The project has automated test coverage across all three service layers.
+
+---
+
+### Frontend — Vitest + React Testing Library
+
+**63 tests** across 5 files, located in `frontend/src/__tests__/`:
+
+```
+src/__tests__/
+├── setup.js                          ← Global test setup (i18n mock, console.error suppression)
+├── utils/
+│   ├── formatDuration.test.js        ← 13 tests  (zero, negative, hours+minutes, edge cases)
+│   ├── formatDate.test.js            ← 15 tests  (formatDate, formatTime, formatDateTime, formatNumber)
+│   └── status.test.js                ← 11 tests  (deriveResidentStatus — SLEEPING / AWAKE / OFFLINE logic)
+└── components/
+    ├── common.test.jsx               ← 12 tests  (EmptyState, ErrorMessage, Loading)
+    └── dashboard.test.jsx            ← 12 tests  (SleepStatusBadge, StatCard)
+```
+
+Run the test suite:
+```bash
+cd frontend
+npm test                  # run all tests once
+npm run test:watch        # re-run on file change
+npm run test:coverage     # generate HTML coverage report in coverage/
+```
+
+---
+
+### Backend — Spring Boot `@SpringBootTest` + MockMvc
+
+**7 integration test files** in `backend/src/test/java/com/sleepguardian/`:
+
+| File | Coverage |
+|---|---|
+| `AuthIntegrationTests.java` | Login, JWT generation, invalid credentials |
+| `AuthRegistrationIntegrationTests.java` | Register, duplicate email rejection |
+| `PersonIntegrationTests.java` | Resident CRUD, face upload endpoint |
+| `SleepSessionIntegrationTests.java` | Session start/stop, status transitions |
+| `DailyReportIntegrationTests.java` | Daily sleep telemetry aggregation |
+| `MonthlyReportIntegrationTests.java` | Monthly summary report endpoint |
+| `AiIntegrationTests.java` | AI event ingestion and shared secret validation |
+
+Run backend tests:
 ```bash
 cd backend
-mvn test-compile
 mvn test
 ```
 
-### AI Service Testing
+---
+
+### AI Service — Python `unittest`
+
+**2 test files** in `ai-service/tests/`:
+
+| File | Coverage |
+|---|---|
+| `test_sleep_detector.py` | `SleepRuleEngine` state transitions (AWAKE → SLEEPING → RESTLESS), angle thresholds, bed overlap logic |
+| `test_api_endpoints.py` | FastAPI endpoint integration — `/health`, `/register-face`, `/detect` |
+
+Run AI service tests:
 ```bash
 cd ai-service
 pytest
-# Run threat model validation:
+# Run threat model validation scripts:
 python model_testing/test_all_models.py
 ```
 
-### Frontend Build Verification
-```bash
-cd frontend
-npm run build:prod
-```
+---
 
 ### Mobile App Flow Verification (CLI)
-A python integration script verifies backend mobile endpoints end-to-end:
+
+A Python integration script verifies backend mobile endpoints end-to-end:
 ```bash
 python test_mobile_flow.py
 ```
