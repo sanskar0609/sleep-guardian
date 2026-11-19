@@ -14,6 +14,39 @@ When safety emergencies (falls, unauthorized intruders, violent fights, weapons)
 
 ---
 
+## Project Links
+
+| Resource | Link |
+|---|---|
+| **GitHub Repository** | [github.com/sanskar0609/sleep-guardian](https://github.com/sanskar0609/sleep-guardian) |
+| **Jira Board** | [megaproject-sleepguardian.atlassian.net/browse/SG](https://megaproject-sleepguardian.atlassian.net/browse/SG) |
+| **Confluence Space** | [Sleep Guardian Wiki](https://megaproject-sleepguardian.atlassian.net/wiki/spaces/SG/overview) |
+| **Figma Design** | [SleepGuardian UI Mockups](https://www.figma.com/design/dJRsbInWGFGdRAjamFbgkf/Untitled?node-id=1-2&t=2GTQ9NI8iKjZ9zyT-1) |
+| **Presentation** | [Canva Slides](https://canva.link/m50wp3thfkcluc1) |
+| **Overleaf Synopsis** | [Project Synopsis (Overleaf)](https://www.overleaf.com/6293318225gqqqkfcwkssh#865b93) |
+| **Atlassian MCP Server** | [sooperset/mcp-atlassian](https://github.com/sooperset/mcp-atlassian) |
+
+### Documentation
+
+| File | Description |
+|---|---|
+| [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) | Local development & deployment setup |
+| [docs/CLOUD_ARCHITECTURE.md](docs/CLOUD_ARCHITECTURE.md) | Cloud architecture and deployment design |
+| [docs/TEST_SETS.md](docs/TEST_SETS.md) | Test cases and execution records |
+| [docs/PROJECT_LINKS_AND_FUTURE_SCOPE.md](docs/PROJECT_LINKS_AND_FUTURE_SCOPE.md) | Future scope and achieved milestones |
+
+### Reports
+
+| File | Description |
+|---|---|
+| [reports/B_Tech_Report.pdf](reports/B_Tech_Report.pdf) | Full B.Tech project report |
+| [reports/Project_Synopsis.pdf](reports/Project_Synopsis.pdf) | Project synopsis |
+| [reports/TurnItIn_Similarity_Report.pdf](reports/TurnItIn_Similarity_Report.pdf) | TurnItIn similarity check |
+| [reports/TurnItIn_AI_Writing_Overview.pdf](reports/TurnItIn_AI_Writing_Overview.pdf) | TurnItIn AI writing overview |
+| [reports/Internship_Evaluation_Aditi_Mittal.pdf](reports/Internship_Evaluation_Aditi_Mittal.pdf) | Internship evaluation report |
+
+---
+
 ## Table of Contents
 
 - [1. Project Overview](#1-project-overview)
