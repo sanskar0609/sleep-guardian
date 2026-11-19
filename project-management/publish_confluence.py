@@ -30,15 +30,16 @@ PAGE_SOURCES = [
     ("Sleep Guardian Home", "CONFLUENCE_HOME.md", None),
     ("To Do (LAB ESE)", "LAB_ESE_NOTES.md", None),
     ("Architecture & Design", "CONFLUENCE_ARCHITECTURE.md", "Sleep Guardian Home"),
-    ("Setup & Deployment Guide", "SETUP_GUIDE.md", "Sleep Guardian Home"),
+    ("Setup & Deployment Guide", "../docs/SETUP_GUIDE.md", "Sleep Guardian Home"),
     ("Test Plan & Test Cases", "CONFLUENCE_TEST_PLAN.md", "Sleep Guardian Home"),
     ("Test Sets & Execution Tracker", "TEST_SETS.md", "Sleep Guardian Home"),
     ("Project Status & Remaining Work", "PROJECT_STATUS.md", "Sleep Guardian Home"),
     ("Known Issues & Bug Log", "BUGS_LOG.md", "Sleep Guardian Home"),
     ("Customer Connect & Stakeholder Validation", "CUSTOMER_CONNECT.md", "Sleep Guardian Home"),
-    ("Project Links & Future Scope", "PROJECT_LINKS_AND_FUTURE_SCOPE.md", "Sleep Guardian Home"),
+    ("Project Links & Future Scope", "../docs/PROJECT_LINKS_AND_FUTURE_SCOPE.md", "Sleep Guardian Home"),
     ("Implementation Audit - 19 November 2026", "IMPLEMENTATION_AUDIT_2026_11_19.md", "Sleep Guardian Home"),
-    ("Cloud Architecture & Readiness", "CLOUD_ARCHITECTURE.md", "Sleep Guardian Home"),
+    ("Cloud Architecture & Readiness", "../docs/CLOUD_ARCHITECTURE.md", "Sleep Guardian Home"),
+    ("B.Tech Report - Delivery Completion Baseline", "REPORT_DELIVERY_BASELINE_2026_11_19.md", "Sleep Guardian Home"),
 ]
 JIRA_QUERIES = {
     "TO_DO": 'project = SG AND status = "To Do" ORDER BY priority DESC, updated DESC',
@@ -87,6 +88,8 @@ def render_markdown(source_path: Path, pages: dict[str, dict]) -> str:
         "PROJECT_LINKS_AND_FUTURE_SCOPE.md": "Project Links & Future Scope",
         "IMPLEMENTATION_AUDIT_2026_11_19.md": "Implementation Audit - 19 November 2026",
         "CLOUD_ARCHITECTURE.md": "Cloud Architecture & Readiness",
+        "REPORT_DELIVERY_BASELINE_2026_11_19.md": "B.Tech Report - Delivery Completion Baseline",
+        "../project-management/REPORT_DELIVERY_BASELINE_2026_11_19.md": "B.Tech Report - Delivery Completion Baseline",
     }
     for filename, title in link_targets.items():
         page = pages.get(title)
@@ -139,7 +142,13 @@ def main() -> None:
         "--only", nargs="+", choices=[title for title, _, _ in PAGE_SOURCES],
         help="Publish only these page titles; other remote pages are left unchanged.",
     )
+    parser.add_argument(
+        "--prepend-from",
+        help="Prepend this Markdown notice from project-management to selected existing pages, preserving their bodies.",
+    )
     args = parser.parse_args()
+    if args.prepend_from and not args.only:
+        parser.error("--prepend-from requires an explicit --only page list")
     selected_sources = [source for source in PAGE_SOURCES if not args.only or source[0] in args.only]
     workspace_root = Path(__file__).resolve().parents[2]
     docs_dir = Path(__file__).resolve().parent
@@ -154,6 +163,36 @@ def main() -> None:
     api_url = f"https://{domain}.atlassian.net/wiki/rest/api"
     auth = (email, token)
     pages = load_pages(api_url, auth)
+
+    if args.prepend_from:
+        missing_pages = [title for title, _, _ in selected_sources if title not in pages]
+        if missing_pages:
+            raise SystemExit(f"Cannot prepend to missing pages: {missing_pages}")
+        notice_path = docs_dir / args.prepend_from
+        notice = render_markdown(notice_path, pages)
+        marker = f"<!-- PUBLISHER_NOTICE:{notice_path.stem} -->"
+        for title, _, _ in selected_sources:
+            page = pages[title]
+            original = page["body"]["storage"]["value"]
+            if marker in original:
+                print(f"Notice already present: {title}")
+                continue
+            payload = {
+                "id": page["id"], "type": "page", "title": title,
+                "version": {"number": page["version"]["number"] + 1},
+                "body": {"storage": {"value": marker + notice + "<hr />" + original, "representation": "storage"}},
+            }
+            response = requests.put(f"{api_url}/content/{page['id']}", auth=auth, json=payload, timeout=30)
+            response.raise_for_status()
+            print(f"Prepended notice; preserved body: {title} ({page['id']})")
+        return
+
+    unavailable = [source for source in selected_sources if not (docs_dir / source[1]).is_file()]
+    if args.only and unavailable:
+        raise SystemExit(f"Selected source files are unavailable: {[source[1] for source in unavailable]}")
+    for title, filename, _ in unavailable:
+        print(f"Preserving remote page; local source unavailable: {title} ({filename})")
+    selected_sources = [source for source in selected_sources if source not in unavailable]
 
     for title, filename, parent_title in selected_sources:
         if title in pages:

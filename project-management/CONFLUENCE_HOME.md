@@ -1,5 +1,7 @@
 # SleepGuardian AI — Project Overview
 
+> **Current delivery acceptance, 19 November 2026:** The owner accepts the B.Tech report as the completed prototype and baseline QA record. Core safety/web/reporting/notification/QA delivery, mobile application/integration and cloud foundation are now Done. Full cloud deployment (SG-91), multi-camera/room monitoring (SG-90), cross-camera resident identity (SG-88) and their extension tests (SG-89) remain To Do. Test-execution completion does not change the report's 67 pass / 4 fail / 7 partial-or-blocked outcomes across 78 cases. See [Report Delivery Baseline](REPORT_DELIVERY_BASELINE_2026_11_19.md); earlier source-audit status tables below are historical, not the current closure state.
+
 > **Confluence page:** Sleep Guardian Home  
 > **Last reviewed:** 2026-11-19 | **Owner:** Aditi Mittal (23610067)
 

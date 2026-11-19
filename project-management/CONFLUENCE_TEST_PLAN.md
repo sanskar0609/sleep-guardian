@@ -1,5 +1,9 @@
 # SleepGuardian AI — Test Plan & Test Cases (Confluence Page)
 
+## Baseline Execution Completed - Report/Owner Acceptance
+
+SG-17, SG-57–SG-61, SG-73 and SG-74–SG-82 are Done for baseline QA execution/reporting as accepted by the owner from `reports/B_Tech_Report.pdf`, PDF pp.26-27 and47. Results remain 78 total,67 pass,4 fail,7 partial/blocked (85.9%); not all-PASS and not a new local run. The old source-audit notice below is historical. Full cloud, concurrent cameras/rooms and cross-camera identity tests remain Not executed in [SG-89](https://megaproject-sleepguardian.atlassian.net/browse/SG-89). See [Report Delivery Baseline](REPORT_DELIVERY_BASELINE_2026_11_19.md).
+
 ## November Audit Notice
 
 Reviewed 2026-11-19: case results below remain historical. The isolated sleep test attempt was blocked by a missing `pydantic` dependency before execution. No new pass rate is claimed. Backend integration tests require an isolated MongoDB database because setup deletes collections; do not assume embedded MongoDB or a Maven wrapper exists. Use `mvn test` only after configuring isolation. Android/FCM, multilingual and cloud acceptance scope is tracked in SG-84–SG-87 and the proposed November cases in [TEST_SETS.md](TEST_SETS.md). See [Implementation Audit](IMPLEMENTATION_AUDIT_2026_11_19.md).

@@ -1,5 +1,7 @@
 # SleepGuardian AI — Test Sets & Execution Tracker (Confluence Page)
 
+> **Current report-accepted baseline:** SG-73 and SG-74–SG-82 are Done for baseline execution/reporting at the owner's request, using `reports/B_Tech_Report.pdf` PDF pp.26-27 and47. Results remain78 total,67 pass,4 fail,7 partial/blocked; not all-PASS and not a new local run. Cloud/multi-camera/room/identity extension cases remain Not executed in SG-89. Older source-only checkpoint notes below are historical. See [Report Delivery Baseline](../project-management/REPORT_DELIVERY_BASELINE_2026_11_19.md).
+
 ## November Acceptance Scope - Not Executed
 
 The historical 78-case aggregate below is not a fresh 2026-11-19 execution. The attempted isolated sleep run stopped at missing `pydantic` before tests executed. The eight proposed acceptance cases below are additional planned scope, not included in the old aggregate or marked PASS.

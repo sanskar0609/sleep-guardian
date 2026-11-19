@@ -1,5 +1,9 @@
 # Cloud Architecture and Deployment Readiness
 
+## Current Report-Accepted Scope
+
+Cloud Docker/Compose/configuration foundation [SG-85](https://megaproject-sleepguardian.atlassian.net/browse/SG-85) is Done on B.Tech report/owner acceptance. The production/runtime criteria below remain open under [SG-91](https://megaproject-sleepguardian.atlassian.net/browse/SG-91), with extension tests [SG-89](https://megaproject-sleepguardian.atlassian.net/browse/SG-89) Not executed. Earlier In Review labels or pending mobile-baseline delivery references below are historical where superseded. No actual deployment is claimed. See [Report Delivery Baseline](../project-management/REPORT_DELIVERY_BASELINE_2026_11_19.md).
+
 **Reviewed:** 2026-11-19. **Jira:** [SG-85](https://megaproject-sleepguardian.atlassian.net/browse/SG-85), In Review.
 
 ## Branch Scope

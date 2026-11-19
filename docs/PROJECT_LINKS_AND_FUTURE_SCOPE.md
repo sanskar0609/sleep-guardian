@@ -1,5 +1,7 @@
 # Project Links and Future Scope
 
+> **Current report-accepted baseline:** Core prototype and baseline QA tasks, Android/FCM delivery and cloud foundation SG-85 are Done on submitted B.Tech report/owner acceptance. Full cloud deployment SG-91, multi-camera/room monitoring SG-90, cross-camera identity SG-88 and extension testing SG-89 remain To Do. Earlier source-audit In Review labels below are historical where superseded. No historical failed/partial case is changed to PASS. See [Report Delivery Baseline](../project-management/REPORT_DELIVERY_BASELINE_2026_11_19.md).
+
 ## Project Links
 
 | Resource | Link |
