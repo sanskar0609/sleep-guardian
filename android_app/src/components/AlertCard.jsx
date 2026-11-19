@@ -1,18 +1,20 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Clock, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from './StatusBadge';
 import { useAlerts } from '../context/AlertContext';
 
 export const AlertCard = ({ alert }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { acknowledge } = useAlerts();
 
   const isCritical = alert.severity === 'CRITICAL' || alert.threatLevel === 'CRITICAL';
-  const isActive = alert.status === 'ACTIVE';
+  const isActive = alert.status === 'ACTIVE' || alert.status === 'OPEN';
 
   const formatTime = (ts) => {
-    if (!ts) return 'Just now';
+    if (!ts) return t('common.justNow', 'Just now');
     try {
       const d = new Date(ts);
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -29,6 +31,11 @@ export const AlertCard = ({ alert }) => {
       alert('Failed: ' + err.message);
     }
   };
+
+  const rawType = (alert.type || '').toUpperCase();
+  const alertTitle = rawType
+    ? t(`alerts.types.${rawType}`, alert.type ? alert.type.replace(/_/g, ' ') : t('alerts.title', 'Safety Threat Detected'))
+    : alert.title || t('alerts.title', 'Safety Threat Detected');
 
   return (
     <div
@@ -53,7 +60,7 @@ export const AlertCard = ({ alert }) => {
       <div className="flex items-center justify-between mt-2">
         <div>
           <h3 className="font-semibold text-slate-900 text-sm leading-tight">
-            {alert.type || alert.title || 'Safety Threat Detected'}
+            {alertTitle}
           </h3>
           <div className="flex items-center text-xs text-slate-500 space-x-3 mt-1">
             <span className="flex items-center space-x-1">
@@ -76,7 +83,7 @@ export const AlertCard = ({ alert }) => {
               className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold transition active:scale-95"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Ack</span>
+              <span>{t('common.ack', 'Ack')}</span>
             </button>
           )}
           <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -85,4 +92,3 @@ export const AlertCard = ({ alert }) => {
     </div>
   );
 };
-

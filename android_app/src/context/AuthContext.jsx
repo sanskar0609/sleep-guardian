@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/authService';
 import { storageService } from '../services/storageService';
+import { notificationService } from '../services/notificationService';
 
 const AuthContext = createContext(null);
 
@@ -17,8 +18,9 @@ export const AuthProvider = ({ children }) => {
         if (storedToken) {
           setToken(storedToken);
           setUser(storedUser);
-          // Refresh in background
+          // Refresh user in background and sync push token
           authService.getMe().then(setUser).catch(() => {});
+          notificationService.syncDeviceToken();
         }
       } catch (e) {
         console.warn('Failed loading stored auth:', e);
@@ -33,6 +35,8 @@ export const AuthProvider = ({ children }) => {
     const data = await authService.login(email, password);
     setToken(data.token);
     setUser(data.user);
+    // Sync FCM token immediately on successful login
+    notificationService.syncDeviceToken();
     return data;
   };
 
@@ -63,4 +67,3 @@ export const useAuth = () => {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 };
-

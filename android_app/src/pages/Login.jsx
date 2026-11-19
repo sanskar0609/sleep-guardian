@@ -29,7 +29,7 @@ export const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
-      setError('Please provide both email and password');
+      setError(t('auth.emailPasswordRequired', 'Please provide both email and password'));
       return;
     }
 
@@ -67,9 +67,9 @@ export const Login = () => {
             className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-full text-xs text-slate-600 hover:border-blue-400 shadow-sm transition"
           >
             <Server className="w-3.5 h-3.5 text-blue-600" />
-            <span className="font-medium">Mode: {serverMode}</span>
+            <span className="font-medium">{t('settings.mode', 'Mode:')} {serverMode}</span>
             <span className="text-slate-400">•</span>
-            <span className="text-blue-600 font-semibold">Change</span>
+            <span className="text-blue-600 font-semibold">{t('common.change', 'Change')}</span>
           </Link>
         </div>
 
@@ -138,7 +138,7 @@ export const Login = () => {
           </form>
 
           <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-            <span className="text-xs text-slate-400">Target server: {serverUrl || 'Local LAN'}</span>
+            <span className="text-xs text-slate-400">{t('auth.targetServer', 'Target server')}: {serverUrl || 'Local LAN'}</span>
           </div>
         </div>
       </div>

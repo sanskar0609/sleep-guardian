@@ -187,12 +187,14 @@ export const AlertDetails = () => {
   if (!alert) {
     return (
       <div className="p-6 text-center">
-        <h3 className="text-base font-bold text-slate-800">Alert Not Found</h3>
+        <h3 className="text-base font-bold text-slate-800">
+          {t('alertDetails.alertNotFound', 'Alert Not Found')}
+        </h3>
         <button
           onClick={() => navigate('/alerts')}
           className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
         >
-          Back to Alerts
+          {t('alertDetails.backToAlerts', 'Back to Alerts')}
         </button>
       </div>
     );
@@ -200,6 +202,11 @@ export const AlertDetails = () => {
 
   const isCritical = alert.severity === 'CRITICAL' || alert.threatLevel === 'CRITICAL';
   const isActive = alert.status === 'ACTIVE' || alert.status === 'OPEN';
+
+  const rawType = (alert.type || '').toUpperCase();
+  const alertTitle = rawType
+    ? t(`alerts.types.${rawType}`, alert.type ? alert.type.replace(/_/g, ' ') : t('alertDetails.title', 'Emergency Threat Detected'))
+    : alert.title || t('alertDetails.title', 'Emergency Threat Detected');
 
   return (
     <div className="pb-28 px-4 pt-4 max-w-lg mx-auto space-y-4">
@@ -211,7 +218,9 @@ export const AlertDetails = () => {
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Alert Investigation</span>
+        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          {t('alertDetails.investigation', 'Alert Investigation')}
+        </span>
         <div className="w-8" />
       </div>
 
@@ -239,7 +248,7 @@ export const AlertDetails = () => {
         </div>
 
         <h2 className="text-lg font-black text-slate-900 leading-snug">
-          {alert.type || alert.title || 'Emergency Threat Detected'}
+          {alertTitle}
         </h2>
 
         <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -259,12 +268,14 @@ export const AlertDetails = () => {
 
       {/* Details Meta Grid */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Surveillance Telemetry</h4>
+        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          {t('alertDetails.telemetry', 'Surveillance Telemetry')}
+        </h4>
 
         <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
           <span className="text-slate-500 flex items-center space-x-1.5">
             <Camera className="w-3.5 h-3.5 text-slate-400" />
-            <span>Camera ID</span>
+            <span>{t('alertDetails.cameraId', 'Camera ID')}</span>
           </span>
           <span className="font-semibold text-slate-900">{alert.cameraId || 'CAM-01'}</span>
         </div>
@@ -272,19 +283,19 @@ export const AlertDetails = () => {
         <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
           <span className="text-slate-500 flex items-center space-x-1.5">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>Detected Time</span>
+            <span>{t('alertDetails.detectedTime', 'Detected Time')}</span>
           </span>
           <span className="font-semibold text-slate-900">
             {alert.timestamp || alert.createdAt
               ? new Date(alert.timestamp || alert.createdAt).toLocaleString()
-              : 'Just now'}
+              : t('common.justNow', 'Just now')}
           </span>
         </div>
 
         <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
           <span className="text-slate-500 flex items-center space-x-1.5">
             <User className="w-3.5 h-3.5 text-slate-400" />
-            <span>Target Subject</span>
+            <span>{t('alertDetails.targetSubject', 'Target Subject')}</span>
           </span>
           <span className="font-semibold text-slate-900">{alert.personName || 'Unassigned / Caretaker'}</span>
         </div>
@@ -292,7 +303,7 @@ export const AlertDetails = () => {
         <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
           <span className="text-slate-500 flex items-center space-x-1.5">
             <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-            <span>Assigned Caretaker</span>
+            <span>{t('alertDetails.assignedCaretaker', 'Assigned Caretaker')}</span>
           </span>
           <span className="font-semibold text-slate-900 flex items-center space-x-1">
             {alert.assignedCaretakerName ? (
@@ -300,7 +311,9 @@ export const AlertDetails = () => {
                 👤 {alert.assignedCaretakerName}
               </span>
             ) : (
-              <span className="text-slate-400 italic">Unassigned</span>
+              <span className="text-slate-400 italic">
+                {t('alertDetails.unassigned', 'Unassigned')}
+              </span>
             )}
           </span>
         </div>
@@ -308,7 +321,7 @@ export const AlertDetails = () => {
         <div className="flex items-center justify-between text-xs py-1.5">
           <span className="text-slate-500 flex items-center space-x-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-slate-400" />
-            <span>Alert UUID</span>
+            <span>{t('alertDetails.alertUuid', 'Alert UUID')}</span>
           </span>
           <span className="font-mono text-[11px] text-slate-600">{alert.id?.slice(-8) || 'N/A'}</span>
         </div>
@@ -321,18 +334,18 @@ export const AlertDetails = () => {
             <div className="flex items-center space-x-2">
               <Sliders className="w-4 h-4 text-indigo-600" />
               <h4 className="text-xs font-black text-indigo-900 uppercase tracking-wider">
-                Admin Management Panel
+                {t('alertDetails.adminPanel', 'Admin Management Panel')}
               </h4>
             </div>
             <span className="px-2 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full uppercase">
-              Admin Only
+              {t('alertDetails.adminOnly', 'Admin Only')}
             </span>
           </div>
 
           {/* 1. Assign Caretaker */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-slate-700 block">
-              Assign Alert to Caretaker
+              {t('alertDetails.assignToCaretaker', 'Assign Alert to Caretaker')}
             </label>
             <div className="flex space-x-2">
               <select
@@ -341,7 +354,7 @@ export const AlertDetails = () => {
                 disabled={adminSaving}
                 className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="">-- Choose Caretaker --</option>
+                <option value="">{t('alertDetails.chooseCaretaker', '-- Choose Caretaker --')}</option>
                 {caretakers.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.email})
@@ -358,18 +371,18 @@ export const AlertDetails = () => {
                 ) : (
                   <Send className="w-3.5 h-3.5" />
                 )}
-                <span>Assign</span>
+                <span>{t('alertDetails.assignBtn', 'Assign')}</span>
               </button>
             </div>
             <p className="text-[10px] text-slate-500">
-              Assigning dispatches an instant FCM push notification to the caretaker's mobile device.
+              {t('alertDetails.assignDesc', "Assigning dispatches an instant FCM push notification to the caretaker's mobile device.")}
             </p>
           </div>
 
           {/* 2. Change Severity */}
           <div className="space-y-1.5 pt-1">
             <label className="text-[11px] font-bold text-slate-700 block">
-              Change Severity Level
+              {t('alertDetails.changeSeverity', 'Change Severity Level')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -383,7 +396,7 @@ export const AlertDetails = () => {
                 }`}
               >
                 <Flame className="w-3.5 h-3.5" />
-                <span>Critical</span>
+                <span>{t('common.critical', 'Critical')}</span>
               </button>
 
               <button
@@ -397,7 +410,7 @@ export const AlertDetails = () => {
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
-                <span>Warning</span>
+                <span>{t('common.warning', 'Warning')}</span>
               </button>
 
               <button
@@ -412,18 +425,18 @@ export const AlertDetails = () => {
                 }`}
               >
                 <Info className="w-3.5 h-3.5" />
-                <span>General</span>
+                <span>{t('common.general', 'General')}</span>
               </button>
             </div>
             <p className="text-[10px] text-slate-500">
-              Downgrading from Critical to Warning or General automatically stops the loud alarm buzzer.
+              {t('alertDetails.severityDowngradeNote', 'Downgrading from Critical to Warning or General automatically stops the loud alarm buzzer.')}
             </p>
           </div>
 
           {/* 3. Change Status */}
           <div className="space-y-1.5 pt-1">
             <label className="text-[11px] font-bold text-slate-700 block">
-              Change Alert Status
+              {t('alertDetails.changeStatus', 'Change Alert Status')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -436,7 +449,7 @@ export const AlertDetails = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <span>Active</span>
+                <span>{t('common.active', 'Active')}</span>
               </button>
 
               <button
@@ -449,7 +462,7 @@ export const AlertDetails = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <span>Ack</span>
+                <span>{t('alertDetails.ack', 'Ack')}</span>
               </button>
 
               <button
@@ -463,7 +476,7 @@ export const AlertDetails = () => {
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Solved</span>
+                <span>{t('alertDetails.solved', 'Solved')}</span>
               </button>
             </div>
           </div>

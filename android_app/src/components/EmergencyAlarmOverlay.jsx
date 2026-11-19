@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { BellOff, BellRing, VolumeX } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { alarmSound } from '../services/alarmSound';
 
 export const EmergencyAlarmOverlay = () => {
+  const { t } = useTranslation();
   const [isRinging, setIsRinging] = useState(false);
 
   useEffect(() => {
@@ -23,8 +25,12 @@ export const EmergencyAlarmOverlay = () => {
               <BellRing className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-black text-sm uppercase tracking-wide">Emergency Alarm Active</h3>
-              <p className="text-xs text-red-100">Critical threat detected on CCTV</p>
+              <h3 className="font-black text-sm uppercase tracking-wide">
+                {t('dashboard.emergencyActive', 'Emergency Alarm Active')}
+              </h3>
+              <p className="text-xs text-red-100">
+                {t('dashboard.caretakerResponse', 'Critical threat detected on CCTV')}
+              </p>
             </div>
           </div>
         </div>
@@ -35,7 +41,9 @@ export const EmergencyAlarmOverlay = () => {
           className="w-full py-3.5 bg-white hover:bg-red-50 text-red-700 font-black rounded-xl text-sm shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition"
         >
           <BellOff className="w-5 h-5 text-red-600" />
-          <span className="text-base tracking-wide uppercase">STOP BUZZER NOW</span>
+          <span className="text-base tracking-wide uppercase">
+            {t('dashboard.silenceBuzzer', 'STOP BUZZER NOW')}
+          </span>
         </button>
       </div>
 
@@ -46,7 +54,9 @@ export const EmergencyAlarmOverlay = () => {
           className="flex items-center space-x-2 bg-red-600 text-white px-4 py-3 rounded-full shadow-2xl border-2 border-white animate-bounce active:scale-95"
         >
           <VolumeX className="w-5 h-5" />
-          <span className="font-black text-xs uppercase">STOP ALARM</span>
+          <span className="font-black text-xs uppercase">
+            {t('dashboard.silenceBuzzer', 'STOP ALARM')}
+          </span>
         </button>
       </div>
     </div>

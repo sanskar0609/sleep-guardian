@@ -21,7 +21,7 @@ export const Alerts = () => {
 
   const filtered = alerts.filter((alert) => {
     // Tab filter
-    if (activeTab === 'ACTIVE' && alert.status !== 'ACTIVE') return false;
+    if (activeTab === 'ACTIVE' && alert.status !== 'ACTIVE' && alert.status !== 'OPEN') return false;
     if (activeTab === 'CRITICAL' && alert.severity !== 'CRITICAL' && alert.threatLevel !== 'CRITICAL') return false;
     if (activeTab === 'WARNING' && alert.severity !== 'WARNING' && alert.threatLevel !== 'WARNING') return false;
     if (activeTab === 'ACKNOWLEDGED' && alert.status !== 'ACKNOWLEDGED') return false;
@@ -42,8 +42,12 @@ export const Alerts = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-black text-slate-900 leading-tight">Safety Alerts</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Real-time surveillance threat detection log</p>
+          <h2 className="text-xl font-black text-slate-900 leading-tight">
+            {t('alerts.title', 'Safety Alerts')}
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {t('alerts.subtitle', 'Real-time surveillance threat detection log')}
+          </p>
         </div>
         <button
           onClick={refreshAlerts}
@@ -63,7 +67,7 @@ export const Alerts = () => {
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Filter by threat, camera, resident..."
+          placeholder={t('alerts.searchPlaceholder', 'Filter by threat, camera, resident...')}
           className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
         />
       </div>
@@ -90,8 +94,12 @@ export const Alerts = () => {
         {filtered.length === 0 ? (
           <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
             <AlertCircle className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <h4 className="font-semibold text-slate-700 text-sm">No alerts matching filter</h4>
-            <p className="text-xs text-slate-400 mt-1">Try selecting a different filter or clearing search query.</p>
+            <h4 className="font-semibold text-slate-700 text-sm">
+              {t('alerts.noMatching', 'No alerts matching filter')}
+            </h4>
+            <p className="text-xs text-slate-400 mt-1">
+              {t('alerts.noMatchingDesc', 'Try selecting a different filter or clearing search query.')}
+            </p>
           </div>
         ) : (
           filtered.map((alert) => <AlertCard key={alert.id} alert={alert} />)
@@ -100,4 +108,3 @@ export const Alerts = () => {
     </div>
   );
 };
-

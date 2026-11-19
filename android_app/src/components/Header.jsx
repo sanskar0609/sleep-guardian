@@ -37,7 +37,7 @@ export const Header = () => {
                 className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}
               />
               <span className="text-[11px] font-medium text-slate-500">
-                {serverMode} {isConnected ? '• Online' : '• Offline'}
+                {t(`common.mode_${serverMode.toLowerCase()}`, serverMode)} • {isConnected ? t('common.online', 'Online') : t('common.offline', 'Offline')}
               </span>
             </div>
           </div>
@@ -77,4 +77,3 @@ export const Header = () => {
     </header>
   );
 };
-

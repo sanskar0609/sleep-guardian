@@ -17,14 +17,15 @@ export const notificationService = {
       await this.setupChannels();
       await this.setupListeners(navigateCallback);
       await this.requestPermissionAndRegister();
+      await this.syncDeviceToken();
     } catch (err) {
       console.warn('Failed to initialize push notifications:', err);
     }
   },
 
   async setupChannels() {
+    // 1. Critical Alerts Push Channel
     try {
-      // 1. Critical Alerts Channel
       await PushNotifications.createChannel({
         id: 'CRITICAL_ALERTS',
         name: 'Critical Safety Alerts',
@@ -35,8 +36,12 @@ export const notificationService = {
         lights: true,
         lightColor: '#DC2626',
       });
+    } catch (e) {
+      console.warn('Push critical channel creation error:', e);
+    }
 
-      // 2. Warning Alerts Channel
+    // 2. Warning Alerts Push Channel
+    try {
       await PushNotifications.createChannel({
         id: 'WARNING_ALERTS',
         name: 'Warning Alerts',
@@ -47,8 +52,12 @@ export const notificationService = {
         lights: true,
         lightColor: '#F59E0B',
       });
+    } catch (e) {
+      console.warn('Push warning channel creation error:', e);
+    }
 
-      // 3. General Alerts Channel
+    // 3. General Alerts Push Channel
+    try {
       await PushNotifications.createChannel({
         id: 'GENERAL_ALERTS',
         name: 'General Notifications',
@@ -57,17 +66,26 @@ export const notificationService = {
         visibility: 0,
         vibration: false,
       });
+    } catch (e) {
+      console.warn('Push general channel creation error:', e);
+    }
 
-      // Also register corresponding LocalNotification channels
+    // Register corresponding LocalNotification channels
+    try {
       await LocalNotifications.createChannel({
         id: 'CRITICAL_ALERTS',
         name: 'Critical Safety Alerts',
         description: 'High-priority critical alerts',
         importance: 5,
         vibration: true,
-        sound: 'beep.wav',
+        lights: true,
+        lightColor: '#DC2626',
       });
+    } catch (e) {
+      console.warn('Local critical channel error:', e);
+    }
 
+    try {
       await LocalNotifications.createChannel({
         id: 'WARNING_ALERTS',
         name: 'Warning Alerts',
@@ -75,7 +93,11 @@ export const notificationService = {
         importance: 4,
         vibration: true,
       });
+    } catch (e) {
+      console.warn('Local warning channel error:', e);
+    }
 
+    try {
       await LocalNotifications.createChannel({
         id: 'GENERAL_ALERTS',
         name: 'General Notifications',
@@ -83,23 +105,86 @@ export const notificationService = {
         importance: 3,
       });
     } catch (e) {
-      console.warn('Channel creation error:', e);
+      console.warn('Local general channel error:', e);
     }
   },
 
   async requestPermissionAndRegister() {
-    let permStatus = await PushNotifications.checkPermissions();
+    try {
+      // Push notifications permission
+      let permStatus = await PushNotifications.checkPermissions();
+      if (permStatus.receive !== 'granted') {
+        permStatus = await PushNotifications.requestPermissions();
+      }
 
-    if (permStatus.receive === 'prompt') {
-      permStatus = await PushNotifications.requestPermissions();
+      if (permStatus.receive === 'granted') {
+        await PushNotifications.register();
+      } else {
+        console.warn('Push notification permission not granted:', permStatus);
+      }
+
+      // Also request local notification permission (required on Android 13+)
+      let localPerm = await LocalNotifications.checkPermissions();
+      if (localPerm.display !== 'granted') {
+        await LocalNotifications.requestPermissions();
+      }
+    } catch (err) {
+      console.warn('Permission request error:', err);
     }
+  },
 
-    if (permStatus.receive !== 'granted') {
-      console.warn('Push notification permission denied by user');
+  async syncDeviceToken() {
+    try {
+      const fcmToken = await storageService.getFcmToken();
+      if (!fcmToken) return false;
+
+      const activeConfig = await environment.getActiveConfig();
+      await alertService.registerDevice({
+        fcmToken,
+        deviceName: 'Android Phone (Capacitor)',
+        platform: 'ANDROID',
+        environment: activeConfig.mode || 'LOCAL',
+      });
+      console.log('FCM Device token successfully synced with backend:', fcmToken);
+      return true;
+    } catch (err) {
+      console.warn('Device registration sync failed:', err);
+      return false;
+    }
+  },
+
+  async showLocalNotification({ title, body, severity = 'GENERAL', alertId }) {
+    if (!Capacitor.isNativePlatform()) {
       return;
     }
+    try {
+      // Ensure permission is granted before scheduling
+      let localPerm = await LocalNotifications.checkPermissions();
+      if (localPerm.display !== 'granted') {
+        localPerm = await LocalNotifications.requestPermissions();
+      }
+      if (localPerm.display !== 'granted') {
+        console.warn('Local notification permission display not granted');
+        return;
+      }
 
-    await PushNotifications.register();
+      const channelId =
+        severity === 'CRITICAL' ? 'CRITICAL_ALERTS' : severity === 'WARNING' ? 'WARNING_ALERTS' : 'GENERAL_ALERTS';
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            title: title || 'SleepGuardian Alert',
+            body: body || 'New safety event detected',
+            id: Math.floor(Math.random() * 900000) + 100000,
+            channelId,
+            extra: { alertId, severity },
+          },
+        ],
+      });
+      console.log('Local heads-up notification scheduled successfully:', title);
+    } catch (e) {
+      console.warn('Local notification error:', e);
+    }
   },
 
   async setupListeners(navigateCallback) {
@@ -112,22 +197,8 @@ export const notificationService = {
       console.log('FCM Token received:', fcmToken);
       await storageService.setFcmToken(fcmToken);
 
-      // Register device with Spring Boot backend
-      try {
-        const user = await storageService.getCurrentUser();
-        const activeConfig = await environment.getActiveConfig();
-        if (user) {
-          await alertService.registerDevice({
-            fcmToken,
-            deviceName: 'Android Phone (Capacitor)',
-            platform: 'ANDROID',
-            environment: activeConfig.mode || 'LOCAL',
-          });
-          console.log('Device successfully registered with SleepGuardian backend');
-        }
-      } catch (err) {
-        console.warn('Device registration sync failed:', err);
-      }
+      // Register device with Spring Boot backend immediately
+      await this.syncDeviceToken();
     });
 
     // On registration error
@@ -139,41 +210,25 @@ export const notificationService = {
     PushNotifications.addListener('pushNotificationReceived', async (notification) => {
       console.log('Push notification received in foreground:', notification);
 
-      const title = notification.title || 'SleepGuardian Alert';
-      const body = notification.body || 'New safety event detected';
+      const title = notification.title || notification.data?.title || 'SleepGuardian Alert';
+      const body = notification.body || notification.data?.body || notification.data?.message || 'New safety event detected';
       const severity = notification.data?.severity || 'GENERAL';
       const alertId = notification.data?.alertId;
-      const channelId =
-        severity === 'CRITICAL' ? 'CRITICAL_ALERTS' : severity === 'WARNING' ? 'WARNING_ALERTS' : 'GENERAL_ALERTS';
 
-      // Schedule local notification to pop up on screen
-      try {
-        await LocalNotifications.schedule({
-          notifications: [
-            {
-              title,
-              body,
-              id: Date.now() % 100000,
-              channelId,
-              extra: { alertId, severity },
-            },
-          ],
-        });
-      } catch (e) {
-        console.warn('Local notification error:', e);
-      }
+      // Schedule local notification so it pops up visually as a heads-up banner
+      await this.showLocalNotification({ title, body, severity, alertId });
 
-      // If critical, trigger loud in-app alarm
+      // If critical, trigger loud in-app siren buzzer
       const settings = await storageService.getNotificationSettings();
-      if (severity === 'CRITICAL' && settings.loudAlarm) {
+      if ((severity === 'CRITICAL' || notification.data?.channelId === 'CRITICAL_ALERTS') && settings.loudAlarm) {
         alarmSound.startAlarm();
       }
     });
 
     // On notification action tapped (background or foreground)
     PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-      console.log('Notification tapped:', action);
-      const alertId = action.notification.data?.alertId;
+      console.log('Push notification tapped:', action);
+      const alertId = action.notification?.data?.alertId;
       if (navigateCallback) {
         if (alertId) {
           navigateCallback(`/alerts/${alertId}`);
@@ -184,15 +239,21 @@ export const notificationService = {
     });
 
     // Also listen for Local Notification taps
-    LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-      const alertId = action.notification.extra?.alertId;
-      if (navigateCallback) {
-        if (alertId) {
-          navigateCallback(`/alerts/${alertId}`);
-        } else {
-          navigateCallback('/alerts');
+    try {
+      await LocalNotifications.removeAllListeners();
+      LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+        console.log('Local notification tapped:', action);
+        const alertId = action.notification?.extra?.alertId;
+        if (navigateCallback) {
+          if (alertId) {
+            navigateCallback(`/alerts/${alertId}`);
+          } else {
+            navigateCallback('/alerts');
+          }
         }
-      }
-    });
+      });
+    } catch (e) {
+      console.warn('LocalNotifications listener error:', e);
+    }
   },
 };

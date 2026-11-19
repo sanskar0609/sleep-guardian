@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Server, CheckCircle2, XCircle, Loader2, Save, Wifi } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { environment, ENV_MODES, DEFAULT_CONFIG } from '../config/environment';
 import { alertService } from '../services/alertService';
+import { notificationService } from '../services/notificationService';
 
 export const ServerConfiguration = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [mode, setMode] = useState(ENV_MODES.LOCAL);
   const [baseUrl, setBaseUrl] = useState('');
@@ -76,6 +79,9 @@ export const ServerConfiguration = () => {
       isConnected: testResult?.success ?? false,
     });
 
+    // Re-register FCM device token with new backend URL
+    notificationService.syncDeviceToken().catch(() => {});
+
     setSaveSuccess(true);
     setTimeout(() => {
       navigate(-1);
@@ -92,41 +98,45 @@ export const ServerConfiguration = () => {
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Server Environment</span>
+        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          {t('serverConfig.title', 'Server Environment')}
+        </span>
         <div className="w-8" />
       </div>
 
       <div>
-        <h2 className="text-xl font-black text-slate-900 leading-tight">Backend Configuration</h2>
+        <h2 className="text-xl font-black text-slate-900 leading-tight">
+          {t('serverConfig.title', 'Backend Configuration')}
+        </h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Switch between Local LAN development and Cloud Production servers
+          {t('serverConfig.description', 'Switch between Local LAN development and Cloud Production servers')}
         </p>
       </div>
 
       {saveSuccess && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>Server configuration saved successfully! Redirecting...</span>
+          <span>{t('serverConfig.connectionSuccess', 'Server configuration saved successfully! Redirecting...')}</span>
         </div>
       )}
 
       {/* Mode Selector */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-          Deployment Environment
+          {t('serverConfig.selectMode', 'Deployment Environment')}
         </label>
 
         <div className="space-y-2">
           {[
             {
               id: ENV_MODES.LOCAL,
-              title: 'Local Server (Wi-Fi LAN)',
-              desc: 'For local laptop testing on same Wi-Fi (e.g. http://10.226.179.36:8087)',
+              title: t('serverConfig.localMode', 'Local Server (Wi-Fi LAN)'),
+              desc: t('serverConfig.localModeDesc', 'For local laptop testing on same Wi-Fi (e.g. http://10.226.179.36:8087)'),
             },
             {
               id: ENV_MODES.PRODUCTION,
-              title: 'Cloud Production (HTTPS)',
-              desc: 'Deployed Spring Boot server (e.g. https://api.sleepguardian.ai)',
+              title: t('serverConfig.prodMode', 'Cloud Production (HTTPS)'),
+              desc: t('serverConfig.prodModeDesc', 'Deployed Spring Boot server (e.g. https://api.sleepguardian.ai)'),
             },
             {
               id: ENV_MODES.CUSTOM,
@@ -162,7 +172,7 @@ export const ServerConfiguration = () => {
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Spring Boot API Base URL (Port 8087)
+            {t('serverConfig.localIpLabel', 'Spring Boot API Base URL (Port 8087)')}
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -222,7 +232,7 @@ export const ServerConfiguration = () => {
           ) : (
             <Wifi className="w-3.5 h-3.5 text-blue-600" />
           )}
-          <span>{isTesting ? 'Probing /api/mobile/health...' : 'Live Test Connection'}</span>
+          <span>{isTesting ? t('serverConfig.testingConnection', 'Probing /api/mobile/health...') : t('serverConfig.testConnectionBtn', 'Live Test Connection')}</span>
         </button>
       </div>
 
@@ -232,9 +242,8 @@ export const ServerConfiguration = () => {
         className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-md shadow-blue-200 flex items-center justify-center space-x-2 active:scale-98 transition"
       >
         <Save className="w-4 h-4" />
-        <span>Save & Apply Configuration</span>
+        <span>{t('serverConfig.saveAndApply', 'Save & Apply Configuration')}</span>
       </button>
     </div>
   );
 };
-

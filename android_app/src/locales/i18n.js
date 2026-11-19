@@ -10,9 +10,22 @@ const resources = {
   hi: { translation: hi },
 };
 
+// Retrieve saved language from localStorage if available
+let initialLang = 'en';
+if (typeof window !== 'undefined') {
+  try {
+    const saved = localStorage.getItem('sg_language');
+    if (saved && (saved === 'mr' || saved === 'hi' || saved === 'en')) {
+      initialLang = saved;
+    }
+  } catch {
+    // ignore
+  }
+}
+
 i18n.use(initReactI18next).init({
   resources,
-  lng: 'en',
+  lng: initialLang,
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,
@@ -20,4 +33,3 @@ i18n.use(initReactI18next).init({
 });
 
 export default i18n;
-
