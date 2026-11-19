@@ -33,6 +33,7 @@ When safety emergencies (falls, unauthorized intruders, violent fights, weapons)
 | [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) | Local development & deployment setup |
 | [docs/CLOUD_ARCHITECTURE.md](docs/CLOUD_ARCHITECTURE.md) | Cloud architecture and deployment design |
 | [docs/TEST_SETS.md](docs/TEST_SETS.md) | Test cases and execution records |
+| [docs/SLEEP_THRESHOLDS.md](docs/SLEEP_THRESHOLDS.md) | Sleep detection threshold benchmarks with academic paper references |
 | [docs/PROJECT_LINKS_AND_FUTURE_SCOPE.md](docs/PROJECT_LINKS_AND_FUTURE_SCOPE.md) | Future scope and achieved milestones |
 
 ### Reports
@@ -123,7 +124,17 @@ Traditional patient and elderly sleep monitoring relies heavily on intrusive wea
 - **YOLOv11 Detection & ByteTrack**: Real-time object and person detection running at inference latencies suitable for live CCTV monitoring.
 - **InsightFace Recognition**: Deep facial feature extraction (512-dim embeddings) matching residents to unique patient profiles.
 - **MediaPipe Pose Estimation**: Skeletal landmark tracking evaluating recumbent angles and bed overlap ratios.
-- **Sleep Rule Engine**: Evaluates sleeping state (`AWAKE`, `SLEEPING`, `RESTLESS`) based on positional angles, bed boundary overlap (>10%), and debounce timers.
+- **Sleep Rule Engine**: A multi-condition state machine that confirms sleep only when all three criteria are simultaneously sustained — no single cue alone is sufficient:
+
+  ```
+  SLEEPING = (overlap_ratio ≥ 0.10)      ← bed occupancy (IoU)
+           AND (spine_angle < 30°)        ← horizontal posture
+           AND (movement_score < 0.05)    ← body stillness
+           sustained for ≥ 600 s         ← 10-min onset window
+           with 5 s debounce on exit      ← wake hysteresis
+  ```
+
+  Thresholds are grounded in AASM clinical guidelines and actigraphy literature — see [`docs/SLEEP_THRESHOLDS.md`](docs/SLEEP_THRESHOLDS.md) for full references.
 - **Weapon & Violence Pipeline**: Detects firearms, edged weapons (knives), aggressive fighting, and sudden falls.
 - **MJPEG Live Stream Server**: Serves annotated live video feeds with bounding boxes, person labels, and confidence overlays.
 
