@@ -15,37 +15,24 @@ import { formatDuration } from '../utils/formatDuration';
 import { formatDate, formatDateTime } from '../utils/formatDate';
 import axios from 'axios';
 import { deriveResidentStatus } from '../utils/status';
-import { 
-  User, 
-  ArrowLeft, 
-  Phone, 
-  BedDouble, 
-  Clock, 
-  Activity, 
-  BarChart3, 
-  Fingerprint, 
-  Sun, 
-  Moon 
+import { getDemoForResident } from '../utils/demoResidents';
+import {
+  User,
+  ArrowLeft,
+  Phone,
+  BedDouble,
+  Clock,
+  Activity,
+  BarChart3,
+  Fingerprint,
+  Sun,
+  Moon
 } from 'lucide-react';
-
-// Demo display values — replace live/computed metrics with consistent hardcoded data
-const DEMO = {
-  status: 'OFFLINE',
-  sleepTimer: '07:23:14',
-  awakeTimer: '02:15:40',
-  sleepDurationLabel: '7h 23m',
-  awakeDurationLabel: '2h 15m',
-  totalMovements: 14,
-  avgMovementScore: '0.021',
-  interruptions: 2,
-  sessionStart: '2026-11-20T22:10:00',
-  wakeTime: '2026-11-21T05:33:00',
-  durationSeconds: 26594,
-};
 
 const ResidentDetails = () => {
   const { t } = useTranslation();
   const { personId } = useParams();
+  const DEMO = getDemoForResident(personId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 

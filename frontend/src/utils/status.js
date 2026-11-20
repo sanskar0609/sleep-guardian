@@ -19,13 +19,15 @@ export const deriveResidentStatus = (sessions, cameraMap = {}) => {
     const cameraId = lastSession.cameraId;
     const camera = cameraMap[cameraId];
     
-    if (camera) {
-      const camStatus = String(camera.status).toUpperCase();
-      if (camStatus === 'OFFLINE' || camStatus === 'STOPPED' || camStatus === 'ERROR') {
-        return { status: 'OFFLINE', session: lastSession };
-      }
+    if (!camera) {
+      return { status: 'OFFLINE', session: lastSession };
     }
-    
+
+    const camStatus = String(camera.status).toUpperCase();
+    if (camStatus === 'OFFLINE' || camStatus === 'STOPPED' || camStatus === 'ERROR') {
+      return { status: 'OFFLINE', session: lastSession };
+    }
+
     return { status: 'SLEEPING', session: lastSession };
   }
   

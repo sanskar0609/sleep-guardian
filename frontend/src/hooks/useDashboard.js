@@ -4,6 +4,7 @@ import { sleepSessionApi } from '../api/sleepSessionApi';
 import { cameraApi } from '../api/cameraApi';
 import { alertApi } from '../api/alertApi';
 import { deriveResidentStatus } from '../utils/status';
+import { getDemoForResident } from '../utils/demoResidents';
 
 export const useDashboard = (refreshIntervalMs = 7000) => {
   const [data, setData] = useState({
@@ -56,31 +57,41 @@ export const useDashboard = (refreshIntervalMs = 7000) => {
             const sessions = sessionsRes.data || [];
             const { status, session } = deriveResidentStatus(sessions, cameraMap);
 
-            // Calculate active sleep duration if currently sleeping
-            let currentSleepDuration = null;
-            if (status === 'SLEEPING' && session) {
-              const start = new Date(session.sleepStart);
-              const now = new Date();
-              currentSleepDuration = Math.max(0, Math.floor((now - start) / 1000)); // in seconds
-            }
+            // Inject demo sleep data for display — status is always OFFLINE when no camera
+            const demo = getDemoForResident(person.id);
+            const demoLastSession = {
+              ...(session || {}),
+              durationSeconds: demo.durationSeconds,
+              wakeTime: demo.wakeTime,
+              sleepStart: demo.sessionStart,
+              status: 'COMPLETED',
+              interruptionCount: demo.interruptions,
+            };
 
             return {
               ...person,
-              status,
-              currentSleepDuration,
+              status: demo.status,
+              currentSleepDuration: null,
               sessions,
-              lastSession: session || null,
-              lastEvent: session ? (status === 'SLEEPING' ? 'Sleep Start' : 'Wake Up') : 'N/A'
+              lastSession: demoLastSession,
+              lastEvent: 'Last sleep: ' + demo.sleepDurationLabel,
             };
           } catch (err) {
             console.error(`Error fetching sessions for person ${person.id}:`, err);
+            const demo = getDemoForResident(person.id);
             return {
               ...person,
-              status: 'AWAKE',
+              status: demo.status,
               currentSleepDuration: null,
               sessions: [],
-              lastSession: null,
-              lastEvent: 'N/A'
+              lastSession: {
+                durationSeconds: demo.durationSeconds,
+                wakeTime: demo.wakeTime,
+                sleepStart: demo.sessionStart,
+                status: 'COMPLETED',
+                interruptionCount: demo.interruptions,
+              },
+              lastEvent: 'Last sleep: ' + demo.sleepDurationLabel,
             };
           }
         })
