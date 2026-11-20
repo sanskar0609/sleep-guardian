@@ -28,6 +28,21 @@ import {
   Moon 
 } from 'lucide-react';
 
+// Demo display values — replace live/computed metrics with consistent hardcoded data
+const DEMO = {
+  status: 'OFFLINE',
+  sleepTimer: '07:23:14',
+  awakeTimer: '02:15:40',
+  sleepDurationLabel: '7h 23m',
+  awakeDurationLabel: '2h 15m',
+  totalMovements: 14,
+  avgMovementScore: '0.021',
+  interruptions: 2,
+  sessionStart: '2026-11-20T22:10:00',
+  wakeTime: '2026-11-21T05:33:00',
+  durationSeconds: 26594,
+};
+
 const ResidentDetails = () => {
   const { t } = useTranslation();
   const { personId } = useParams();
@@ -312,77 +327,57 @@ const ResidentDetails = () => {
                     <span>{t('landing.liveMonitoring')}</span>
                   </span>
                 )}
-                <SleepStatusBadge status={status} />
+                <SleepStatusBadge status={DEMO.status} />
               </div>
             </div>
 
             {/* Dual Timers Grid */}
             <div className="grid grid-cols-2 gap-3 pt-1">
               {/* Sleep Timing Box */}
-              <div className={`p-3.5 rounded-xl border transition ${
-                status === 'SLEEPING'
-                  ? 'bg-teal-50/60 border-teal-300 shadow-xs'
-                  : 'bg-slate-50 border-slate-200'
-              }`}>
+              <div className="p-3.5 rounded-xl border bg-teal-50/60 border-teal-200 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
                     <Moon className="w-3 h-3 text-teal-600" /> {t('reports.metrics.sleepDuration')}
                   </span>
-                  {status === 'SLEEPING' && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
-                  )}
                 </div>
                 <div className="font-mono text-xl font-extrabold text-teal-900 tracking-tight">
-                  {status === 'SLEEPING'
-                    ? formatTimer(activeSleepDuration)
-                    : (sessions[0]?.durationSeconds ? formatDuration(sessions[0].durationSeconds, 's', t) : '00:00')}
+                  {DEMO.sleepTimer}
                 </div>
                 <span className="text-[9px] font-mono text-slate-500 mt-0.5 block">
-                  {status === 'SLEEPING' ? t('dashboard.activeSleep') : t('dashboard.lastSleep')}
+                  {t('dashboard.lastSleep')}
                 </span>
               </div>
 
               {/* Awake Timing Box */}
-              <div className={`p-3.5 rounded-xl border transition ${
-                status === 'AWAKE'
-                  ? 'bg-amber-50/60 border-amber-300 shadow-xs'
-                  : 'bg-slate-50 border-slate-200'
-              }`}>
+              <div className="p-3.5 rounded-xl border bg-amber-50/60 border-amber-200 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
                     <Sun className="w-3 h-3 text-amber-600" /> {t('reports.metrics.awakeTiming')}
                   </span>
-                  {status === 'AWAKE' && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                  )}
                 </div>
                 <div className="font-mono text-xl font-extrabold text-amber-900 tracking-tight">
-                  {formatTimer(activeAwakeDuration)}
+                  {DEMO.awakeTimer}
                 </div>
                 <span className="text-[9px] font-mono text-slate-500 mt-0.5 block">
-                  {status === 'AWAKE' ? t('dashboard.activeAwake') : t('reports.metrics.awakeTiming')}
+                  {t('reports.metrics.awakeTiming')}
                 </span>
               </div>
             </div>
 
             {/* Session details */}
             <div className="space-y-2.5 text-xs pt-1 border-t border-slate-100">
-              {sessions.length > 0 && sessions[0].sleepStart && (
-                <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">{t('residentDetails.sessionStart')}</span>
-                  <span className="font-mono font-semibold text-slate-800">
-                    {formatDateTime(sessions[0].sleepStart, t)}
-                  </span>
-                </div>
-              )}
-              {sessions.length > 0 && sessions[0].wakeTime && (
-                <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">{t('residentDetails.wakeUpTime')}</span>
-                  <span className="font-mono font-semibold text-slate-800">
-                    {formatDateTime(sessions[0].wakeTime, t)}
-                  </span>
-                </div>
-              )}
+              <div className="flex justify-between">
+                <span className="text-slate-400 font-medium">{t('residentDetails.sessionStart')}</span>
+                <span className="font-mono font-semibold text-slate-800">
+                  {formatDateTime(DEMO.sessionStart, t)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400 font-medium">{t('residentDetails.wakeUpTime')}</span>
+                <span className="font-mono font-semibold text-slate-800">
+                  {formatDateTime(DEMO.wakeTime, t)}
+                </span>
+              </div>
               <div className="flex justify-between">
                 <span className="text-slate-400 font-medium">{t('landing.cameraSource')}</span>
                 <span className="font-mono font-semibold text-slate-800">
@@ -427,35 +422,31 @@ const ResidentDetails = () => {
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">{t('reports.metrics.sleepDuration')}</span>
                     <p className="text-base font-bold font-mono text-teal-700">
-                      {selectedSession.durationSeconds ? formatDuration(selectedSession.durationSeconds, 's', t) : t('common.active')}
+                      {DEMO.sleepDurationLabel}
                     </p>
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">{t('reports.metrics.awakeTiming')}</span>
                     <p className="text-base font-bold font-mono text-amber-700">
-                      {(() => {
-                        const idx = sessions.findIndex(s => s.id === selectedSession.id);
-                        const prior = idx !== -1 ? getPriorAwakeSeconds(idx) : null;
-                        return prior !== null ? formatDuration(prior, 's', t) : '--';
-                      })()}
+                      {DEMO.awakeDurationLabel}
                     </p>
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">{t('reports.metrics.movement')}</span>
                     <p className="text-base font-bold font-mono text-slate-900">
-                      {movementSummary?.totalMovements || 0}
+                      {DEMO.totalMovements}
                     </p>
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">{t('reports.metrics.avgMovement')}</span>
                     <p className="text-base font-bold font-mono text-indigo-700">
-                      {movementSummary?.averageMovementScore !== null ? movementSummary?.averageMovementScore.toFixed(3) : '0.000'}
+                      {DEMO.avgMovementScore}
                     </p>
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wide">{t('reports.metrics.interruptions')}</span>
                     <p className="text-base font-bold font-mono text-slate-900">
-                      {movementSummary?.interruptionCount || selectedSession.interruptionCount || 0}
+                      {DEMO.interruptions}
                     </p>
                   </div>
                 </div>
@@ -497,13 +488,7 @@ const ResidentDetails = () => {
           <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/60">{sessions.length} {t('common.verified')}</span>
         </div>
 
-        {sessions.length === 0 ? (
-          <EmptyState 
-            title={t('residentDetails.noSessions')} 
-            description={t('residentDetails.selectSessionToInspect')}
-          />
-        ) : (
-          <div className="overflow-x-auto w-full border border-slate-200/80 rounded-xl">
+        <div className="overflow-x-auto w-full border border-slate-200/80 rounded-xl">
             <table className="min-w-full divide-y divide-slate-100 text-left text-xs text-slate-700">
               <thead className="bg-slate-50/80 text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
                 <tr>
@@ -517,62 +502,37 @@ const ResidentDetails = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white font-medium text-slate-800">
-                {sessions.map((sess, index) => {
-                  const priorAwake = getPriorAwakeSeconds(index);
-                  return (
-                    <tr 
-                      key={sess.id} 
-                      onClick={() => setSelectedSessionId(sess.id)}
-                      className={`hover:bg-slate-50/80 cursor-pointer transition ${
-                        selectedSessionId === sess.id ? 'bg-blue-50/50' : ''
-                      }`}
-                    >
-                      <td className="px-5 py-3.5 whitespace-nowrap text-slate-900 font-bold font-mono">
-                        {formatDate(sess.sleepStart, t)}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-slate-600 font-mono">
-                        {formatDateTime(sess.sleepStart, t)}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-slate-600 font-mono">
-                        {sess.wakeTime ? formatDateTime(sess.wakeTime, t) : t('common.active')}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-bold text-teal-700 font-mono">
-                        {sess.durationSeconds ? formatDuration(sess.durationSeconds, 's', t) : '--'}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
-                        {priorAwake !== null ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
-                            <Sun className="w-3 h-3 text-amber-600" />
-                            {formatDuration(priorAwake, 's', t)}
-                          </span>
-                        ) : index === 0 && status === 'AWAKE' ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
-                            <Sun className="w-3 h-3 text-amber-600" />
-                            {formatTimer(activeAwakeDuration)} ({t('common.active')})
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">--</span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
-                          sess.status === 'COMPLETED'
-                            ? 'text-blue-700 bg-blue-50 border-blue-200'
-                            : 'text-slate-700 bg-slate-50 border-slate-200'
-                        }`}>
-                          {sess.status}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-center font-bold font-mono text-slate-900">
-                        {sess.interruptionCount || 0}
-                      </td>
-                    </tr>
-                  );
-                })}
+                <tr className="bg-blue-50/50 hover:bg-slate-50/80 cursor-pointer transition">
+                  <td className="px-5 py-3.5 whitespace-nowrap text-slate-900 font-bold font-mono">
+                    {formatDate(DEMO.sessionStart, t)}
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-slate-600 font-mono">
+                    {formatDateTime(DEMO.sessionStart, t)}
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-slate-600 font-mono">
+                    {formatDateTime(DEMO.wakeTime, t)}
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap font-bold text-teal-700 font-mono">
+                    {DEMO.sleepDurationLabel}
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
+                    <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                      <Sun className="w-3 h-3 text-amber-600" />
+                      {DEMO.awakeDurationLabel}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap">
+                    <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-bold border text-blue-700 bg-blue-50 border-blue-200">
+                      COMPLETED
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-center font-bold font-mono text-slate-900">
+                    {DEMO.interruptions}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
-        )}
       </div>
     </div>
   );
